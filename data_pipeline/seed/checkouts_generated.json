@@ -9433,7 +9433,7 @@
      6,
      0
     ],
-    "Willie Carr|new:1": [
+    "Willie Carr|willie-carr": [
      6,
      0
     ],
@@ -45890,7 +45890,7 @@
      24
     ],
     "Jordan Henderson|jordan-henderson": [
-     469,
+     470,
      36
     ],
     "Peter Crouch|peter-crouch": [
@@ -45946,7 +45946,7 @@
      29
     ],
     "Danny Welbeck|danny-welbeck": [
-     409,
+     410,
      90
     ],
     "Stewart Downing|stewart-downing": [
@@ -46005,13 +46005,13 @@
      376,
      18
     ],
+    "Jordan Pickford|jordan-pickford": [
+     374,
+     0
+    ],
     "Paul Robinson|paul-robinson": [
      374,
      1
-    ],
-    "Jordan Pickford|jordan-pickford": [
-     373,
-     0
     ],
     "Nigel Martyn|nigel-martyn": [
      372,
@@ -46134,7 +46134,7 @@
      9
     ],
     "Ross Barkley|ross-barkley": [
-     316,
+     317,
      40
     ],
     "Ryan Shawcross|ryan-shawcross": [
@@ -46201,13 +46201,17 @@
      303,
      21
     ],
+    "Harry Maguire|harry-maguire": [
+     303,
+     15
+    ],
     "Marcus Rashford|marcus-rashford": [
      303,
      89
     ],
-    "Harry Maguire|harry-maguire": [
+    "Luke Shaw|luke-shaw": [
      302,
-     15
+     4
     ],
     "Garry Flitcroft|garry-flitcroft": [
      301,
@@ -46216,10 +46220,6 @@
     "Gavin McCann|gavin-mccann": [
      301,
      12
-    ],
-    "Luke Shaw|luke-shaw": [
-     301,
-     4
     ],
     "Wayne Routledge|wayne-routledge": [
      297,
@@ -46237,13 +46237,13 @@
      292,
      10
     ],
+    "Michael Keane|michael-keane": [
+     291,
+     19
+    ],
     "Andros Townsend|andros-townsend": [
      291,
      26
-    ],
-    "Michael Keane|michael-keane": [
-     290,
-     19
     ],
     "Andy Impey|andy-impey": [
      289,
@@ -46269,6 +46269,10 @@
      287,
      23
     ],
+    "Dominic Calvert-Lewin|dominic-calvert-lewin": [
+     286,
+     77
+    ],
     "Michael Dawson|michael-dawson": [
      286,
      11
@@ -46284,10 +46288,6 @@
     "Ashley Westwood|ashley-westwood": [
      286,
      12
-    ],
-    "Dominic Calvert-Lewin|dominic-calvert-lewin": [
-     285,
-     76
     ],
     "Alan Smith|alan-smith": [
      285,
@@ -46310,8 +46310,8 @@
      46
     ],
     "Callum Wilson|callum-wilson": [
-     279,
-     95
+     280,
+     97
     ],
     "Nathaniel Clyne|nathaniel-clyne": [
      278,
@@ -46374,7 +46374,7 @@
      10
     ],
     "Adam Smith|adam-smith": [
-     267,
+     268,
      5
     ],
     "David Batty|david-batty": [
@@ -46445,6 +46445,10 @@
      258,
      46
     ],
+    "Dwight McNeil|dwight-mcneil": [
+     257,
+     21
+    ],
     "Liam Ridgewell|liam-ridgewell": [
      257,
      16
@@ -46456,10 +46460,6 @@
     "David Wetherall|david-wetherall": [
      257,
      15
-    ],
-    "Dwight McNeil|dwight-mcneil": [
-     256,
-     21
     ],
     "Tony Adams|tony-adams": [
      255,
@@ -46494,8 +46494,8 @@
      15
     ],
     "Harvey Barnes|harvey-barnes": [
-     248,
-     59
+     249,
+     60
     ],
     "Andy Carroll|andy-carroll": [
      248,
@@ -46517,13 +46517,13 @@
      243,
      1
     ],
+    "Dan Burn|dan-burn": [
+     243,
+     7
+    ],
     "Noel Whelan|noel-whelan": [
      243,
      44
-    ],
-    "Dan Burn|dan-burn": [
-     242,
-     7
     ],
     "Tom Cleverley|tom-cleverley": [
      242,
@@ -46533,13 +46533,13 @@
      242,
      12
     ],
+    "Ezri Konsa|ezri-konsa": [
+     242,
+     9
+    ],
     "Scott Dann|scott-dann": [
      241,
      16
-    ],
-    "Ezri Konsa|ezri-konsa": [
-     241,
-     9
     ],
     "Danny Ings|danny-ings": [
      240,
@@ -46561,6 +46561,10 @@
      236,
      3
     ],
+    "Phil Foden|phil-foden": [
+     235,
+     69
+    ],
     "Michael Gray|michael-gray": [
      235,
      5
@@ -46569,21 +46573,17 @@
      235,
      20
     ],
-    "Phil Foden|phil-foden": [
-     234,
-     69
-    ],
     "Dean Whitehead|dean-whitehead": [
      234,
      7
     ],
+    "James Maddison|james-maddison": [
+     233,
+     59
+    ],
     "Bukayo Saka|bukayo-saka": [
      233,
      63
-    ],
-    "James Maddison|james-maddison": [
-     232,
-     57
     ],
     "Matt Lowton|matthew-lowton": [
      231,
@@ -46597,13 +46597,13 @@
      231,
      14
     ],
+    "Jacob Murphy|jacob-murphy": [
+     229,
+     23
+    ],
     "Dean Holdsworth|dean-holdsworth": [
      228,
      63
-    ],
-    "Jacob Murphy|jacob-murphy": [
-     228,
-     23
     ],
     "Kieron Dyer|kieron-dyer": [
      225,
@@ -46629,6 +46629,10 @@
      219,
      11
     ],
+    "Tyrick Mitchell|tyrick-mitchell": [
+     219,
+     6
+    ],
     "Chris Smalling|chris-smalling": [
      219,
      12
@@ -46636,6 +46640,10 @@
     "Anton Ferdinand|anton-ferdinand": [
      218,
      4
+    ],
+    "Jack Grealish|jack-grealish": [
+     218,
+     29
     ],
     "Will Hughes|will-hughes": [
      218,
@@ -46645,17 +46653,9 @@
      218,
      6
     ],
-    "Tyrick Mitchell|tyrick-mitchell": [
-     218,
-     6
-    ],
     "Daniel Sturridge|daniel-sturridge": [
      218,
      76
-    ],
-    "Jack Grealish|jack-grealish": [
-     217,
-     29
     ],
     "Chris Armstrong|chris-armstrong": [
      216,
@@ -46753,6 +46753,14 @@
      202,
      10
     ],
+    "Morgan Gibbs-White|morgan-gibbs-white": [
+     202,
+     36
+    ],
+    "Sean Longstaff|sean-longstaff": [
+     202,
+     14
+    ],
     "Stuart Pearce|stuart-pearce": [
      202,
      20
@@ -46769,17 +46777,9 @@
      201,
      1
     ],
-    "Morgan Gibbs-White|morgan-gibbs-white": [
-     201,
-     34
-    ],
     "Darren Huckerby|darren-huckerby": [
      201,
      38
-    ],
-    "Sean Longstaff|sean-longstaff": [
-     201,
-     12
     ],
     "Steve Sidwell|steve-sidwell": [
      200,
@@ -46817,6 +46817,10 @@
      195,
      16
     ],
+    "Joe Willock|joe-willock": [
+     195,
+     17
+    ],
     "Dele Alli|dele-alli": [
      194,
      51
@@ -46832,10 +46836,6 @@
     "Steven Taylor|steven-taylor": [
      194,
      12
-    ],
-    "Joe Willock|joe-willock": [
-     194,
-     17
     ],
     "Steve Howey|steve-howey": [
      193,
@@ -46853,6 +46853,10 @@
      190,
      9
     ],
+    "Mason Mount|mason-mount": [
+     190,
+     32
+    ],
     "Jody Craddock|jody-craddock": [
      189,
      9
@@ -46861,13 +46865,13 @@
      189,
      0
     ],
-    "Mason Mount|mason-mount": [
-     189,
-     32
-    ],
     "Clive Wilson|clive-wilson": [
      189,
      9
+    ],
+    "Eberechi Eze|eberechi-eze": [
+     188,
+     42
     ],
     "Dan Gosling|dan-gosling": [
      188,
@@ -46877,17 +46881,13 @@
      188,
      4
     ],
-    "Eberechi Eze|eberechi-eze": [
-     187,
-     42
+    "Dominic Solanke|dominic-solanke": [
+     188,
+     43
     ],
     "Andrew Johnson|andrew-johnson": [
      187,
      51
-    ],
-    "Dominic Solanke|dominic-solanke": [
-     187,
-     43
     ],
     "Maximilian Kilman|maximilian-kilman": [
      186,
@@ -46958,7 +46958,7 @@
      6
     ],
     "Marc Guéhi|marc-guehi": [
-     177,
+     178,
      10
     ],
     "Jamaal Lascelles|jamaal-lascelles": [
@@ -47013,13 +47013,13 @@
      172,
      8
     ],
+    "Jacob Ramsey|jacob-ramsey": [
+     171,
+     17
+    ],
     "Kyle Walker-Peters|kyle-walker-peters": [
      171,
      3
-    ],
-    "Jacob Ramsey|jacob-ramsey": [
-     170,
-     17
     ],
     "Neal Ardley|neal-ardley": [
      169,
@@ -47037,13 +47037,17 @@
      169,
      1
     ],
+    "Eddie Nketiah|eddie-nketiah": [
+     168,
+     25
+    ],
+    "Dean Henderson|dean-henderson": [
+     167,
+     0
+    ],
     "Fabrice Muamba|fabrice-muamba": [
      167,
      5
-    ],
-    "Eddie Nketiah|eddie-nketiah": [
-     167,
-     25
     ],
     "Chris Riggott|chris-riggott": [
      167,
@@ -47056,10 +47060,6 @@
     "David Thompson|david-thompson": [
      167,
      15
-    ],
-    "Dean Henderson|dean-henderson": [
-     166,
-     0
     ],
     "Callum Hudson-Odoi|callum-hudson-odoi": [
      166,
@@ -47089,13 +47089,13 @@
      162,
      17
     ],
+    "Conor Gallagher|conor-gallagher": [
+     162,
+     20
+    ],
     "Michael Duberry|michael-duberry": [
      161,
      5
-    ],
-    "Conor Gallagher|conor-gallagher": [
-     161,
-     20
     ],
     "Steve Guppy|steve-guppy": [
      161,
@@ -47305,12 +47305,12 @@
      141,
      1
     ],
-    "Dean Richards|dean-richards": [
+    "James Justin|james-justin": [
      140,
      7
     ],
-    "James Justin|james-justin": [
-     139,
+    "Dean Richards|dean-richards": [
+     140,
      7
     ],
     "Gary Mabbutt|gary-mabbutt": [
@@ -47393,6 +47393,10 @@
      132,
      17
     ],
+    "Elliot Anderson|elliot-anderson": [
+     131,
+     7
+    ],
     "David Bardsley|david-bardsley": [
      131,
      3
@@ -47417,10 +47421,6 @@
      131,
      4
     ],
-    "Elliot Anderson|elliot-anderson": [
-     130,
-     7
-    ],
     "Charlie Daniels|charlie-daniels": [
      129,
      9
@@ -47432,6 +47432,10 @@
     "Des Lyttle|des-lyttle": [
      128,
      2
+    ],
+    "Marcus Tavernier|marcus-tavernier": [
+     128,
+     24
     ],
     "Marc Edworthy|marc-edworthy": [
      127,
@@ -47445,25 +47449,21 @@
      127,
      1
     ],
-    "Marcus Tavernier|marcus-tavernier": [
-     127,
-     23
-    ],
     "Cole Palmer|cole-palmer": [
-     126,
+     127,
      50
+    ],
+    "James Garner|james-garner": [
+     126,
+     3
+    ],
+    "Keane Lewis-Potter|keane-lewis-potter": [
+     126,
+     11
     ],
     "Jason Dozzell|jason-dozzell": [
      125,
      20
-    ],
-    "James Garner|james-garner": [
-     125,
-     3
-    ],
-    "Keane Lewis-Potter|keane-lewis-potter": [
-     125,
-     11
     ],
     "Dean Austin|dean-austin": [
      124,
@@ -47477,6 +47477,10 @@
      124,
      2
     ],
+    "Ryan Sessegnon|ryan-sessegnon": [
+     124,
+     12
+    ],
     "Andy Clarke|andy-clarke": [
      123,
      11
@@ -47489,13 +47493,13 @@
      123,
      0
     ],
-    "Ryan Sessegnon|ryan-sessegnon": [
-     123,
-     12
-    ],
     "Andy Wilkinson|andy-wilkinson": [
      123,
      0
+    ],
+    "Ryan Yates|ryan-yates": [
+     122,
+     3
     ],
     "John Ebbrell|john-ebbrell": [
      121,
@@ -47504,10 +47508,6 @@
     "Seth Johnson|seth-johnson": [
      121,
      5
-    ],
-    "Ryan Yates|ryan-yates": [
-     121,
-     3
     ],
     "Rickie Lambert|rickie-lambert": [
      120,
@@ -47569,6 +47569,10 @@
      116,
      0
     ],
+    "Kiernan Dewsbury-Hall|kiernan-dewsbury-hall": [
+     115,
+     14
+    ],
     "Ben Godfrey|ben-godfrey": [
      115,
      0
@@ -47577,16 +47581,12 @@
      115,
      11
     ],
-    "Kiernan Dewsbury-Hall|kiernan-dewsbury-hall": [
-     114,
-     14
-    ],
-    "Ainsley Maitland-Niles|ainsley-maitland-niles": [
+    "Tino Livramento|tino-livramento": [
      114,
      2
     ],
-    "Tino Livramento|tino-livramento": [
-     113,
+    "Ainsley Maitland-Niles|ainsley-maitland-niles": [
+     114,
      2
     ],
     "Linvoy Primus|linvoy-primus": [
@@ -47633,13 +47633,13 @@
      110,
      20
     ],
-    "Andrew Taylor|andrew-taylor": [
-     110,
-     0
-    ],
     "Martin Taylor|martin-taylor": [
      110,
      3
+    ],
+    "Andrew Taylor|andrew-taylor": [
+     110,
+     0
     ],
     "Dale Stephens|dale-stephens": [
      109,
@@ -47753,6 +47753,10 @@
      102,
      24
     ],
+    "Noni Madueke|noni-madueke": [
+     102,
+     18
+    ],
     "Craig Hignett|craig-hignett": [
      101,
      19
@@ -47760,10 +47764,6 @@
     "Bradley Johnson|bradley-johnson": [
      101,
      6
-    ],
-    "Noni Madueke|noni-madueke": [
-     101,
-     18
     ],
     "Oliver Skipp|oliver-skipp": [
      101,
@@ -47837,17 +47837,29 @@
      97,
      19
     ],
+    "Morgan Rogers|morgan-rogers": [
+     97,
+     26
+    ],
     "Ronnie Wallwork|ronnie-wallwork": [
      97,
      1
     ],
+    "Jayden Bogle|jayden-bogle": [
+     96,
+     7
+    ],
+    "Jarrad Branthwaite|jarrad-branthwaite": [
+     96,
+     5
+    ],
+    "Lewis Hall|lewis-hall": [
+     96,
+     3
+    ],
     "John Polston|john-polston": [
      96,
      1
-    ],
-    "Morgan Rogers|morgan-rogers": [
-     96,
-     26
     ],
     "Vinny Samways|vinny-samways": [
      96,
@@ -47864,18 +47876,6 @@
     "Phil Whelan|phil-whelan": [
      96,
      1
-    ],
-    "Jayden Bogle|jayden-bogle": [
-     95,
-     7
-    ],
-    "Jarrad Branthwaite|jarrad-branthwaite": [
-     95,
-     5
-    ],
-    "Lewis Hall|lewis-hall": [
-     95,
-     3
     ],
     "Dean Marney|dean-marney": [
      95,
@@ -47985,6 +47985,10 @@
      90,
      13
     ],
+    "Levi Colwill|levi-colwill": [
+     89,
+     3
+    ],
     "Mick Harford|mick-harford": [
      89,
      19
@@ -47993,9 +47997,9 @@
      89,
      1
     ],
-    "Levi Colwill|levi-colwill": [
+    "Kobbie Mainoo|kobbie-mainoo": [
      88,
-     3
+     4
     ],
     "David Platt|david-platt": [
      88,
@@ -48017,13 +48021,13 @@
      87,
      0
     ],
-    "Kobbie Mainoo|kobbie-mainoo": [
-     87,
-     4
-    ],
     "Paul Parker|paul-parker": [
      87,
      1
+    ],
+    "Alex Scott|alex-scott-2003": [
+     87,
+     5
     ],
     "Tommy Smith|tommy-smith-1980": [
      87,
@@ -48048,10 +48052,6 @@
     "Fitz Hall|fitz-hall": [
      86,
      2
-    ],
-    "Alex Scott|alex-scott-2003": [
-     86,
-     5
     ],
     "Jon Stead|jon-stead": [
      86,
@@ -48105,9 +48105,17 @@
      82,
      1
     ],
+    "Adam Wharton|adam-wharton": [
+     82,
+     2
+    ],
     "Steve Yates|steve-yates": [
      82,
      1
+    ],
+    "Jaidon Anthony|jaidon-anthony": [
+     81,
+     11
     ],
     "Darren Eadie|darren-eadie": [
      81,
@@ -48132,14 +48140,6 @@
     "Marcus Stewart|marcus-stewart": [
      81,
      26
-    ],
-    "Adam Wharton|adam-wharton": [
-     81,
-     1
-    ],
-    "Jaidon Anthony|jaidon-anthony": [
-     80,
-     11
     ],
     "Grant Holt|grant-holt": [
      80,
@@ -48181,6 +48181,10 @@
      78,
      1
     ],
+    "Liam Delap|liam-delap": [
+     78,
+     16
+    ],
     "John Fashanu|john-fashanu": [
      78,
      20
@@ -48192,10 +48196,6 @@
     "Jordon Mutch|jordon-mutch": [
      78,
      7
-    ],
-    "Liam Delap|liam-delap": [
-     77,
-     16
     ],
     "Stephen Jordan|stephen-jordan": [
      77,
@@ -48249,6 +48249,10 @@
      74,
      6
     ],
+    "James McAtee|james-mcatee": [
+     74,
+     6
+    ],
     "Robert Ullathorne|robert-ullathorne": [
      74,
      5
@@ -48266,10 +48270,6 @@
      7
     ],
     "Gavin Johnson|gavin-johnson": [
-     73,
-     6
-    ],
-    "James McAtee|james-mcatee": [
      73,
      6
     ],
@@ -48405,6 +48405,10 @@
      65,
      10
     ],
+    "Lewis Miley|lewis-miley": [
+     65,
+     3
+    ],
     "Ally Pickering|ally-pickering": [
      65,
      0
@@ -48421,10 +48425,6 @@
      64,
      0
     ],
-    "Lewis Miley|lewis-miley": [
-     64,
-     3
-    ],
     "James Perch|james-perch": [
      64,
      1
@@ -48436,6 +48436,10 @@
     "Steve Redmond|steve-redmond": [
      64,
      1
+    ],
+    "Archie Gray|archie-gray": [
+     63,
+     3
     ],
     "Omari Hutchinson|omari-hutchinson": [
      63,
@@ -48464,10 +48468,6 @@
     "Jay Bothroyd|jay-bothroyd": [
      62,
      6
-    ],
-    "Archie Gray|archie-gray": [
-     62,
-     3
     ],
     "John Lundstram|john-lundstram": [
      62,
@@ -48565,6 +48565,10 @@
      57,
      0
     ],
+    "James Hill|james-hill": [
+     56,
+     0
+    ],
     "Carl Leaburn|carl-leaburn": [
      56,
      4
@@ -48600,10 +48604,6 @@
     "Jon Harley|jon-harley": [
      55,
      3
-    ],
-    "James Hill|james-hill": [
-     55,
-     0
     ],
     "John McGreal|john-mcgreal": [
      55,
@@ -48645,6 +48645,10 @@
      54,
      0
     ],
+    "Nico O'Reilly|nico-oreilly": [
+     54,
+     7
+    ],
     "Jack Robinson|jack-robinson": [
      54,
      1
@@ -48681,10 +48685,6 @@
      53,
      1
     ],
-    "Nico O'Reilly|nico-oreilly": [
-     53,
-     7
-    ],
     "Paul Walsh|paul-walsh": [
      53,
      16
@@ -48692,6 +48692,18 @@
     "Darren Carter|darren-carter": [
      52,
      3
+    ],
+    "Tyler Dibling|tyler-dibling": [
+     52,
+     2
+    ],
+    "Joshua King|joshua-king-2007": [
+     52,
+     3
+    ],
+    "Myles Lewis-Skelly|myles-lewis-skelly": [
+     52,
+     1
     ],
     "Simon Milton|simon-milton": [
      52,
@@ -48721,21 +48733,9 @@
      51,
      1
     ],
-    "Tyler Dibling|tyler-dibling": [
-     51,
-     2
-    ],
     "Tommy Doyle|tommy-doyle": [
      51,
      0
-    ],
-    "Joshua King|joshua-king-2007": [
-     51,
-     3
-    ],
-    "Myles Lewis-Skelly|myles-lewis-skelly": [
-     51,
-     1
     ],
     "Darren Purse|darren-purse": [
      51,
@@ -48829,6 +48829,10 @@
      48,
      1
     ],
+    "Leif Davis|leif-davis": [
+     47,
+     4
+    ],
     "Richard Dryden|richard-dryden": [
      47,
      1
@@ -48844,10 +48848,6 @@
     "Alan Cork|alan-cork": [
      46,
      5
-    ],
-    "Leif Davis|leif-davis": [
-     46,
-     3
     ],
     "Steve Elliott|steve-elliott": [
      46,
@@ -48937,6 +48937,10 @@
      44,
      13
     ],
+    "James Trafford|james-trafford": [
+     44,
+     0
+    ],
     "Kevin Ball|kevin-ball": [
      43,
      3
@@ -48944,6 +48948,10 @@
     "Paul Boertien|paul-boertien": [
      43,
      1
+    ],
+    "Jack Clarke|jack-clarke": [
+     43,
+     2
     ],
     "Steve Jones|steve-jones-1970": [
      43,
@@ -48957,17 +48965,9 @@
      43,
      6
     ],
-    "James Trafford|james-trafford": [
-     43,
-     0
-    ],
     "Jamie Ashdown|jamie-ashdown": [
      42,
      0
-    ],
-    "Jack Clarke|jack-clarke": [
-     42,
-     2
     ],
     "Matt Clarke|matt-clarke": [
      42,
@@ -49145,6 +49145,10 @@
      37,
      4
     ],
+    "Taylor Harwood-Bellis|taylor-harwood-bellis": [
+     37,
+     1
+    ],
     "Micky Hazard|micky-hazard": [
      37,
      2
@@ -49185,10 +49189,6 @@
      36,
      1
     ],
-    "Taylor Harwood-Bellis|taylor-harwood-bellis": [
-     36,
-     1
-    ],
     "Rob Hulse|rob-hulse": [
      36,
      8
@@ -49224,6 +49224,10 @@
     "Nicky Eaden|nicky-eaden": [
      35,
      0
+    ],
+    "Tyrique George|tyrique-george": [
+     35,
+     2
     ],
     "Jon Hallworth|jon-hallworth": [
      35,
@@ -49280,10 +49284,6 @@
     "Keinan Davis|keinan-davis": [
      34,
      1
-    ],
-    "Tyrique George|tyrique-george": [
-     34,
-     2
     ],
     "Karlan Grant|karlan-grant": [
      34,
@@ -49357,6 +49357,10 @@
      33,
      3
     ],
+    "Josh Acheampong|josh-acheampong": [
+     32,
+     1
+    ],
     "Darren Caskey|darren-caskey": [
      32,
      4
@@ -49396,10 +49400,6 @@
     "Bradley Wright-Phillips|bradley-wright-phillips": [
      32,
      2
-    ],
-    "Josh Acheampong|josh-acheampong": [
-     31,
-     1
     ],
     "Ian Ashbee|ian-ashbee": [
      31,
@@ -49461,6 +49461,10 @@
      31,
      4
     ],
+    "Jaden Philogene|jaden-philogene": [
+     31,
+     2
+    ],
     "Peter Reid|peter-reid": [
      31,
      0
@@ -49512,10 +49516,6 @@
     "Andy Mutch|andy-mutch": [
      30,
      6
-    ],
-    "Jaden Philogene|jaden-philogene": [
-     30,
-     2
     ],
     "Jarell Quansah|jarell-quansah": [
      30,
@@ -49569,6 +49569,10 @@
      29,
      8
     ],
+    "Rio Ngumoha|rio-ngumoha": [
+     29,
+     3
+    ],
     "Matt Piper|matt-piper": [
      29,
      1
@@ -49592,6 +49596,10 @@
     "Jimmy Willis|jimmy-willis": [
      29,
      2
+    ],
+    "Harrison Armstrong|harrison-armstrong": [
+     28,
+     0
     ],
     "Alec Chamberlain|alec-chamberlain": [
      28,
@@ -49625,10 +49633,6 @@
      28,
      0
     ],
-    "Rio Ngumoha|rio-ngumoha": [
-     28,
-     3
-    ],
     "Joe Ralls|joe-ralls": [
      28,
      0
@@ -49656,10 +49660,6 @@
     "Chris Allen|chris-allen": [
      27,
      1
-    ],
-    "Harrison Armstrong|harrison-armstrong": [
-     27,
-     0
     ],
     "Reece Burke|reece-burke": [
      27,
@@ -49777,6 +49777,10 @@
      25,
      0
     ],
+    "Chris Rigg|chris-rigg": [
+     25,
+     1
+    ],
     "Scott Taylor|scott-taylor": [
      25,
      0
@@ -49809,10 +49813,6 @@
      24,
      0
     ],
-    "Chris Rigg|chris-rigg": [
-     24,
-     1
-    ],
     "Peter Shirtliff|peter-shirtliff": [
      24,
      0
@@ -49824,6 +49824,10 @@
     "Gary Crosby|gary-crosby": [
      23,
      1
+    ],
+    "Ryan Giles|ryan-giles": [
+     23,
+     0
     ],
     "Lee Hughes|lee-hughes": [
      23,
@@ -49868,10 +49872,6 @@
     "Sam Gallagher|sam-gallagher": [
      22,
      1
-    ],
-    "Ryan Giles|ryan-giles": [
-     22,
-     0
     ],
     "Charlie Hartfield|charlie-hartfield": [
      22,
@@ -50045,6 +50045,10 @@
      19,
      1
     ],
+    "Luke O'Nien|luke-onien": [
+     19,
+     0
+    ],
     "Isaiah Osbourne|isaiah-osbourne": [
      19,
      0
@@ -50106,10 +50110,6 @@
      1
     ],
     "Carlo Nash|carlo-nash": [
-     18,
-     0
-    ],
-    "Luke O'Nien|luke-onien": [
      18,
      0
     ],
@@ -50177,6 +50177,10 @@
      17,
      2
     ],
+    "Ellis Simms|ellis-simms": [
+     17,
+     2
+    ],
     "Marvin Sordell|marvin-sordell": [
      17,
      0
@@ -50213,11 +50217,19 @@
      16,
      0
     ],
+    "Matt Grimes|matt-grimes": [
+     16,
+     0
+    ],
     "Perry Groves|perry-groves": [
      16,
      2
     ],
     "Darren Kenton|darren-kenton": [
+     16,
+     0
+    ],
+    "Trey Nyoni|trey-nyoni": [
      16,
      0
     ],
@@ -50232,10 +50244,6 @@
     "Stewart Robson|stewart-robson": [
      16,
      0
-    ],
-    "Ellis Simms|ellis-simms": [
-     16,
-     2
     ],
     "Bob Taylor|bob-taylor": [
      16,
@@ -50269,10 +50277,6 @@
      15,
      1
     ],
-    "Matt Grimes|matt-grimes": [
-     15,
-     0
-    ],
     "Josh McEachran|josh-mceachran": [
      15,
      0
@@ -50282,10 +50286,6 @@
      3
     ],
     "Romaine Mundle|romaine-mundle": [
-     15,
-     0
-    ],
-    "Trey Nyoni|trey-nyoni": [
      15,
      0
     ],
@@ -50300,6 +50300,10 @@
     "Martin Scott|martin-scott": [
      15,
      1
+    ],
+    "Christian Walton|christian-walton": [
+     15,
+     0
     ],
     "Aaron Wilbraham|aaron-wilbraham": [
      15,
@@ -50378,10 +50382,6 @@
      0
     ],
     "Osei Sankofa|osei-sankofa": [
-     14,
-     0
-    ],
-    "Christian Walton|christian-walton": [
      14,
      0
     ],
@@ -50525,9 +50525,21 @@
      12,
      1
     ],
+    "Jack Rudoni|jack-rudoni": [
+     12,
+     3
+    ],
+    "Carl Rushworth|carl-rushworth": [
+     12,
+     0
+    ],
     "Paul Shaw|paul-shaw": [
      12,
      2
+    ],
+    "Regan Slater|regan-slater": [
+     12,
+     1
     ],
     "Richard Forsyth|richard-forsyth": [
      12,
@@ -50573,6 +50585,10 @@
      11,
      1
     ],
+    "Hayden Hackney|hayden-hackney": [
+     11,
+     0
+    ],
     "Paul Huntington|paul-huntington": [
      11,
      1
@@ -50609,14 +50625,6 @@
      11,
      0
     ],
-    "Jack Rudoni|jack-rudoni": [
-     11,
-     3
-    ],
-    "Carl Rushworth|carl-rushworth": [
-     11,
-     0
-    ],
     "Dane Scarlett|dane-scarlett": [
      11,
      0
@@ -50626,10 +50634,6 @@
      0
     ],
     "Jerome Sinclair|jerome-sinclair": [
-     11,
-     0
-    ],
-    "Regan Slater|regan-slater": [
      11,
      0
     ],
@@ -50652,10 +50656,6 @@
     "Matty Fryatt|matty-fryatt": [
      10,
      2
-    ],
-    "Hayden Hackney|hayden-hackney": [
-     10,
-     0
     ],
     "Danny Hill|danny-hill": [
      10,
@@ -50680,6 +50680,10 @@
     "Adam Tanner|adam-tanner": [
      10,
      2
+    ],
+    "Bobby Thomas|bobby-thomas": [
+     10,
+     0
     ],
     "Lee Todd|lee-todd": [
      10,
@@ -50721,6 +50725,10 @@
      9,
      2
     ],
+    "Max Dowman|max-dowman": [
+     9,
+     1
+    ],
     "Jamie Forrester|jamie-forrester": [
      9,
      0
@@ -50761,10 +50769,6 @@
      9,
      0
     ],
-    "Bobby Thomas|bobby-thomas": [
-     9,
-     0
-    ],
     "George Thorne|george-thorne": [
      9,
      0
@@ -50789,9 +50793,9 @@
      8,
      0
     ],
-    "Max Dowman|max-dowman": [
+    "Matt Crooks|matt-crooks": [
      8,
-     1
+     0
     ],
     "Andy Ducros|andy-ducros": [
      8,
@@ -50838,6 +50842,10 @@
      0
     ],
     "Paul Moran|paul-moran": [
+     8,
+     0
+    ],
+    "Brooke Norton-Cuffy|brooke-norton-cuffy": [
      8,
      0
     ],
@@ -50917,21 +50925,17 @@
      7,
      0
     ],
-    "Adrian Clarke|adrian-clarke": [
+    "Harry Clarke|harry-clarke": [
      7,
      0
     ],
-    "Harry Clarke|harry-clarke": [
+    "Adrian Clarke|adrian-clarke": [
      7,
      0
     ],
     "Steve Cotterill|steve-cotterill": [
      7,
      3
-    ],
-    "Matt Crooks|matt-crooks": [
-     7,
-     0
     ],
     "David Davis|david-davis": [
      7,
@@ -50957,6 +50961,10 @@
      7,
      0
     ],
+    "Shea Lacey|shea-lacey": [
+     7,
+     0
+    ],
     "Neil McDonald|neil-mcdonald": [
      7,
      0
@@ -50969,11 +50977,11 @@
      7,
      0
     ],
-    "Jeremy Monga|jeremy-monga": [
+    "Stephen Mfuni|stephen-mfuni": [
      7,
-     0
+     1
     ],
-    "Brooke Norton-Cuffy|brooke-norton-cuffy": [
+    "Jeremy Monga|jeremy-monga": [
      7,
      0
     ],
@@ -51089,10 +51097,6 @@
      6,
      0
     ],
-    "Shea Lacey|shea-lacey": [
-     6,
-     0
-    ],
     "Mike Lake|mike-lake": [
      6,
      0
@@ -51117,10 +51121,6 @@
      6,
      0
     ],
-    "Stephen Mfuni|stephen-mfuni": [
-     6,
-     1
-    ],
     "Josh Morris|josh-morris": [
      6,
      0
@@ -51133,11 +51133,11 @@
      6,
      0
     ],
-    "Nick Powell|nick-powell": [
+    "Darren Powell|darren-powell": [
      6,
      1
     ],
-    "Darren Powell|darren-powell": [
+    "Nick Powell|nick-powell": [
      6,
      1
     ],
@@ -51261,11 +51261,11 @@
      5,
      0
     ],
-    "Josh Martin|josh-martin": [
+    "David Martin|david-martin": [
      5,
      0
     ],
-    "David Martin|david-martin": [
+    "Josh Martin|josh-martin": [
      5,
      0
     ],
@@ -51429,6 +51429,10 @@
      4,
      0
     ],
+    "Brian Madjo|brian-madjo": [
+     4,
+     0
+    ],
     "Dave McEwen|dave-mcewen": [
      4,
      0
@@ -51505,11 +51509,15 @@
      4,
      0
     ],
+    "Luca Williams-Barnett|luca-williams-barnett": [
+     4,
+     1
+    ],
     "Nick Wright|nick-wright": [
      4,
      0
     ],
-    "Zach Abbott|new:2": [
+    "Zach Abbott|zach-abbott": [
      3,
      0
     ],
@@ -51657,10 +51665,6 @@
      3,
      0
     ],
-    "Brian Madjo|brian-madjo": [
-     3,
-     0
-    ],
     "Paul Mahorn|paul-mahorn": [
      3,
      0
@@ -51776,10 +51780,6 @@
     "Ethan Wheatley|ethan-wheatley": [
      3,
      0
-    ],
-    "Luca Williams-Barnett|luca-williams-barnett": [
-     3,
-     1
     ],
     "Curtis Woodhouse|curtis-woodhouse": [
      3,
@@ -52537,11 +52537,11 @@
      1,
      0
     ],
-    "John Johnson|john-johnson": [
+    "Tyreke Johnson|tyreke-johnson": [
      1,
      0
     ],
-    "Tyreke Johnson|tyreke-johnson": [
+    "John Johnson|john-johnson": [
      1,
      0
     ],
@@ -53200,8 +53200,12 @@
      18
     ],
     "Boubacar Kamara|boubacar-kamara": [
-     99,
+     100,
      2
+    ],
+    "Wesley Fofana|wesley-fofana": [
+     99,
+     1
     ],
     "Lys Mousset|lys-mousset": [
      99,
@@ -53210,10 +53214,6 @@
     "David Ngog|david-ngog": [
      99,
      12
-    ],
-    "Wesley Fofana|wesley-fofana": [
-     98,
-     1
     ],
     "Gaël Givet|gael-givet": [
      98,
@@ -53255,13 +53255,13 @@
      80,
      11
     ],
+    "Georginio Rutter|georginio-rutter": [
+     80,
+     8
+    ],
     "Loïc Rémy|loic-remy": [
      79,
      28
-    ],
-    "Georginio Rutter|georginio-rutter": [
-     79,
-     8
     ],
     "Youri Djorkaeff|youri-djorkaeff": [
      78,
@@ -53316,7 +53316,7 @@
      3
     ],
     "Axel Disasi|axel-disasi": [
-     65,
+     66,
      3
     ],
     "Bafétimbi Gomis|bafetimbi-gomis": [
@@ -53336,7 +53336,7 @@
      6
     ],
     "Leny Yoro|leny-yoro": [
-     61,
+     62,
      0
     ],
     "Eliaquim Mangala|eliaquim-mangala": [
@@ -53379,6 +53379,10 @@
      52,
      7
     ],
+    "Thierno Barry|thierno-barry": [
+     50,
+     14
+    ],
     "Maxime Estève|maxime-esteve": [
      50,
      0
@@ -53391,21 +53395,21 @@
      50,
      0
     ],
-    "Thierno Barry|thierno-barry": [
-     49,
-     14
+    "Adrien Truffert|adrien-truffert": [
+     50,
+     1
     ],
     "Romain Perraud|romain-perraud": [
      49,
      2
     ],
-    "Adrien Truffert|adrien-truffert": [
-     49,
-     1
-    ],
     "Laurent Blanc|laurent-blanc": [
      48,
      1
+    ],
+    "Enzo Le Fée|enzo-le-fee": [
+     48,
+     8
     ],
     "Dimitri Payet|dimitri-payet": [
      48,
@@ -53418,10 +53422,6 @@
     "Jean-Alain Boumsong|jean-alain-boumsong": [
      47,
      0
-    ],
-    "Enzo Le Fée|enzo-le-fee": [
-     47,
-     8
     ],
     "Olivier Kapo|olivier-kapo": [
      46,
@@ -53452,7 +53452,7 @@
      2
     ],
     "Nordi Mukiele|nordi-mukiele": [
-     41,
+     42,
      3
     ],
     "Bernard Lambourde|bernard-lambourde": [
@@ -53467,6 +53467,10 @@
      38,
      6
     ],
+    "Eli Junior Kroupi|eli-junior-kroupi": [
+     38,
+     13
+    ],
     "Sylvain Marveaux|sylvain-marveaux": [
      38,
      1
@@ -53474,10 +53478,6 @@
     "Christopher Nkunku|christopher-nkunku": [
      38,
      6
-    ],
-    "Eli Junior Kroupi|eli-junior-kroupi": [
-     37,
-     13
     ],
     "Yann M'Vila|yann-mvila": [
      37,
@@ -53595,19 +53595,19 @@
      25,
      0
     ],
+    "Olivier Boscagli|olivier-boscagli": [
+     24,
+     0
+    ],
     "Patrick Colleter|patrick-colleter": [
      24,
      1
     ],
-    "Pegguy Arphexad|pegguy-arphexad": [
-     23,
-     0
-    ],
-    "Olivier Boscagli|olivier-boscagli": [
-     23,
-     0
-    ],
     "Bafodé Diakité|bafode-diakite": [
+     24,
+     0
+    ],
+    "Pegguy Arphexad|pegguy-arphexad": [
      23,
      0
     ],
@@ -53735,6 +53735,10 @@
      12,
      0
     ],
+    "Jérémy Jacquet|jeremy-jacquet": [
+     12,
+     0
+    ],
     "Bernard Lama|bernard-lama": [
      12,
      0
@@ -53755,11 +53759,11 @@
      11,
      0
     ],
-    "Jérémy Jacquet|jeremy-jacquet": [
-     11,
+    "Jordan Amavi|jordan-amavi": [
+     10,
      0
     ],
-    "Jordan Amavi|jordan-amavi": [
+    "Bradley Barcola|bradley-barcola": [
      10,
      0
     ],
@@ -53779,9 +53783,9 @@
      9,
      0
     ],
-    "Bradley Barcola|bradley-barcola": [
+    "Mohamed-Ali Cho|mohamed-ali-cho": [
      9,
-     0
+     1
     ],
     "Steve Mandanda|steve-mandanda": [
      9,
@@ -53799,7 +53803,7 @@
      8,
      1
     ],
-    "Mohamed-Ali Cho|mohamed-ali-cho": [
+    "Sidiki Cherif|sidiki-cherif": [
      8,
      1
     ],
@@ -53810,10 +53814,6 @@
     "Ludovic Sylvestre|ludovic-sylvestre": [
      8,
      0
-    ],
-    "Sidiki Cherif|sidiki-cherif": [
-     7,
-     1
     ],
     "Gérald Cid|gerald-cid": [
      7,
@@ -53855,6 +53855,10 @@
      6,
      0
     ],
+    "Lucas Gourna-Douath|lucas-gourna-douath": [
+     6,
+     0
+    ],
     "Jérémy Pied|jeremy-pied": [
      6,
      0
@@ -53871,16 +53875,20 @@
      5,
      0
     ],
-    "Lucas Gourna-Douath|lucas-gourna-douath": [
-     5,
-     0
-    ],
     "Sébastien Pérez|sebastien-perez": [
      5,
      1
     ],
     "Robinio Vaz|robinio-vaz": [
      5,
+     0
+    ],
+    "Aladji Bamba|aladji-bamba": [
+     4,
+     0
+    ],
+    "Melvin Bard|melvin-bard": [
+     4,
      0
     ],
     "Michaël Debève|michael-debeve": [
@@ -53904,14 +53912,6 @@
      0
     ],
     "Jean-Mattéo Bahoya|jean-matteo-bahoya": [
-     3,
-     0
-    ],
-    "Aladji Bamba|aladji-bamba": [
-     3,
-     0
-    ],
-    "Melvin Bard|melvin-bard": [
      3,
      0
     ],
@@ -54030,7 +54030,7 @@
    "as_of": "Nov 2026",
    "values": {
     "Andy Robertson|andy-robertson": [
-     342,
+     343,
      12
     ],
     "Darren Fletcher|darren-fletcher": [
@@ -54070,7 +54070,7 @@
      0
     ],
     "John McGinn|john-mcginn": [
-     244,
+     245,
      24
     ],
     "David Weir|david-weir": [
@@ -54126,7 +54126,7 @@
      19
     ],
     "Tom Cairney|tom-cairney": [
-     172,
+     173,
      10
     ],
     "James McFadden|james-mcfadden": [
@@ -54170,7 +54170,7 @@
      12
     ],
     "Ryan Christie|ryan-christie": [
-     134,
+     135,
      5
     ],
     "Gary Naysmith|gary-naysmith": [
@@ -54214,8 +54214,8 @@
      3
     ],
     "Oli McBurnie|oli-mcburnie": [
-     107,
-     17
+     108,
+     18
     ],
     "Callum Davidson|callum-davidson": [
      106,
@@ -55136,7 +55136,7 @@
      5
     ],
     "Dara O'Shea|dara-oshea": [
-     107,
+     108,
      4
     ],
     "Ray Houghton|ray-houghton": [
@@ -55176,7 +55176,7 @@
      6
     ],
     "John Egan|john-egan": [
-     83,
+     84,
      2
     ],
     "Eddie McGoldrick|eddie-mcgoldrick": [
@@ -55199,6 +55199,10 @@
      74,
      2
     ],
+    "Caoimhín Kelleher|caoimhin-kelleher": [
+     74,
+     0
+    ],
     "Alan Kernaghan|alan-kernaghan": [
      74,
      3
@@ -55206,10 +55210,6 @@
     "Liam Lawrence|liam-lawrence": [
      74,
      7
-    ],
-    "Caoimhín Kelleher|caoimhin-kelleher": [
-     73,
-     0
     ],
     "Paul Butler|paul-butler-1972": [
      72,
@@ -55236,7 +55236,7 @@
      0
     ],
     "Jake O'Brien|jake-obrien": [
-     64,
+     65,
      3
     ],
     "Willie Boland|willie-boland": [
@@ -55806,7 +55806,7 @@
      8
     ],
     "David Raya|david-raya": [
-     180,
+     181,
      0
     ],
     "Marcos Alonso|marcos-alonso-mendoza": [
@@ -55922,11 +55922,11 @@
      2
     ],
     "Mikel Merino|mikel-merino": [
-     85,
+     86,
      12
     ],
     "Pau Torres|pau-torres": [
-     82,
+     83,
      2
     ],
     "Sergio Reguilón|sergio-reguilon": [
@@ -56269,6 +56269,10 @@
      12,
      0
     ],
+    "Gonzalo García Torres|gonzalo-garcia-torres": [
+     12,
+     1
+    ],
     "Juanmi|juanmi-jimenez": [
      12,
      0
@@ -56281,10 +56285,6 @@
      12,
      0
     ],
-    "Gonzalo García Torres|gonzalo-garcia-torres": [
-     11,
-     1
-    ],
     "Adrián López|adrian-lopez-rodriguez": [
      11,
      0
@@ -56293,25 +56293,33 @@
      11,
      0
     ],
+    "Víctor Muñoz|victor-munoz": [
+     11,
+     3
+    ],
+    "Pep Chavarría|pep-chavarria": [
+     10,
+     0
+    ],
     "Pablo Ibáñez|pablo-ibanez": [
      10,
      1
-    ],
-    "Víctor Muñoz|victor-munoz": [
-     10,
-     3
     ],
     "Saúl|saul-niguez": [
      10,
      0
     ],
+    "César Palacios|cesar-palacios": [
+     10,
+     1
+    ],
     "Jota|jose-ignacio-peleteiro": [
      10,
      0
     ],
-    "Pep Chavarría|pep-chavarria": [
+    "Chema Andrés|chema-andres": [
      9,
-     0
+     1
     ],
     "Fer López|fer-lopez": [
      9,
@@ -56321,17 +56329,9 @@
      9,
      0
     ],
-    "César Palacios|cesar-palacios": [
-     9,
-     1
-    ],
     "Luis Alberto|luis-alberto": [
      9,
      0
-    ],
-    "Chema Andrés|chema-andres": [
-     8,
-     1
     ],
     "Kepa Blanco|kepa-blanco": [
      8,
@@ -56389,6 +56389,10 @@
      5,
      0
     ],
+    "Óscar Mingueza|oscar-mingueza": [
+     5,
+     0
+    ],
     "Ignasi Miquel|ignasi-miquel": [
      5,
      0
@@ -56402,10 +56406,6 @@
      0
     ],
     "Luis Hernández|luis-hernandez-rodriguez": [
-     4,
-     0
-    ],
-    "Óscar Mingueza|oscar-mingueza": [
      4,
      0
     ],
@@ -56508,7 +56508,7 @@
      17
     ],
     "Virgil van Dijk|virgil-van-dijk": [
-     350,
+     351,
      31
     ],
     "Dennis Bergkamp|dennis-bergkamp": [
@@ -56587,6 +56587,10 @@
      129,
      3
     ],
+    "Pascal Struijk|pascal-struijk": [
+     124,
+     4
+    ],
     "Ed de Goey|ed-de-goey": [
      123,
      0
@@ -56595,20 +56599,16 @@
      123,
      16
     ],
-    "Pascal Struijk|pascal-struijk": [
-     123,
-     4
-    ],
     "Hans Segers|hans-segers": [
      119,
      0
     ],
     "Kenny Tete|kenny-tete": [
-     117,
+     118,
      3
     ],
     "Jan Paul van Hecke|jan-paul-van-hecke": [
-     117,
+     118,
      6
     ],
     "Ryan Babel|ryan-babel": [
@@ -56619,13 +56619,13 @@
      107,
      2
     ],
+    "Bart Verbruggen|bart-verbruggen": [
+     107,
+     0
+    ],
     "Ryan Gravenberch|ryan-gravenberch": [
      106,
      6
-    ],
-    "Bart Verbruggen|bart-verbruggen": [
-     106,
-     0
     ],
     "Nigel de Jong|nigel-de-jong": [
      104,
@@ -56639,13 +56639,13 @@
      100,
      25
     ],
+    "Justin Kluivert|justin-kluivert": [
+     96,
+     24
+    ],
     "Collins John|collins-john": [
      95,
      20
-    ],
-    "Justin Kluivert|justin-kluivert": [
-     95,
-     23
     ],
     "Sven Botman|sven-norman-botman": [
      94,
@@ -56659,13 +56659,13 @@
      85,
      24
     ],
+    "Micky van de Ven|micky-van-de-ven": [
+     85,
+     7
+    ],
     "Crysencio Summerville|crysencio-summerville": [
      84,
      10
-    ],
-    "Micky van de Ven|micky-van-de-ven": [
-     84,
-     7
     ],
     "Wilfred Bouma|wilfred-bouma": [
      83,
@@ -56679,13 +56679,13 @@
      82,
      4
     ],
+    "Ian Maatsen|ian-maatsen": [
+     80,
+     1
+    ],
     "Jaïro Riedewald|jairo-riedewald": [
      80,
      2
-    ],
-    "Ian Maatsen|ian-maatsen": [
-     79,
-     1
     ],
     "André Ooijer|andre-ooijer": [
      79,
@@ -56716,28 +56716,28 @@
      9
     ],
     "Jurriën Timber|jurrien-timber": [
+     70,
+     5
+    ],
+    "Sepp van den Berg|sepp-van-den-berg": [
      69,
-     4
+     0
     ],
     "Wim Jonk|wim-jonk": [
      68,
      5
     ],
-    "Sepp van den Berg|sepp-van-den-berg": [
-     68,
-     0
-    ],
     "Arjen Robben|arjen-robben": [
      67,
      15
     ],
+    "Joshua Zirkzee|joshua-zirkzee": [
+     64,
+     6
+    ],
     "Rafael van der Vaart|rafael-van-der-vaart": [
      63,
      24
-    ],
-    "Joshua Zirkzee|joshua-zirkzee": [
-     63,
-     6
     ],
     "Ronnie Stam|ronnie-stam": [
      62,
@@ -56747,13 +56747,13 @@
      60,
      7
     ],
+    "Mats Wieffer|mats-wieffer": [
+     56,
+     3
+    ],
     "Maarten Stekelenburg|maarten-stekelenburg": [
      55,
      0
-    ],
-    "Mats Wieffer|mats-wieffer": [
-     55,
-     3
     ],
     "Paul Bosvelt|paul-bosvelt": [
      53,
@@ -56783,13 +56783,17 @@
      49,
      4
     ],
+    "Robin Roefs|robin-roefs": [
+     47,
+     0
+    ],
     "Terence Kongolo|terence-kongolo": [
      46,
      1
     ],
-    "Robin Roefs|robin-roefs": [
-     46,
-     0
+    "Gustavo Hamer|gustavo-hamer": [
+     44,
+     4
     ],
     "Regi Blinker|regi-blinker": [
      43,
@@ -56798,10 +56802,6 @@
     "Matthijs de Ligt|matthijs-de-ligt": [
      43,
      3
-    ],
-    "Gustavo Hamer|gustavo-hamer": [
-     43,
-     4
     ],
     "Fabian Wilnis|fabian-wilnis": [
      43,
@@ -56839,6 +56839,10 @@
      39,
      10
     ],
+    "Zian Flemming|zian-flemming": [
+     39,
+     13
+    ],
     "Glenn Helder|glenn-helder": [
      39,
      1
@@ -56846,10 +56850,6 @@
     "Jordy Clasie|jordy-clasie": [
      38,
      1
-    ],
-    "Zian Flemming|zian-flemming": [
-     38,
-     13
     ],
     "Rajiv van La Parra|rajiv-van-la-parra": [
      38,
@@ -56923,6 +56923,10 @@
      28,
      0
     ],
+    "Jeremie Frimpong|jeremie-frimpong": [
+     28,
+     0
+    ],
     "Lutsharel Geertruida|lutsharel-geertruida": [
      28,
      0
@@ -56958,10 +56962,6 @@
     "Fabian de Freitas|fabian-de-freitas": [
      27,
      5
-    ],
-    "Jeremie Frimpong|jeremie-frimpong": [
-     27,
-     0
     ],
     "Dwight Tiendalli|dwight-tiendalli": [
      27,
@@ -57084,7 +57084,7 @@
      0
     ],
     "Milan van Ewijk|milan-van-ewijk": [
-     10,
+     11,
      0
     ],
     "Steven Berghuis|steven-berghuis": [
@@ -57111,11 +57111,11 @@
      8,
      0
     ],
-    "Davy Klaassen|davy-klaassen": [
-     7,
+    "Quinten Timber|quinten-timber": [
+     8,
      0
     ],
-    "Quinten Timber|quinten-timber": [
+    "Davy Klaassen|davy-klaassen": [
      7,
      0
     ],
@@ -57143,6 +57143,10 @@
      4,
      0
     ],
+    "Emanuel Emegha|emanuel-emegha": [
+     3,
+     3
+    ],
     "John Karelse|john-karelse": [
      3,
      0
@@ -57154,10 +57158,6 @@
     "Nabil Abidallah|nabil-abidallah": [
      2,
      0
-    ],
-    "Emanuel Emegha|emanuel-emegha": [
-     2,
-     1
     ],
     "Maceo Rigters|maceo-rigters": [
      2,
@@ -57218,7 +57218,7 @@
      0
     ],
     "Alisson Becker|alisson-becker": [
-     266,
+     267,
      1
     ],
     "Fernandinho|fernandinho": [
@@ -57246,7 +57246,7 @@
      14
     ],
     "Gabriel Magalhães|gabriel-magalhaes": [
-     203,
+     204,
      21
     ],
     "Douglas Luiz|douglas-luiz": [
@@ -57270,7 +57270,7 @@
      17
     ],
     "Bruno Guimarães|bruno-guimaraes": [
-     162,
+     163,
      32
     ],
     "Ramires|ramires": [
@@ -57306,7 +57306,7 @@
      42
     ],
     "Matheus Cunha|matheus-cunha": [
-     126,
+     127,
      40
     ],
     "Juninho Paulista|juninho-paulista": [
@@ -57314,8 +57314,8 @@
      29
     ],
     "João Victor Gomes da Silva|joao-victor-gomes-da-silva": [
-     123,
-     7
+     124,
+     8
     ],
     "Thiago Silva|thiago-silva": [
      113,
@@ -57337,25 +57337,25 @@
      109,
      5
     ],
+    "Murillo|murillo": [
+     105,
+     3
+    ],
     "Anderson|anderson": [
      105,
      5
-    ],
-    "Murillo|murillo": [
-     104,
-     3
     ],
     "Denílson|denilson-pereira-neves": [
      96,
      6
     ],
+    "Rodrigo Muniz|rodrigo-muniz": [
+     88,
+     21
+    ],
     "Fábio Aurélio|fabio-aurelio": [
      87,
      3
-    ],
-    "Rodrigo Muniz|rodrigo-muniz": [
-     87,
-     20
     ],
     "Alex|alex-rodrigo-dias-da-costa": [
      86,
@@ -57369,6 +57369,10 @@
      79,
      7
     ],
+    "Evanilson|evanilson": [
+     79,
+     22
+    ],
     "Doriva|doriva": [
      79,
      0
@@ -57376,10 +57380,6 @@
     "Emerson Royal|emerson-royal": [
      79,
      4
-    ],
-    "Evanilson|evanilson": [
-     78,
-     22
     ],
     "Geovanni|geovanni-deiberson-mauricio": [
      78,
@@ -57470,8 +57470,8 @@
      6
     ],
     "Igor Jesus|igor-jesus": [
-     44,
-     7
+     45,
+     8
     ],
     "Afonso Alves|afonso-alves": [
      42,
@@ -57546,7 +57546,7 @@
      0
     ],
     "Rayan|rayan": [
-     26,
+     27,
      6
     ],
     "Cláudio Caçapa|cacapa": [
@@ -57586,7 +57586,7 @@
      0
     ],
     "Jair Cunha|jair-cunha": [
-     18,
+     19,
      1
     ],
     "Willian José|willian-jose": [
@@ -57609,6 +57609,10 @@
      15,
      0
     ],
+    "Alysson|alysson": [
+     14,
+     3
+    ],
     "Matheus França de Oliveira|matheus-franca-de-oliveira": [
      14,
      1
@@ -57621,13 +57625,13 @@
      13,
      1
     ],
-    "Alysson|alysson": [
-     13,
-     2
-    ],
     "Pedro Lima|pedro-lima": [
      12,
      0
+    ],
+    "Emersonn|emersonn": [
+     12,
+     3
     ],
     "Isaías Marques Soares|isaias-marques-soares": [
      12,
@@ -57636,10 +57640,6 @@
     "Ilan|ilan": [
      11,
      4
-    ],
-    "Emersonn|emersonn": [
-     11,
-     2
     ],
     "Evandro|evandro": [
      11,
@@ -57852,7 +57852,7 @@
      53
     ],
     "Harry Wilson|harry-wilson": [
-     165,
+     166,
      29
     ],
     "Mark Delaney|mark-delaney": [
@@ -57864,16 +57864,16 @@
      55
     ],
     "Neco Williams|neco-williams": [
-     153,
+     154,
      5
+    ],
+    "Brennan Johnson|brennan-johnson": [
+     152,
+     26
     ],
     "Paul Dummett|paul-dummett": [
      151,
      3
-    ],
-    "Brennan Johnson|brennan-johnson": [
-     151,
-     26
     ],
     "Danny Collins|danny-collins": [
      147,
@@ -57904,7 +57904,7 @@
      10
     ],
     "David Brooks|david-brooks": [
-     123,
+     124,
      12
     ],
     "Boaz Myhill|boaz-myhill": [
@@ -57987,13 +57987,13 @@
      74,
      0
     ],
+    "Ethan Ampadu|ethan-ampadu": [
+     73,
+     1
+    ],
     "Jack Collison|jack-collison": [
      73,
      7
-    ],
-    "Ethan Ampadu|ethan-ampadu": [
-     72,
-     1
     ],
     "Glyn Hodges|glyn-hodges": [
      67,
@@ -58155,6 +58155,10 @@
      12,
      0
     ],
+    "Jay Dasilva|jay-dasilva": [
+     11,
+     1
+    ],
     "Simon Davies|simon-davies-1974": [
      11,
      0
@@ -58167,19 +58171,15 @@
      10,
      5
     ],
-    "Jay Dasilva|jay-dasilva": [
-     10,
-     1
-    ],
     "Rob Edwards|rob-edwards": [
      10,
      0
     ],
-    "Jason Brown|jason-brown": [
-     9,
+    "Lewis Koumas|lewis-koumas": [
+     10,
      0
     ],
-    "Lewis Koumas|lewis-koumas": [
+    "Jason Brown|jason-brown": [
      9,
      0
     ],
@@ -58191,6 +58191,10 @@
      7,
      0
     ],
+    "Sorba Thomas|sorba-thomas": [
+     7,
+     1
+    ],
     "Chem Campbell|chem-campbell": [
      6,
      0
@@ -58200,10 +58204,6 @@
      0
     ],
     "Carl Robinson|carl-robinson": [
-     6,
-     0
-    ],
-    "Sorba Thomas|sorba-thomas": [
      6,
      0
     ],
@@ -58326,7 +58326,7 @@
      29
     ],
     "Bruno Fernandes|bruno-fernandes": [
-     240,
+     241,
      75
     ],
     "Cristiano Ronaldo|cristiano-ronaldo": [
@@ -58334,7 +58334,7 @@
      103
     ],
     "Pedro Neto|pedro-neto": [
-     191,
+     192,
      23
     ],
     "Diogo Jota|diogo-jota": [
@@ -58342,7 +58342,7 @@
      63
     ],
     "Diogo Dalot|diogo-dalot": [
-     184,
+     185,
      4
     ],
     "Rúben Dias|ruben-dias": [
@@ -58386,7 +58386,7 @@
      7
     ],
     "Matheus Nunes|matheus-nunes": [
-     120,
+     121,
      3
     ],
     "Ricardo Pereira|ricardo-pereira": [
@@ -58430,7 +58430,7 @@
      6
     ],
     "Mateus Fernandes|mateus-fernandes": [
-     83,
+     84,
      5
     ],
     "Abel Xavier|abel-xavier": [
@@ -58453,6 +58453,10 @@
      47,
      5
     ],
+    "Fábio Carvalho|fabio-carvalho": [
+     45,
+     8
+    ],
     "José Dominguez|jose-dominguez": [
      45,
      4
@@ -58460,10 +58464,6 @@
     "Nuno Valente|nuno-valente": [
      45,
      0
-    ],
-    "Fábio Carvalho|fabio-carvalho": [
-     44,
-     8
     ],
     "Deco|deco": [
      43,
@@ -58477,13 +58477,13 @@
      42,
      3
     ],
+    "Florentino Luís|florentino-luis": [
+     40,
+     1
+    ],
     "Hugo Viana|hugo-viana": [
      39,
      2
-    ],
-    "Florentino Luís|florentino-luis": [
-     39,
-     1
     ],
     "Rúben Vinagre|ruben-vinagre": [
      37,
@@ -58565,13 +58565,13 @@
      12,
      0
     ],
+    "António Silva|antonio-silva": [
+     12,
+     0
+    ],
     "Domingos Quina|domingos-quina": [
      12,
      1
-    ],
-    "António Silva|antonio-silva": [
-     11,
-     0
     ],
     "Filipe Teixeira|filipe-teixeira": [
      10,
@@ -58617,6 +58617,10 @@
      8,
      1
     ],
+    "Geovany Quenda|geovany-quenda": [
+     8,
+     0
+    ],
     "Orlando Sá|orlando-sa": [
      7,
      1
@@ -58634,10 +58638,6 @@
      1
     ],
     "Renato Veiga|renato-veiga": [
-     7,
-     0
-    ],
-    "Geovany Quenda|geovany-quenda": [
      7,
      0
     ],
@@ -58780,7 +58780,7 @@
      0
     ],
     "Sandro Tonali|sandro-tonali": [
-     89,
+     90,
      5
     ],
     "Vito Mannone|vito-mannone": [
@@ -58796,7 +58796,7 @@
      18
     ],
     "Destiny Udogie|destiny-udogie": [
-     79,
+     80,
      2
     ],
     "Mario Balotelli|mario-balotelli": [
@@ -58815,20 +58815,20 @@
      64,
      25
     ],
+    "Michael Kayode|michael-kayode": [
+     61,
+     2
+    ],
     "Matteo Darmian|matteo-darmian": [
      60,
      1
-    ],
-    "Michael Kayode|michael-kayode": [
-     60,
-     2
     ],
     "Gianluca Vialli|gianluca-vialli": [
      58,
      21
     ],
     "Riccardo Calafiori|riccardo-calafiori": [
-     56,
+     57,
      4
     ],
     "Samuele Dalla Bona|samuele-dalla-bona": [
@@ -58848,7 +58848,7 @@
      7
     ],
     "Gianluigi Donnarumma|gianluigi-donnarumma": [
-     45,
+     46,
      0
     ],
     "Federico Chiesa|federico-chiesa": [
@@ -59011,15 +59011,15 @@
      8,
      0
     ],
+    "Marco Palestra|marco-palestra": [
+     6,
+     0
+    ],
     "Paolo Tramezzani|paolo-tramezzani": [
      6,
      0
     ],
     "Diego Coppola|diego-coppola": [
-     5,
-     0
-    ],
-    "Marco Palestra|marco-palestra": [
      5,
      0
     ],
@@ -59118,11 +59118,11 @@
      12
     ],
     "Bernd Leno|bernd-leno": [
-     262,
+     263,
      0
     ],
     "Pascal Groß|pascal-gross": [
-     258,
+     259,
      35
     ],
     "İlkay Gündoğan|ilkay-gundogan": [
@@ -59134,11 +59134,11 @@
      33
     ],
     "Kai Havertz|kai-havertz": [
-     174,
-     46
+     175,
+     47
     ],
     "Vitaly Janelt|vitaly-janelt": [
-     171,
+     172,
      13
     ],
     "Per Mertesacker|per-mertesacker": [
@@ -59170,8 +59170,8 @@
      10
     ],
     "Kevin Schade|kevin-schade": [
-     113,
-     24
+     114,
+     25
     ],
     "Michael Ballack|michael-ballack": [
      105,
@@ -59242,28 +59242,28 @@
      1
     ],
     "Malick Thiaw|malick-thiaw": [
-     45,
+     46,
      5
+    ],
+    "Florian Wirtz|florian-wirtz": [
+     45,
+     7
     ],
     "Philipp Wollscheid|philipp-wollscheid": [
      45,
      0
     ],
-    "Florian Wirtz|florian-wirtz": [
-     44,
-     7
-    ],
     "Lukas Nmecha|lukas-nmecha": [
-     42,
+     43,
+     6
+    ],
+    "Anton Stach|anton-stach": [
+     40,
      6
     ],
     "Brajan Gruda|brajan-gruda": [
      39,
      2
-    ],
-    "Anton Stach|anton-stach": [
-     39,
-     6
     ],
     "Lewis Holtby|lewis-holtby": [
      38,
@@ -59318,7 +59318,7 @@
      3
     ],
     "Merlin Röhl|merlin-rohl": [
-     24,
+     25,
      1
     ],
     "Marco Stiepermann|marco-stiepermann": [
@@ -59401,6 +59401,10 @@
      8,
      1
     ],
+    "Leon Goretzka|leon-goretzka": [
+     6,
+     1
+    ],
     "Steffen Karl|steffen-karl": [
      6,
      1
@@ -59416,10 +59420,6 @@
     "Matthias Breitkreutz|matthias-breitkreutz": [
      5,
      0
-    ],
-    "Leon Goretzka|leon-goretzka": [
-     5,
-     1
     ],
     "Lennard Sowah|lennard-sowah": [
      5,
@@ -59451,6 +59451,10 @@
     ],
     "Stefan Wessels|stefan-wessels": [
      2,
+     0
+    ],
+    "Ilyas Ansah|ilyas-ansah": [
+     1,
      0
     ],
     "Ralf Fährmann|ralf-fahrmann": [
@@ -59488,7 +59492,7 @@
      8
     ],
     "Victor Lindelöf|victor-lindelof": [
-     221,
+     222,
      4
     ],
     "Jonas Olsson|jonas-olsson": [
@@ -59500,7 +59504,7 @@
      6
     ],
     "Anthony Elanga|anthony-elanga": [
-     152,
+     153,
      16
     ],
     "Niclas Alexandersson|niclas-alexandersson": [
@@ -59520,11 +59524,11 @@
      19
     ],
     "Dejan Kulusevski|dejan-kulusevski": [
-     120,
+     121,
      22
     ],
     "Alexander Isak|alexander-isak": [
-     110,
+     111,
      64
     ],
     "Stefan Schwarz|stefan-schwarz": [
@@ -59548,7 +59552,7 @@
      1
     ],
     "Yasin Ayari|yasin-ayari": [
-     76,
+     77,
      8
     ],
     "Mathias Svensson|mathias-svensson": [
@@ -59576,20 +59580,20 @@
      5
     ],
     "Viktor Gyökeres|viktor-gyokeres": [
-     44,
+     45,
      14
     ],
     "Jesper Blomqvist|jesper-blomqvist": [
      43,
      2
     ],
+    "Gabriel Gudmundsson|gabriel-gudmundsson": [
+     42,
+     0
+    ],
     "Erik Edman|erik-edman": [
      41,
      1
-    ],
-    "Gabriel Gudmundsson|gabriel-gudmundsson": [
-     41,
-     0
     ],
     "Tobias Linderoth|tobias-linderoth": [
      40,
@@ -59696,7 +59700,11 @@
      0
     ],
     "Elliot Stroud|elliot-stroud": [
-     9,
+     10,
+     0
+    ],
+    "Hugo Larsson|hugo-larsson": [
+     8,
      0
     ],
     "Christian Wilhelmsson|christian-wilhelmsson": [
@@ -59708,10 +59716,6 @@
      0
     ],
     "Jonah Kusi-Asare|jonah-kusi-asare": [
-     7,
-     0
-    ],
-    "Hugo Larsson|hugo-larsson": [
      7,
      0
     ],
@@ -59834,7 +59838,7 @@
      53
     ],
     "Martin Ødegaard|martin-odegaard": [
-     187,
+     188,
      38
     ],
     "Øyvind Leonhardsen|oyvind-leonhardsen": [
@@ -59865,25 +59869,25 @@
      151,
      8
     ],
-    "Eirik Bakke|eirik-bakke": [
-     143,
-     8
-    ],
     "Sander Berge|sander-berge": [
-     143,
+     144,
      3
     ],
     "Erling Haaland|erling-haaland": [
+     144,
+     122
+    ],
+    "Eirik Bakke|eirik-bakke": [
      143,
-     121
+     8
     ],
     "Tore André Flo|tore-andre-flo": [
      141,
      38
     ],
     "Kristoffer Ajer|kristoffer-ajer": [
-     123,
-     4
+     124,
+     5
     ],
     "John Carew|john-carew": [
      123,
@@ -59918,8 +59922,8 @@
      25
     ],
     "Jørgen Strand Larsen|jorgen-strand-larsen": [
-     80,
-     20
+     81,
+     21
     ],
     "Mohamed Elyounoussi|mohamed-elyounoussi": [
      79,
@@ -60251,13 +60255,13 @@
      50,
      6
     ],
+    "Trai Hume|trai-hume": [
+     49,
+     2
+    ],
     "Alex Bruce|alex-bruce": [
      48,
      0
-    ],
-    "Trai Hume|trai-hume": [
-     48,
-     2
     ],
     "Conor Bradley|conor-bradley": [
      45,
@@ -60336,7 +60340,7 @@
      0
     ],
     "Shea Charles|shea-charles": [
-     12,
+     13,
      0
     ],
     "Philip Mulryne|philip-mulryne": [
@@ -60466,7 +60470,7 @@
      37
     ],
     "Youri Tielemans|youri-tielemans": [
-     254,
+     255,
      27
     ],
     "Eden Hazard|eden-hazard": [
@@ -60494,7 +60498,7 @@
      9
     ],
     "Timothy Castagne|timothy-castagne": [
-     188,
+     189,
      6
     ],
     "Leander Dendoncker|leander-dendoncker": [
@@ -60529,16 +60533,16 @@
      108,
      4
     ],
+    "Matz Sels|matz-sels": [
+     97,
+     0
+    ],
     "Philippe Albert|philippe-albert": [
      96,
      8
     ],
-    "Matz Sels|matz-sels": [
-     96,
-     0
-    ],
     "Jérémy Doku|jeremy-doku": [
-     95,
+     96,
      12
     ],
     "Michy Batshuayi|michy-batshuayi": [
@@ -60550,7 +60554,7 @@
      5
     ],
     "Roméo Lavia|romeo-lavia": [
-     67,
+     68,
      2
     ],
     "Orel Mangala|orel-mangala": [
@@ -60582,7 +60586,7 @@
      2
     ],
     "Senne Lammens|senne-lammens": [
-     43,
+     44,
      0
     ],
     "Gilles De Bilde|gilles-de-bilde": [
@@ -60590,7 +60594,7 @@
      10
     ],
     "Maxim De Cuyper|maxim-de-cuyper": [
-     41,
+     42,
      4
     ],
     "Cédric Roussel|cedric-roussel": [
@@ -60669,24 +60673,24 @@
      10,
      0
     ],
-    "Vadis Odjidja-Ofoe|vadis-odjidja-ofoe": [
+    "Thomas Meunier|thomas-meunier": [
      10,
      0
     ],
-    "Thomas Meunier|thomas-meunier": [
-     9,
+    "Vadis Odjidja-Ofoe|vadis-odjidja-ofoe": [
+     10,
      0
     ],
     "Matias Fernandez-Pardo|matias-fernandez-pardo": [
      6,
      0
     ],
-    "Julien Ngoy|julien-ngoy": [
+    "Malick Fofana|malick-fofana": [
      6,
      0
     ],
-    "Malick Fofana|malick-fofana": [
-     5,
+    "Julien Ngoy|julien-ngoy": [
+     6,
      0
     ],
     "Daniel Van Buyten|daniel-van-buyten": [
@@ -60808,7 +60812,7 @@
      3
     ],
     "Ethan Pinnock|ethan-pinnock": [
-     127,
+     128,
      8
     ],
     "Leon Bailey|leon-bailey": [
@@ -61014,7 +61018,7 @@
    "as_of": "Nov 2026",
    "values": {
     "Alex Iwobi|alex-iwobi": [
-     331,
+     332,
      36
     ],
     "Shola Ameobi|shola-ameobi": [
@@ -61078,7 +61082,7 @@
      4
     ],
     "Calvin Bassey|calvin-bassey": [
-     105,
+     106,
      3
     ],
     "Taiwo Awoniyi|taiwo-awoniyi": [
@@ -61094,7 +61098,7 @@
      28
     ],
     "Frank Onyeka|frank-onyeka": [
-     83,
+     84,
      1
     ],
     "Ade Akinbiyi|ade-akinbiyi": [
@@ -61122,7 +61126,7 @@
      12
     ],
     "Semi Ajayi|semi-ajayi": [
-     44,
+     45,
      3
     ],
     "Daniel Amokachi|daniel-amokachi": [
@@ -61283,13 +61287,13 @@
      201,
      0
     ],
+    "Antonee Robinson|antonee-robinson": [
+     169,
+     1
+    ],
     "Geoff Cameron|geoff-cameron": [
      168,
      2
-    ],
-    "Antonee Robinson|antonee-robinson": [
-     168,
-     1
     ],
     "Brad Guzan|brad-guzan": [
      154,
@@ -61320,7 +61324,7 @@
      7
     ],
     "Chris Richards|chris-richards": [
-     103,
+     104,
      3
     ],
     "Christian Pulisic|christian-pulisic": [
@@ -61332,11 +61336,11 @@
      2
     ],
     "Tyler Adams|tyler-adams": [
-     91,
+     92,
      2
     ],
     "Brenden Aaronson|brenden-aaronson": [
-     82,
+     83,
      6
     ],
     "Roy Wegerle|roy-wegerle": [
@@ -61467,15 +61471,15 @@
      3,
      0
     ],
+    "Zavier Gozo|zavier-gozo": [
+     3,
+     0
+    ],
     "Brek Shea|brek-shea": [
      3,
      0
     ],
     "Folarin Balogun|folarin-balogun": [
-     2,
-     0
-    ],
-    "Zavier Gozo|zavier-gozo": [
      2,
      0
     ],

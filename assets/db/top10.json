@@ -1,8 +1,7 @@
 {
-"_note": "Top 10 lists from Wikipedia record tables: 309 lists, 22 dropped. Built 2026-11-23.",
+"_note": "Top 10 lists from Wikipedia record tables: 308 lists, 23 dropped. Built 2026-11-30.",
 "dropped": [
 "pl-red-cards: 11 level on 10th",
-"pl-goals-us: only 8 rows",
 "pl-clubs-played: 16 level on 10th",
 "pl-relegations: 12 level on 10th",
 "pl-northwest-goals: 12 level on 10th",
@@ -10,8 +9,10 @@
 "pl-first-10-goals: a player we don't know: Mick Quinn",
 "pl-london-clubs: 29 level on 10th",
 "mufc-clean-sheets: row 6 names nobody we know: Alf Steward",
+"celtic-sales: Jota twice (a by-season table?)",
 "eng-captains: row 1 names nobody we know: Carol Thomas",
 "sco-caps: only 9 rows",
+"mersey-goals: only 5 rows",
 "ballon-dor-2010: only 3 rows",
 "ballon-dor-2011: only 3 rows",
 "ballon-dor-2012: only 3 rows",
@@ -210,24 +211,24 @@
 ],
 [
 6,
+"dominic-calvert-lewin",
+"Dominic Calvert-Lewin",
+"26 headers"
+],
+[
+7,
 "michail-antonio",
 "Michail Antonio",
 "25 headers"
 ],
 [
-6,
-"dominic-calvert-lewin",
-"Dominic Calvert-Lewin",
-"25 headers"
-],
-[
-6,
+7,
 "romelu-lukaku",
 "Romelu Lukaku",
 "25 headers"
 ],
 [
-6,
+7,
 "danny-welbeck",
 "Danny Welbeck",
 "25 headers"
@@ -274,30 +275,30 @@
 ],
 [
 4,
+"james-maddison",
+"James Maddison",
+"22 goals"
+],
+[
+4,
 "wayne-rooney",
 "Wayne Rooney",
 "22 goals"
 ],
 [
-5,
+6,
 "sergio-aguero",
 "Sergio Agüero",
 "21 goals"
 ],
 [
-5,
-"james-maddison",
-"James Maddison",
-"21 goals"
-],
-[
-5,
+6,
 "gylfi-sigur-sson",
 "Gylfi Sigurðsson",
 "21 goals"
 ],
 [
-5,
+6,
 "james-ward-prowse",
 "James Ward-Prowse",
 "21 goals"
@@ -586,15 +587,15 @@
 ],
 [
 6,
-"raheem-sterling",
-"Raheem Sterling",
-"117 missed"
+"dominic-calvert-lewin",
+"Dominic Calvert-Lewin",
+"118 missed"
 ],
 [
 7,
-"dominic-calvert-lewin",
-"Dominic Calvert-Lewin",
-"116 missed"
+"raheem-sterling",
+"Raheem Sterling",
+"117 missed"
 ],
 [
 8,
@@ -1033,10 +1034,14 @@
 ],
 [
 10,
-"bryan-roy",
-"Bryan Roy",
+"justin-kluivert",
+"Justin Kluivert",
 "24 goals",
 [
+[
+"bryan-roy",
+"Bryan Roy"
+],
 [
 "rafael-van-der-vaart",
 "Rafael van der Vaart"
@@ -1080,20 +1085,20 @@
 ],
 [
 5,
+"enzo-fernandez",
+"Enzo Fernández",
+"21 goals"
+],
+[
+6,
 "julian-alvarez",
 "Julián Alvarez",
 "20 goals"
 ],
 [
-5,
+6,
 "hernan-crespo",
 "Hernán Crespo",
-"20 goals"
-],
-[
-5,
-"enzo-fernandez",
-"Enzo Fernández",
 "20 goals"
 ],
 [
@@ -1206,7 +1211,7 @@
 1,
 "kai-havertz",
 "Kai Havertz",
-"46 goals"
+"47 goals"
 ],
 [
 2,
@@ -1245,10 +1250,10 @@
 "25 goals"
 ],
 [
-8,
+7,
 "kevin-schade",
 "Kevin Schade",
-"24 goals"
+"25 goals"
 ],
 [
 9,
@@ -1348,7 +1353,7 @@
 1,
 "erling-haaland",
 "Erling Haaland",
-"121 goals"
+"122 goals"
 ],
 [
 2,
@@ -1620,6 +1625,83 @@
 [
 "gerry-taggart",
 "Gerry Taggart"
+]
+]
+]
+],
+"f": "goals-by-nation",
+"c": "nations"
+},
+{
+"id": "pl-goals-us",
+"q": "Most Premier League goals by an American player",
+"d": 3,
+"asof": "Nov 2026",
+"src": "premierleague.com stats",
+"e": [
+[
+1,
+"clint-dempsey",
+"Clint Dempsey",
+"57 goals"
+],
+[
+2,
+"brian-mcbride",
+"Brian McBride",
+"36 goals"
+],
+[
+3,
+"christian-pulisic",
+"Christian Pulisic",
+"20 goals"
+],
+[
+4,
+"roy-wegerle",
+"Roy Wegerle",
+"13 goals"
+],
+[
+5,
+"carlos-bocanegra",
+"Carlos Bocanegra",
+"8 goals"
+],
+[
+5,
+"joe-max-moore",
+"Joe-Max Moore",
+"8 goals"
+],
+[
+7,
+"claudio-reyna",
+"Claudio Reyna",
+"7 goals"
+],
+[
+8,
+"brenden-aaronson",
+"Brenden Aaronson",
+"6 goals"
+],
+[
+9,
+"preki",
+"Preki",
+"4 goals"
+],
+[
+10,
+"damarcus-beasley",
+"DaMarcus Beasley",
+"3 goals",
+[
+[
+"chris-richards",
+"Chris Richards"
 ]
 ]
 ]
@@ -3310,14 +3392,14 @@
 ],
 [
 9,
-"nigel-martyn",
-"Nigel Martyn",
-"372 apps"
-],
-[
-9,
 "jordan-pickford",
 "Jordan Pickford",
+"374 apps"
+],
+[
+10,
+"nigel-martyn",
+"Nigel Martyn",
 "372 apps"
 ]
 ],
@@ -4579,14 +4661,14 @@
 ],
 [
 4,
-"yakubu",
-"Yakubu",
-"95 goals"
-],
-[
-4,
 "callum-wilson",
 "Callum Wilson",
+"97 goals"
+],
+[
+5,
+"yakubu",
+"Yakubu",
 "95 goals"
 ],
 [
@@ -4675,7 +4757,7 @@
 8,
 "danny-welbeck",
 "Danny Welbeck",
-"409 apps"
+"410 apps"
 ],
 [
 9,
@@ -4849,7 +4931,7 @@
 2,
 "alex-iwobi",
 "Alex Iwobi",
-"331 apps"
+"332 apps"
 ],
 [
 3,
@@ -4913,7 +4995,7 @@
 1,
 "erling-haaland",
 "Erling Haaland",
-"121 goals"
+"122 goals"
 ],
 [
 2,
@@ -8059,7 +8141,7 @@
 7,
 "callum-wilson",
 "Callum Wilson",
-"95 goals"
+"97 goals"
 ],
 [
 8,
@@ -8094,7 +8176,7 @@
 1,
 "erling-haaland",
 "Erling Haaland",
-"121 goals"
+"122 goals"
 ],
 [
 2,
@@ -8136,7 +8218,7 @@
 8,
 "morgan-gibbs-white",
 "Morgan Gibbs-White",
-"34 goals"
+"36 goals"
 ],
 [
 9,
@@ -8400,14 +8482,14 @@
 ],
 [
 5,
-"steve-staunton",
-"Steve Staunton",
-"244 apps"
-],
-[
-5,
 "john-mcginn",
 "John McGinn",
+"245 apps"
+],
+[
+6,
+"steve-staunton",
+"Steve Staunton",
 "244 apps"
 ],
 [
@@ -8828,7 +8910,7 @@
 5,
 "tyrick-mitchell",
 "Tyrick Mitchell",
-"218 apps"
+"219 apps"
 ],
 [
 6,
@@ -8976,7 +9058,7 @@
 5,
 "jordan-pickford",
 "Jordan Pickford",
-"341 apps"
+"343 apps"
 ],
 [
 6,
@@ -9075,19 +9157,19 @@
 ],
 [
 9,
-"collins-john",
-"Collins John",
-"20 goals"
+"rodrigo-muniz",
+"Rodrigo Muniz",
+"21 goals"
 ],
 [
-9,
-"bobby-zamora",
-"Bobby Zamora",
+10,
+"collins-john",
+"Collins John",
 "20 goals",
 [
 [
-"rodrigo-muniz",
-"Rodrigo Muniz"
+"bobby-zamora",
+"Bobby Zamora"
 ]
 ]
 ]
@@ -9139,10 +9221,10 @@
 "169 apps"
 ],
 [
-7,
+6,
 "antonee-robinson",
 "Antonee Robinson",
-"168 apps"
+"169 apps"
 ],
 [
 8,
@@ -9154,13 +9236,13 @@
 9,
 "tom-cairney",
 "Tom Cairney",
-"161 apps"
+"162 apps"
 ],
 [
 9,
 "bernd-leno",
 "Bernd Leno",
-"161 apps"
+"162 apps"
 ]
 ],
 "f": "club-apps",
@@ -9574,7 +9656,7 @@
 7,
 "virgil-van-dijk",
 "Virgil van Dijk",
-"283 apps"
+"284 apps"
 ],
 [
 8,
@@ -9584,14 +9666,14 @@
 ],
 [
 9,
-"robbie-fowler",
-"Robbie Fowler",
-"266 apps"
-],
-[
-9,
 "alisson-becker",
 "Alisson Becker",
+"267 apps"
+],
+[
+10,
+"robbie-fowler",
+"Robbie Fowler",
 "266 apps"
 ]
 ],
@@ -9615,7 +9697,7 @@
 2,
 "erling-haaland",
 "Erling Haaland",
-"121 goals"
+"122 goals"
 ],
 [
 3,
@@ -9734,7 +9816,7 @@
 10,
 "phil-foden",
 "Phil Foden",
-"234 apps"
+"235 apps"
 ]
 ],
 "f": "club-apps",
@@ -10065,7 +10147,7 @@
 6,
 "jacob-murphy",
 "Jacob Murphy",
-"228 apps"
+"229 apps"
 ],
 [
 7,
@@ -11051,7 +11133,7 @@
 2,
 "pascal-gross",
 "Pascal Groß",
-"258 apps"
+"259 apps"
 ],
 [
 3,
@@ -11270,7 +11352,7 @@
 2,
 "morgan-gibbs-white",
 "Morgan Gibbs-White",
-"33 goals"
+"35 goals"
 ],
 [
 3,
@@ -11359,13 +11441,13 @@
 5,
 "marcus-tavernier",
 "Marcus Tavernier",
-"23 goals"
+"24 goals"
 ],
 [
 5,
 "justin-kluivert",
 "Justin Kluivert",
-"23 goals"
+"24 goals"
 ],
 [
 7,
@@ -11406,7 +11488,7 @@
 1,
 "adam-smith",
 "Adam Smith",
-"266 apps"
+"267 apps"
 ],
 [
 2,
@@ -11442,7 +11524,7 @@
 7,
 "ryan-christie",
 "Ryan Christie",
-"134 apps"
+"135 apps"
 ],
 [
 8,
@@ -11454,7 +11536,7 @@
 9,
 "marcus-tavernier",
 "Marcus Tavernier",
-"127 apps"
+"128 apps"
 ],
 [
 10,
@@ -12807,7 +12889,7 @@
 5,
 "kylian-mbappe",
 "Kylian Mbappé",
-"74 goals"
+"76 goals"
 ],
 [
 6,
@@ -13747,66 +13829,6 @@
 "c": "club"
 },
 {
-"id": "celtic-sales",
-"q": "Celtic's biggest sales",
-"d": 3,
-"asof": "Nov 2026",
-"src": "List of Celtic F.C. records and statistics",
-"e": [
-[
-1,
-"matt-oriley",
-"Matt O'Riley"
-],
-[
-2,
-"kieran-tierney",
-"Kieran Tierney"
-],
-[
-3,
-"jota",
-"Jota"
-],
-[
-4,
-"arne-engels",
-"Arne Engels"
-],
-[
-5,
-"moussa-dembele",
-"Moussa Dembélé"
-],
-[
-6,
-"nicolas-kuhn",
-"Nicolas Kühn"
-],
-[
-7,
-"odsonne-edouard",
-"Odsonne Édouard"
-],
-[
-8,
-"kristoffer-ajer",
-"Kristoffer Ajer"
-],
-[
-9,
-"virgil-van-dijk",
-"Virgil van Dijk"
-],
-[
-10,
-"victor-wanyama",
-"Victor Wanyama"
-]
-],
-"c": "club"
-},
-{
 "id": "rmcf-apps",
 "q": "Most appearances for Real Madrid",
 "d": 2,
@@ -14708,6 +14730,10 @@
 [
 "karim-benzema",
 "Karim Benzema"
+],
+[
+"kylian-mbappe",
+"Kylian Mbappé"
 ]
 ]
 ]
@@ -15483,66 +15509,6 @@
 ]
 ],
 "f": "derby",
-"c": "club"
-},
-{
-"id": "mersey-goals",
-"q": "Most goals in the Merseyside derby",
-"d": 3,
-"asof": "Nov 2026",
-"src": "Merseyside derby",
-"e": [
-[
-1,
-"ian-rush",
-"Ian Rush"
-],
-[
-2,
-"dixie-dean",
-"Dixie Dean"
-],
-[
-3,
-"alex-young-1880",
-"Alex Young"
-],
-[
-4,
-"steven-gerrard",
-"Steven Gerrard"
-],
-[
-5,
-"mohamed-salah",
-"Mohamed Salah"
-],
-[
-6,
-"harry-chambers",
-"Harry Chambers"
-],
-[
-7,
-"jimmy-settle",
-"Jimmy Settle"
-],
-[
-8,
-"jack-parkinson",
-"Jack Parkinson"
-],
-[
-9,
-"peter-beardsley",
-"Peter Beardsley"
-],
-[
-10,
-"graeme-sharp",
-"Graeme Sharp"
-]
-],
 "c": "club"
 },
 {

@@ -7147,7 +7147,7 @@
 "Q1388889",
 "Fakel Voronezh",
 "RUS",
-2,
+1,
 [
 "FC Fakel Voronezh",
 "Fakel Voronezh Logo"
@@ -38010,6 +38010,19 @@ null,
 "m"
 ],
 [
+"Q57048077",
+"TS Galaxy",
+"RSA",
+1,
+[
+"TS Galaxy FC",
+"The Rockets",
+"TS Galaxy F.C."
+],
+12,
+"m"
+],
+[
 "Q570556",
 "RK Zagreb",
 "CRO",
@@ -39307,7 +39320,7 @@ null,
 "Q603060",
 "Sport Boys",
 "PER",
-1,
+2,
 [
 "Sport Boys Association"
 ],
@@ -39649,18 +39662,6 @@ null,
 "Rahimo FC"
 ],
 10,
-"m"
-],
-[
-"Q60755098",
-"TS Galaxy",
-"RSA",
-1,
-[
-"TS Galaxy F.C.",
-"The Rockets"
-],
-12,
 "m"
 ],
 [

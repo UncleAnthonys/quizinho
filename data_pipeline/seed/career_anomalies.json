@@ -1,5 +1,5 @@
 {
-"_note": "Where Wikidata, the Wikipedia infobox and the Premier League line-ups disagree on a career, and what normalise.py did about it (see cross_check). Best-known players first. Counts: {'years_differ': 3116, 'infobox_only_added': 31786, 'wikidata_only_kept': 1684, 'wikidata_only_dropped': 4457, 'premier_league_only_added': 27}",
+"_note": "Where Wikidata, the Wikipedia infobox and the Premier League line-ups disagree on a career, and what normalise.py did about it (see cross_check). Best-known players first. Counts: {'years_differ': 3122, 'infobox_only_added': 31827, 'wikidata_only_kept': 1679, 'wikidata_only_dropped': 4457, 'premier_league_only_added': 27}",
 "anomalies": [
 {
 "player": "Diego Maradona",
@@ -144,6 +144,14 @@
 "kind": "years_differ",
 "club": "Anzhi Makhachkala",
 "detail": "Wikidata 1, infobox [2011]"
+},
+{
+"player": "Percy Liza",
+"wikidata": "Q107674650",
+"sitelinks": 83,
+"kind": "infobox_only_added",
+"club": "Sport Boys",
+"detail": ""
 },
 {
 "player": "Bobby Charlton",
@@ -9470,6 +9478,14 @@
 "wikidata": "Q369771",
 "sitelinks": 41,
 "kind": "infobox_only_added",
+"club": "OFK Beograd",
+"detail": ""
+},
+{
+"player": "Muhamed Bešić",
+"wikidata": "Q369771",
+"sitelinks": 41,
+"kind": "infobox_only_added",
 "club": "Sheffield United",
 "detail": ""
 },
@@ -15086,6 +15102,14 @@
 "wikidata": "Q2655086",
 "sitelinks": 37,
 "kind": "infobox_only_added",
+"club": "Club Alianza Lima",
+"detail": ""
+},
+{
+"player": "Luis Advíncula",
+"wikidata": "Q2655086",
+"sitelinks": 37,
+"kind": "infobox_only_added",
 "club": "Lobos de la BUAP",
 "detail": ""
 },
@@ -16408,14 +16432,6 @@
 "kind": "infobox_only_added",
 "club": "VfR Aalen",
 "detail": ""
-},
-{
-"player": "Milad Mohammadi",
-"wikidata": "Q17523896",
-"sitelinks": 36,
-"kind": "wikidata_only_dropped",
-"club": "Maxline Viciebsk",
-"detail": "2026-"
 },
 {
 "player": "Viktor Ponedelnik",
@@ -23984,22 +24000,6 @@
 "kind": "years_differ",
 "club": "Stade Rennais",
 "detail": "Wikidata 2004, infobox [2007, 2009]"
-},
-{
-"player": "Michel Hidalgo",
-"wikidata": "Q1930832",
-"sitelinks": 33,
-"kind": "years_differ",
-"club": "AS Monaco",
-"detail": "Wikidata 1967, infobox [1957]"
-},
-{
-"player": "Jonathan Ikoné",
-"wikidata": "Q20666686",
-"sitelinks": 33,
-"kind": "infobox_only_added",
-"club": "Montpellier Hérault Sport Club",
-"detail": ""
 }
 ]
 }
