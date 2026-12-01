@@ -57,34 +57,31 @@ void main() {
     m.tick(130); // past 90
     m.attackResult(Outcome.goal);
     m.carryOn();
-    expect(m.phase, ComebackPhase.fullTime);
+    expect(m.phase, ComebackPhase.lastChance); // 1-3 down at the death
+    m.takeResult();
     expect(m.shareText(), contains('FULL TIME: LOST 1–3'));
   });
 
-  test('keeper up: offered when not winning from 85; a goal or an empty net, then full time', () {
-    final m = match();
-    expect(m.keeperUpOffered, isFalse);
-    m.attackWith(AttackRoute.quick);
-    m.tick(100); // 60' + 25
+  test('past 90 and not winning: take the result, or keeper up - a goal or an empty net', () {
+    final m = match()..attackWith(AttackRoute.quick);
+    m.tick(130); // past 90
     m.attackResult(Outcome.possession);
     m.carryOn();
-    expect(m.keeperUpOffered, isTrue);
+    expect(m.phase, ComebackPhase.lastChance);
     m.attackWith(AttackRoute.keeperUp);
     m.attackResult(Outcome.counter);
     expect(m.them, 4);
     expect(m.headline, 'EMPTY NET');
     m.carryOn();
     expect(m.phase, ComebackPhase.fullTime);
-  });
 
-  test('attacks left comes from your pace', () {
-    final m = match();
-    expect(m.attacksLeft, isNull);
-    m.attackWith(AttackRoute.quick);
-    m.tick(20); // 5 minutes
-    m.attackResult(Outcome.possession);
-    m.carryOn();
-    expect(m.attacksLeft, 5); // 25 minutes left at 5 a go
+    final settle = match()..attackWith(AttackRoute.quick);
+    settle.tick(130);
+    settle.attackResult(Outcome.possession);
+    settle.carryOn();
+    settle.takeResult();
+    expect(settle.phase, ComebackPhase.fullTime);
+    expect(settle.them, 3);
   });
 
   test('a seed picks the same question every time', () async {

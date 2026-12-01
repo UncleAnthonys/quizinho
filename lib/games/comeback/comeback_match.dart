@@ -16,8 +16,8 @@ enum AttackRoute {
   quick('QUICK ATTACK', 'Balanced questions. Lose it and they break - make the save.', Difficulty.medium, 1.0),
   routeOne('ROUTE ONE', 'Hard questions. The clock runs slow. Lose it and you’re wide open.', Difficulty.hard, 0.7),
 
-  /// The last throw of the dice: only when you're not winning, from 85'.
-  keeperUp('KEEPER UP FOR THE CORNER', 'One last, very hard question. Get it: GOAL. Miss: they score in the empty net. Then full time.',
+  /// The last throw of the dice, after 90 when you're not winning.
+  keeperUp('KEEPER UP FOR THE CORNER', 'One very hard question. Get it: GOAL. Miss: they score in the empty net.',
       Difficulty.expert, 1.0);
 
   /// The three you choose from every attack (Keeper Up is offered on its own).
@@ -89,7 +89,9 @@ int comebackDay(DateTime now) {
   return DateTime.utc(uk.year, uk.month, uk.day).difference(DateTime.utc(2026, 1, 1)).inDays;
 }
 
-enum ComebackPhase { intro, choose, attack, outcome, corner, defend, fullTime }
+/// [lastChance]: past 90 and not winning - take the result, or send the
+/// keeper up for one last question.
+enum ComebackPhase { intro, choose, attack, outcome, corner, defend, lastChance, fullTime }
 
 /// The match: score, clock, phase, and the rules. Questions themselves are
 /// the screen's; it tells the match how each one went.
@@ -157,20 +159,6 @@ class ComebackMatch extends ChangeNotifier {
   /// so everyone who plays today gets the same ones.
   int get attackNo => _attack;
 
-  /// Keeper Up is offered: not winning, 85' or later.
-  bool get keeperUpOffered => us <= them && minute >= 85 && !over;
-
-  /// Match minutes each attack has taken (corners and saves included).
-  final List<double> _spent = [];
-  double _attackStart = 0;
-
-  /// Roughly how many more attacks at this pace - null until there's a pace.
-  int? get attacksLeft {
-    if (_spent.isEmpty) return null;
-    final pace = _spent.reduce((a, b) => a + b) / _spent.length;
-    return max(1, ((90 - minute) / max(pace, 0.5)).ceil());
-  }
-
   /// Keeper Up's been played: whatever happens, that's full time.
   bool _lastKick = false;
   bool get lastKick => _lastKick;
@@ -203,7 +191,6 @@ class ComebackMatch extends ChangeNotifier {
   /// The route's picked: the question opens and the clock starts.
   void attackWith(AttackRoute r) {
     route = r;
-    _attackStart = minute;
     _lastKick = r == AttackRoute.keeperUp;
     _momentumNow = momentum;
     momentum = false;
@@ -352,14 +339,26 @@ class ComebackMatch extends ChangeNotifier {
   }
 
   void _next() {
-    if (route != null) _spent.add(minute - _attackStart);
     route = null;
-    if (over) {
-      phase = ComebackPhase.fullTime;
-      moments.add(MatchMoment(max(90, _minute), '🏁', 'Full time', score: '$us–$them'));
+    if (over && us <= them && !_lastKick) {
+      phase = ComebackPhase.lastChance; // the ref's looking at his watch
+    } else if (over) {
+      _whistle();
+      return;
     } else {
       phase = ComebackPhase.choose;
     }
+    notifyListeners();
+  }
+
+  /// Past 90, not winning, and you'll take it: full time.
+  void takeResult() {
+    if (phase == ComebackPhase.lastChance) _whistle();
+  }
+
+  void _whistle() {
+    phase = ComebackPhase.fullTime;
+    moments.add(MatchMoment(max(90, _minute), '🏁', 'Full time', score: '$us–$them'));
     notifyListeners();
   }
 

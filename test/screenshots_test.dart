@@ -270,7 +270,11 @@ void main() {
     m.carryOn();
     await snap('5b_late');
     m.attackWith(AttackRoute.quick);
-    m.tick(130);
+    m.tick(30); // past 90, still 2-3: the ref's looking at his watch
+    m.attackResult(Outcome.possession);
+    m.carryOn();
+    await snap('5c_last_chance');
+    m.attackWith(AttackRoute.keeperUp);
     m.attackResult(Outcome.goal, answer: 'Dennis Bergkamp');
     m.carryOn();
     await snap('6_full_time');

@@ -357,6 +357,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
               ComebackPhase.choose => _choose(),
               ComebackPhase.attack || ComebackPhase.corner || ComebackPhase.defend => _question(),
               ComebackPhase.outcome => _outcome(),
+              ComebackPhase.lastChance => _lastChance(),
               ComebackPhase.fullTime => _fullTime(),
             },
           ),
@@ -424,7 +425,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
         'The clock runs while you answer. Quick answers = more attacks before 90.',
         'A rarer right answer goes up a level - a chance becomes a goal - and builds momentum.',
         'A big chance wins a corner. Lose the ball and you’ll have to make a save.',
-        'Still not winning at 85? Send the KEEPER UP for one last, very hard question.',
+        'Not winning at 90? Take the result - or send the KEEPER UP for one last, very hard question.',
         'Everyone gets the same questions today - compare with your mates.',
       ])
         Padding(
@@ -460,10 +461,8 @@ class _ComebackScreenState extends State<ComebackScreen> {
     );
   }
 
-  /// Between attacks: the clock big (red in the last ten), how many attacks
-  /// you've roughly got left at your pace, and the routes.
+  /// Between attacks: the clock big (red in the last ten) and the routes.
   Widget _choose() {
-    final left = m.attacksLeft;
     final clockColour = m.late ? Palette.danger : Palette.yellow;
     return ListView(padding: const EdgeInsets.only(bottom: 20), children: [
       _back(),
@@ -477,16 +476,12 @@ class _ComebackScreenState extends State<ComebackScreen> {
             on: m.late,
             child: Text(m.clock, style: AppText.headline(72, color: clockColour)),
           ),
-          if (left != null)
-            Text(left == 1 ? 'TIME FOR ABOUT ONE MORE ATTACK' : '≈ $left ATTACKS LEFT AT YOUR PACE',
-                style: AppText.label(14, color: m.late ? Palette.danger : Palette.text)),
           if (m.momentum) Text('🔥 MOMENTUM: THE CLOCK SLOWS NEXT ATTACK', style: AppText.label(13, color: Palette.gold)),
         ]),
       ),
       const SizedBox(height: 14),
       Text('NEXT ATTACK: ${m.nextKind.label}', textAlign: TextAlign.center, style: AppText.headline(26, color: Palette.gold)),
       const SizedBox(height: 6),
-      if (m.keeperUpOffered) _routeCard(AttackRoute.keeperUp, Palette.gold, filled: true),
       for (final r in AttackRoute.normal) _routeCard(r, r == AttackRoute.routeOne ? Palette.danger : Palette.yellow),
       const SizedBox(height: 6),
       _tip(),
@@ -517,6 +512,53 @@ class _ComebackScreenState extends State<ComebackScreen> {
           ),
         ),
       );
+
+  /// Past 90 and not winning: the ref's looking at his watch.
+  Widget _lastChance() => ListView(padding: const EdgeInsets.fromLTRB(0, 0, 0, 20), children: [
+        _back(),
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(18)),
+          child: Column(children: [
+            Text('YOU ${m.us} – ${m.them} OPP', style: AppText.headline(30, color: Palette.text)),
+            _Pulse(on: true, child: Text(m.clock, style: AppText.headline(72, color: Palette.danger))),
+          ]),
+        ),
+        const SizedBox(height: 18),
+        Text('THE REF’S CHECKING HIS WATCH', textAlign: TextAlign.center, style: AppText.headline(30, color: Palette.gold)),
+        const SizedBox(height: 4),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Text(
+            'Time’s up. Take the ${m.us == m.them ? 'draw' : 'defeat'} - or send the keeper up for one very hard question. '
+            'Get it: ${m.us + 1}–${m.them}. Miss: ${m.us}–${m.them + 1}.',
+            textAlign: TextAlign.center,
+            style: AppText.label(14, color: Palette.text),
+          ),
+        ),
+        const SizedBox(height: 18),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: BigButton(
+            label: 'Keeper up!',
+            icon: Icons.sports_handball_rounded,
+            onPressed: _loading ? null : () => _attack(AttackRoute.keeperUp),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Center(
+          child: TextButton(
+            onPressed: () {
+              m.takeResult();
+              _saveResult();
+              _line = _fullTimeLine();
+            },
+            child: Text('TAKE THE ${m.us == m.them ? 'DRAW' : 'DEFEAT'} · ${m.us}–${m.them}',
+                style: AppText.label(16, color: Palette.text)),
+          ),
+        ),
+      ]);
 
   /// The question: score and clock in one slim bar, then the instruction
   /// big and the question itself. It opens with ANSWER (so you can read it
