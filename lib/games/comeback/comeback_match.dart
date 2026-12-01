@@ -103,15 +103,18 @@ class ComebackMatch extends ChangeNotifier {
   int _attack = 0;
 
   /// Match minutes go by this fast per real second, at the normal rate:
-  /// 30 match minutes is about 90 seconds of thinking.
-  static const matchSecondsPerSecond = 20.0;
+  /// 30 match minutes is about two minutes of thinking. The match clock is
+  /// the real cost of a slow answer - take longer hunting a rarer name and
+  /// you'll get fewer attacks.
+  static const matchSecondsPerSecond = 15.0;
 
-  /// Seconds to answer: an attack, then a corner or a save.
-  static const attackSeconds = 15.0;
-  static const quickSeconds = 8.0;
+  /// The most an attack can last before they win the ball back (as long as
+  /// a Hat-Trick in the party game), then a corner or a save.
+  static const attackSeconds = 45.0;
+  static const quickSeconds = 20.0;
 
   /// An answer in this many seconds or fewer counts as quick (shown).
-  static const quickAnswer = 4.0;
+  static const quickAnswer = 5.0;
 
   ComebackPhase phase = ComebackPhase.intro;
   late double minute;
@@ -122,6 +125,9 @@ class ComebackMatch extends ChangeNotifier {
   /// A perfect or rare answer: the next attack's clock runs at half speed.
   bool momentum = false;
   bool _momentumNow = false;
+
+  /// This attack's clock is running at half speed.
+  bool get momentumNow => _momentumNow;
 
   /// One substitution a match: swap the question for another.
   bool subUsed = false;

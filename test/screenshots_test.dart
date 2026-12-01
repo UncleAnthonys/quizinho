@@ -51,7 +51,7 @@ import 'package:quizinho/multiplayer/memory_room_link.dart';
 import 'package:quizinho/multiplayer/room.dart' show GuestRoom, HostRoom, RoomMember;
 
 import 'package:quizinho/data/json_football_repository.dart';
-import 'package:quizinho/data/models.dart' show CareerPath, CareerSpell, Club, Difficulty, HatTrickSet, Player;
+import 'package:quizinho/data/models.dart' show CareerPath, CareerSpell, Club, Difficulty, HatTrickSet, HistoricMatch, LineupSlot, Player;
 import 'package:quizinho/games/tic_tac_toe/tic_tac_toe_controller.dart';
 import 'package:quizinho/ui/screens/round_summary_screen.dart';
 import 'package:quizinho/domain/warm_up_cup.dart';
@@ -105,6 +105,27 @@ Future<void> _loadFonts() async {
     }
   }
 }
+
+// A full XI for The Comeback's Missing Man.
+final _watford = HistoricMatch(
+  id: 'mci-wat-2019',
+  title: 'Manchester City v Watford',
+  competition: 'Premier League',
+  date: '2019-09-21',
+  home: 'Manchester City',
+  away: 'Watford',
+  score: '8–0',
+  targetTeam: 'Watford',
+  difficulty: 1,
+  lineup: [
+    for (final (i, (name, pos)) in const [
+      ('Ben Foster', 'GK'), ('Kiko Femenía', 'RB'), ('Craig Cathcart', 'CB'), ('Adrian Mariappa', 'CB'),
+      ('José Holebas', 'LB'), ('Will Hughes', 'RM'), ('Abdoulaye Doucouré', 'CM'), ('Étienne Capoue', 'CM'),
+      ('Roberto Pereyra', 'LM'), ('Gerard Deulofeu', 'ST'), ('Troy Deeney', 'ST'),
+    ].indexed)
+      LineupSlot(index: i, playerId: 'w$i', playerName: name, position: pos),
+  ],
+);
 
 const _teams = [
   {'name': 'Home', 'color': 0, 'score': 7},
@@ -162,7 +183,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final settings = await AppSettings.load();
     services = AppServices(
-      repo: InMemoryFootballRepository(players: allPlayers, connections: [arsenalBarca()]),
+      repo: InMemoryFootballRepository(players: allPlayers, connections: [arsenalBarca()], matches: [_watford]),
       settings: settings,
       sound: SoundService(settings),
     );
@@ -204,7 +225,11 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final m = ComebackMatch(day: 334, scenario: Scenario.all.first);
+    var day = 0; // a day that opens with Missing Man
+    while (ComebackMatch(day: day).nextKind != AttackKind.xi) {
+      day++;
+    }
+    final m = ComebackMatch(day: day, scenario: Scenario.all.first);
     Future<void> snap(String name) async {
       await tester.pump(const Duration(milliseconds: 400));
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/comeback_$name.png'));
@@ -227,6 +252,9 @@ void main() {
     });
     await tester.pump(const Duration(seconds: 4)); // the clock runs: 60' -> 61'
     await snap('3_attack');
+    answerTyping.value = true; // the keyboard's up: it folds down
+    await snap('3b_typing');
+    answerTyping.value = false;
     m.attackResult(Outcome.bigChance, rare: true, answer: 'Thierry Henry');
     await snap('4_goal');
     m.carryOn();
@@ -237,7 +265,7 @@ void main() {
     m.cornerResult(true, answer: 'Cesc Fàbregas');
     m.carryOn();
     m.attackWith(AttackRoute.quick);
-    m.tick(14);
+    m.tick(130);
     m.attackResult(Outcome.goal, answer: 'Dennis Bergkamp');
     m.carryOn();
     await snap('6_full_time');
