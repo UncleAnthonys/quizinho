@@ -576,8 +576,8 @@ class _ComebackScreenState extends State<ComebackScreen> {
           for (final mo in m.moments)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Text("${mo.minute}'  ${mo.icon}  ${mo.text}${mo.score != null ? '  ${mo.score}' : ''}",
-                  style: const TextStyle(color: Palette.text, fontSize: 15)),
+              child: Text("${ComebackMatch.minuteLabel(mo.minute)}  ${mo.icon}  ${mo.text}${mo.score != null ? '  ${mo.score}' : ''}",
+                  style: const TextStyle(color: Palette.text, fontSize: 15, fontFamilyFallback: AppText.symbols)),
             ),
         ]),
       ),

@@ -143,11 +143,19 @@ class ComebackMatch extends ChangeNotifier {
 
   /// "72'", or "90+2'" in added time.
   String get clock {
-    final m = minute.floor();
-    return m < 90 ? "$m'" : "90+${m - 89}'";
+    return minuteLabel(minute.floor());
   }
 
   int get _minute => minute.floor();
+
+  /// "only 1 min used" - or under a minute.
+  String _used(double seconds) {
+    final mins = (seconds * matchSecondsPerSecond * (route?.clockRate ?? 1) / 60).floor();
+    return mins < 1 ? 'under a minute used' : 'only $mins min used';
+  }
+
+  /// 67' - or 90+3' in stoppage time.
+  static String minuteLabel(int m) => m <= 90 ? "$m'" : "90+${m - 90}'";
 
   void kickOff() {
     phase = ComebackPhase.choose;
@@ -201,7 +209,7 @@ class ComebackMatch extends ChangeNotifier {
       outcome = Outcome.values[o.index - 1];
       reasons.add('💎 Rare answer: upgraded to ${_name(outcome)}');
     }
-    if (quick && o != Outcome.counter) reasons.add('⚡ Quick answer: only ${(answerSeconds * matchSecondsPerSecond * (route?.clockRate ?? 1) / 60).ceil()} min used');
+    if (quick && o != Outcome.counter) reasons.add('⚡ Quick answer: ${_used(answerSeconds)}');
     if ((rare || perfect) && outcome != Outcome.counter) {
       momentum = true;
       reasons.add('🔥 Momentum: the clock slows for your next attack');
@@ -305,11 +313,11 @@ class ComebackMatch extends ChangeNotifier {
     final b = StringBuffer('⚽ Quizinho: The Comeback #${day + 1}\n${scenario.name}\n');
     for (final m in moments) {
       if (m.icon == '⏱') {
-        b.writeln("${m.minute}' — ${m.score}");
+        b.writeln("${minuteLabel(m.minute)} — ${m.score}");
       } else if (m.icon == '🏁') {
         continue;
       } else {
-        b.writeln("${m.minute > 90 ? "90+${m.minute - 90}" : m.minute}' ${m.icon} ${m.score ?? m.text.toUpperCase()}");
+        b.writeln("${minuteLabel(m.minute)} ${m.icon} ${m.score ?? m.text.toUpperCase()}");
       }
     }
     final word = switch (result) { 'W' => 'WON', 'D' => 'DREW', _ => 'LOST' };
