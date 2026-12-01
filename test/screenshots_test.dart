@@ -265,7 +265,7 @@ void main() {
     m.cornerResult(true, answer: 'Cesc Fàbregas');
     m.carryOn();
     m.attackWith(AttackRoute.quick);
-    m.tick(95); // into the last ten: the clock goes red, the keeper can go up
+    m.tick(102); // into the last ten: the clock goes red, the keeper can go up
     m.attackResult(Outcome.possession);
     m.carryOn();
     await snap('5b_late');
