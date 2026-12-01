@@ -1,5 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quizinho/data/in_memory_football_repository.dart';
+import 'package:quizinho/data/models.dart';
 import 'package:quizinho/games/comeback/comeback_match.dart';
+
+import 'fixtures.dart';
 
 void main() {
   ComebackMatch match() => ComebackMatch(day: 1, scenario: Scenario.all.first)..kickOff();
@@ -55,5 +59,42 @@ void main() {
     m.carryOn();
     expect(m.phase, ComebackPhase.fullTime);
     expect(m.shareText(), contains('FULL TIME: LOST 1–3'));
+  });
+
+  test('keeper up: offered when not winning from 85; a goal or an empty net, then full time', () {
+    final m = match();
+    expect(m.keeperUpOffered, isFalse);
+    m.attackWith(AttackRoute.quick);
+    m.tick(100); // 60' + 25
+    m.attackResult(Outcome.possession);
+    m.carryOn();
+    expect(m.keeperUpOffered, isTrue);
+    m.attackWith(AttackRoute.keeperUp);
+    m.attackResult(Outcome.counter);
+    expect(m.them, 4);
+    expect(m.headline, 'EMPTY NET');
+    m.carryOn();
+    expect(m.phase, ComebackPhase.fullTime);
+  });
+
+  test('attacks left comes from your pace', () {
+    final m = match();
+    expect(m.attacksLeft, isNull);
+    m.attackWith(AttackRoute.quick);
+    m.tick(20); // 5 minutes
+    m.attackResult(Outcome.possession);
+    m.carryOn();
+    expect(m.attacksLeft, 5); // 25 minutes left at 5 a go
+  });
+
+  test('a seed picks the same question every time', () async {
+    final repo = InMemoryFootballRepository(players: allPlayers, connections: [
+      for (var i = 0; i < 10; i++)
+        ClubConnection(id: 'c$i', clubA: arsenal, clubB: barcelona, answerIds: const {'thierry-henry'}, difficulty: 1),
+    ]);
+    final a = await repo.pickClubConnection(seed: 42);
+    for (var i = 0; i < 5; i++) {
+      expect((await repo.pickClubConnection(seed: 42))!.id, a!.id);
+    }
   });
 }

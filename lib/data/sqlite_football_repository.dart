@@ -140,12 +140,21 @@ class SqliteFootballRepository implements FootballRepository {
 
   @override
   Future<ClubConnection?> pickClubConnection(
-      {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1}) async {
+      {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1, int? seed}) async {
     final (where, args) = _filter('id', levels, exclude, eras, genders: genders, womenCol: _connWomen);
     return _connection(await _db.rawQuery(
-      'SELECT id, club_a, club_b, difficulty, eras FROM club_connections $where ORDER BY RANDOM() LIMIT 1',
+      'SELECT id, club_a, club_b, difficulty, eras FROM club_connections $where ${await _one('club_connections', where, args, 'id', seed)}',
       args,
     ));
+  }
+
+  /// ORDER BY ... LIMIT 1: random, or with [seed] the seed's pick in id order
+  /// (the web data picks the same one - [InMemoryFootballRepository]).
+  Future<String> _one(String table, String where, List<Object?> args, String idCol, int? seed) async {
+    if (seed == null) return 'ORDER BY RANDOM() LIMIT 1';
+    final n = (await _db.rawQuery('SELECT COUNT(*) AS n FROM $table $where', args)).first['n'] as int? ?? 0;
+    if (n == 0) return 'LIMIT 1';
+    return 'ORDER BY $idCol LIMIT 1 OFFSET ${Random(seed).nextInt(n)}';
   }
 
   @override
@@ -202,10 +211,12 @@ class SqliteFootballRepository implements FootballRepository {
   }
 
   @override
-  Future<HatTrickSet?> pickHatTrick({Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask}) async {
+  Future<HatTrickSet?> pickHatTrick(
+      {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int? seed}) async {
     final (where, args) = _filter('id', levels, exclude, eras);
     final rows = await _db.rawQuery(
-        'SELECT id, club_a, club_b, club_c, difficulty, eras FROM hat_tricks $where ORDER BY RANDOM() LIMIT 1', args);
+        'SELECT id, club_a, club_b, club_c, difficulty, eras FROM hat_tricks $where ${await _one('hat_tricks', where, args, 'id', seed)}',
+        args);
     if (rows.isEmpty) return null;
     final r = rows.first;
     final ids = [r['club_a'] as String, r['club_b'] as String, r['club_c'] as String];
@@ -303,11 +314,11 @@ class SqliteFootballRepository implements FootballRepository {
 
   @override
   Future<CareerPath?> pickCareerPath(
-      {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1}) async {
+      {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1, int? seed}) async {
     final (where, args) = _filter('player_id', levels, exclude, eras,
         genders: genders, womenCol: '(SELECT women FROM players WHERE players.id = player_id)');
     return _career(await _db.rawQuery(
-      'SELECT player_id, difficulty, eras FROM career_challenges $where ORDER BY RANDOM() LIMIT 1',
+      'SELECT player_id, difficulty, eras FROM career_challenges $where ${await _one('career_challenges', where, args, 'player_id', seed)}',
       args,
     ));
   }
@@ -343,12 +354,12 @@ class SqliteFootballRepository implements FootballRepository {
 
   @override
   Future<HistoricMatch?> pickMatch(
-      {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1}) async {
+      {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1, int? seed}) async {
     if (!FootballGender.allows(genders, false)) return null; // line-ups are men's only so far
     final (where, args) = _filter('id', levels, exclude, eras);
-    final rows = await _db.rawQuery('SELECT * FROM matches $where', args);
+    final rows = await _db.rawQuery('SELECT * FROM matches $where${seed == null ? '' : ' ORDER BY id'}', args);
     if (rows.isEmpty) return null;
-    final m = HistoricMatch.weightedPick(rows, (r) => (r['weight'] as num).toDouble(), _random);
+    final m = HistoricMatch.weightedPick(rows, (r) => (r['weight'] as num).toDouble(), seed == null ? _random : Random(seed));
     final id = m['id'] as String;
     final slots = await _db.rawQuery(
       'SELECT slot, player_id, position FROM lineup_slots WHERE match_id = ? ORDER BY slot',
