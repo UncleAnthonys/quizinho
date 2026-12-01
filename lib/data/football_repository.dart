@@ -24,12 +24,15 @@ abstract class FootballRepository {
   /// pool is exhausted.
   ///
   /// [genders]: men's (1), women's (2) or both (3) — see [FootballGender].
+  ///
+  /// [seed]: the same pick for everyone with the same data (The Comeback's
+  /// daily questions) instead of a random one.
   Future<ClubConnection?> pickClubConnection(
-      {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1});
+      {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1, int? seed});
   Future<CareerPath?> pickCareerPath(
-      {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1});
+      {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1, int? seed});
   Future<HistoricMatch?> pickMatch(
-      {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1});
+      {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1, int? seed});
 
   Future<BiddingCategory?> pickBiddingCategory(
       {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1});
@@ -38,7 +41,7 @@ abstract class FootballRepository {
       {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1});
 
   /// Hat-Trick sets are men's football only.
-  Future<HatTrickSet?> pickHatTrick({Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask});
+  Future<HatTrickSet?> pickHatTrick({Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int? seed});
 
   /// Every club pairing with its answers (for grid games like Tic-Tac-Toe).
   Future<List<ClubConnection>> allClubConnections({int eras = Era.allMask, int genders = 1});

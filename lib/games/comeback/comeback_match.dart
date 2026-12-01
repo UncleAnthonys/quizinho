@@ -14,7 +14,14 @@ import '../../data/models.dart';
 enum AttackRoute {
   buildUp('BUILD-UP PLAY', 'Easier questions. The clock runs faster. No counter if it breaks down.', Difficulty.easy, 1.5),
   quick('QUICK ATTACK', 'Balanced questions. Lose it and they break - make the save.', Difficulty.medium, 1.0),
-  routeOne('ROUTE ONE', 'Hard questions. The clock runs slow. Lose it and you’re wide open.', Difficulty.hard, 0.7);
+  routeOne('ROUTE ONE', 'Hard questions. The clock runs slow. Lose it and you’re wide open.', Difficulty.hard, 0.7),
+
+  /// The last throw of the dice, after 90 when you're not winning.
+  keeperUp('KEEPER UP FOR THE CORNER', 'One very hard question. Get it: GOAL. Miss: they score in the empty net.',
+      Difficulty.expert, 1.0);
+
+  /// The three you choose from every attack (Keeper Up is offered on its own).
+  static const normal = [buildUp, quick, routeOne];
 
   const AttackRoute(this.label, this.blurb, this.difficulty, this.clockRate);
   final String label;
@@ -82,7 +89,9 @@ int comebackDay(DateTime now) {
   return DateTime.utc(uk.year, uk.month, uk.day).difference(DateTime.utc(2026, 1, 1)).inDays;
 }
 
-enum ComebackPhase { intro, choose, attack, outcome, corner, defend, fullTime }
+/// [lastChance]: past 90 and not winning - take the result, or send the
+/// keeper up for one last question.
+enum ComebackPhase { intro, choose, attack, outcome, corner, defend, lastChance, fullTime }
 
 /// The match: score, clock, phase, and the rules. Questions themselves are
 /// the screen's; it tells the match how each one went.
@@ -145,6 +154,14 @@ class ComebackMatch extends ChangeNotifier {
   final List<MatchMoment> moments = [];
 
   AttackKind get nextKind => kinds[_attack % kinds.length];
+
+  /// Which attack this is (0 first): with the day, it seeds the questions,
+  /// so everyone who plays today gets the same ones.
+  int get attackNo => _attack;
+
+  /// Keeper Up's been played: whatever happens, that's full time.
+  bool _lastKick = false;
+  bool get lastKick => _lastKick;
   bool get over => minute >= 90;
 
   /// "72'", or "90+2'" in added time.
@@ -153,6 +170,9 @@ class ComebackMatch extends ChangeNotifier {
   }
 
   int get _minute => minute.floor();
+
+  /// The clock's in its last ten minutes: it turns red.
+  bool get late => minute >= 80;
 
   /// "only 1 min used" - or under a minute.
   String _used(double seconds) {
@@ -171,6 +191,7 @@ class ComebackMatch extends ChangeNotifier {
   /// The route's picked: the question opens and the clock starts.
   void attackWith(AttackRoute r) {
     route = r;
+    _lastKick = r == AttackRoute.keeperUp;
     _momentumNow = momentum;
     momentum = false;
     _open(ComebackPhase.attack, attackSeconds);
@@ -208,6 +229,7 @@ class ComebackMatch extends ChangeNotifier {
   /// - it goes up a level and builds momentum. [perfect]: the best there is
   /// (a hat-trick, a first-clue career, a top-3 name) - momentum too.
   void attackResult(Outcome o, {bool rare = false, bool perfect = false, String? answer}) {
+    if (_lastKick) return _keeperUpResult(o == Outcome.goal || o == Outcome.bigChance || (rare && o == Outcome.possession), answer);
     final quick = answerSeconds <= quickAnswer;
     var outcome = o;
     reasons = [];
@@ -249,8 +271,31 @@ class ComebackMatch extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _keeperUpResult(bool scored, String? answer) {
+    _attack++;
+    reasons = [];
+    if (scored) {
+      us++;
+      lastOutcome = Outcome.goal;
+      headline = 'THE KEEPER’S UP - GOAL!';
+      moments.add(MatchMoment(_minute, '⚽', answer ?? 'Last-gasp goal', score: '$us–$them'));
+    } else {
+      them++;
+      lastOutcome = Outcome.counter;
+      headline = 'EMPTY NET';
+      reasons.add('Cleared, and they’ve run it into the empty net.');
+      moments.add(MatchMoment(_minute, '❌', 'Empty net', score: '$us–$them'));
+    }
+    phase = ComebackPhase.outcome;
+    notifyListeners();
+  }
+
   /// After the outcome screen: a corner, a save to make, or the next attack.
   void carryOn() {
+    if (_lastKick) {
+      minute = max(minute, 90);
+      return _next();
+    }
     final o = lastOutcome;
     if (o == Outcome.bigChance && phase == ComebackPhase.outcome && headline.contains('CORNER')) {
       _open(ComebackPhase.corner, quickSeconds);
@@ -295,12 +340,25 @@ class ComebackMatch extends ChangeNotifier {
 
   void _next() {
     route = null;
-    if (over) {
-      phase = ComebackPhase.fullTime;
-      moments.add(MatchMoment(max(90, _minute), '🏁', 'Full time', score: '$us–$them'));
+    if (over && us <= them && !_lastKick) {
+      phase = ComebackPhase.lastChance; // the ref's looking at his watch
+    } else if (over) {
+      _whistle();
+      return;
     } else {
       phase = ComebackPhase.choose;
     }
+    notifyListeners();
+  }
+
+  /// Past 90, not winning, and you'll take it: full time.
+  void takeResult() {
+    if (phase == ComebackPhase.lastChance) _whistle();
+  }
+
+  void _whistle() {
+    phase = ComebackPhase.fullTime;
+    moments.add(MatchMoment(max(90, _minute), '🏁', 'Full time', score: '$us–$them'));
     notifyListeners();
   }
 

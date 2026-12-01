@@ -47,7 +47,7 @@ class InMemoryFootballRepository implements FootballRepository {
   late final PlayerIndex clubIndex = PlayerIndex([for (final c in _clubs) c.asAnswer]);
 
   T? _pick<T>(List<T> pool, String Function(T) id, int Function(T) level, int Function(T) era, Set<int>? levels,
-      Set<String> exclude, int eras, bool Function(T) women, int genders) {
+      Set<String> exclude, int eras, bool Function(T) women, int genders, [int? seed]) {
     final options = pool
         .where((x) =>
             !exclude.contains(id(x)) &&
@@ -56,28 +56,35 @@ class InMemoryFootballRepository implements FootballRepository {
             FootballGender.allows(genders, women(x)))
         .toList();
     if (options.isEmpty) return null;
+    if (seed != null) {
+      options.sort((a, b) => id(a).compareTo(id(b))); // the same order as the app's ORDER BY id
+      return options[Random(seed).nextInt(options.length)];
+    }
     return options[_random.nextInt(options.length)];
   }
 
   @override
   Future<ClubConnection?> pickClubConnection(
-          {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1}) async =>
-      _pick(connections, (c) => c.id, (c) => c.difficulty, (c) => c.eras, levels, exclude, eras, (c) => c.women, genders);
+          {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1, int? seed}) async =>
+      _pick(connections, (c) => c.id, (c) => c.difficulty, (c) => c.eras, levels, exclude, eras, (c) => c.women, genders, seed);
 
   @override
   Future<CareerPath?> pickCareerPath(
-          {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1}) async =>
-      _pick(careers, (c) => c.id, (c) => c.difficulty, (c) => c.eras, levels, exclude, eras, (c) => c.women, genders);
+          {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1, int? seed}) async =>
+      _pick(careers, (c) => c.id, (c) => c.difficulty, (c) => c.eras, levels, exclude, eras, (c) => c.women, genders, seed);
 
   @override
   Future<HistoricMatch?> pickMatch(
-          {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1}) async {
+          {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int genders = 1, int? seed}) async {
     if (!FootballGender.allows(genders, false)) return null; // line-ups are men's only so far
     final options = [
       for (final m in matches)
         if (!exclude.contains(m.id) && (levels == null || levels.contains(m.difficulty)) && (m.eras & eras) != 0) m
     ];
-    return options.isEmpty ? null : HistoricMatch.weightedPick<HistoricMatch>(options, (m) => m.weight, _random);
+    if (seed != null) options.sort((a, b) => a.id.compareTo(b.id));
+    return options.isEmpty
+        ? null
+        : HistoricMatch.weightedPick<HistoricMatch>(options, (m) => m.weight, seed == null ? _random : Random(seed));
   }
 
   @override
@@ -101,8 +108,9 @@ class InMemoryFootballRepository implements FootballRepository {
       _pick(checkouts, (c) => c.id, (c) => c.difficulty, (c) => c.eras, levels, exclude, eras, (c) => c.women, genders);
 
   @override
-  Future<HatTrickSet?> pickHatTrick({Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask}) async {
-    final h = _pick(hatTricks, (h) => h.id, (h) => h.difficulty, (h) => h.eras, levels, exclude, eras, (h) => false, 1);
+  Future<HatTrickSet?> pickHatTrick(
+      {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int? seed}) async {
+    final h = _pick(hatTricks, (h) => h.id, (h) => h.difficulty, (h) => h.eras, levels, exclude, eras, (h) => false, 1, seed);
     if (h == null || h.played.isNotEmpty) return h;
     final played = <String, int>{};
     for (final (i, c) in h.clubs.indexed) {

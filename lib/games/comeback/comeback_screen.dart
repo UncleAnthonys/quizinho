@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../../core/app_services.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
+import '../../data/question_history.dart';
 import '../../domain/player_index.dart';
 import '../../ui/screens/setup_screen.dart';
 import '../../ui/widgets/common.dart';
@@ -122,14 +123,27 @@ class _ComebackScreenState extends State<ComebackScreen> {
   Set<String> _usedFor(AttackKind k) => _used.putIfAbsent(k, () => <String>{});
   int _fame(Player p) => p.fame;
 
-  Future<_Question?> _make(AttackKind kind, Difficulty d) async {
-    final src = s.challenges;
+  /// Today's pick for this slot: the same for everyone who plays today (same
+  /// route, same data) - at the route's level, then easier, then any.
+  Future<T?> _daily<T>(Difficulty d, int seed, Future<T?> Function(Set<int>? levels, int seed) pick) async =>
+      await pick(d.allowedLevels, seed) ?? await pick(d.atMostLevels, seed) ?? await pick(null, seed);
+
+  static Set<int>? _three(Set<int>? l) => l == null ? null : {for (final v in l) v > 3 ? 3 : v};
+
+  /// [slot]: 0 the attack, 1 a Super Sub's swap, 2 the save after it.
+  int _seed(int slot) => m.day * 1000 + m.attackNo * 10 + slot;
+
+  Future<_Question?> _make(AttackKind kind, Difficulty d, int seed) async {
+    final repo = s.repo;
+    final history = s.challenges.history;
     final base = s.repo.players;
     switch (kind) {
       case AttackKind.hatTrick:
-        final set0 = await src.hatTrick(d, _usedFor(kind));
+        final set0 = await _daily(
+            d, seed, (l, sd) => repo.pickHatTrick(levels: _three(l), exclude: _usedFor(kind), seed: sd));
         if (set0 == null) return null;
         _usedFor(kind).add(set0.id);
+        history.add('hattrick', set0.id);
         final (set, extras) = (await s.hatTrickRosters).fill(set0);
         final names = [for (final c in set.clubs) c.name];
         return _Question(
@@ -147,9 +161,10 @@ class _ComebackScreenState extends State<ComebackScreen> {
           cornerRight: (p) => p.id != _first?.id && set.hits(p.id) >= 2,
         );
       case AttackKind.connections:
-        final c = await src.clubConnection(d, _usedFor(kind));
+        final c = await _daily(d, seed, (l, sd) => repo.pickClubConnection(levels: l, exclude: _usedFor(kind), seed: sd));
         if (c == null) return null;
         _usedFor(kind).add(c.id);
+        history.add('conn', c.id);
         return _Question(
           kind: kind,
           ask: 'NAME A PLAYER WHO PLAYED FOR BOTH',
@@ -165,7 +180,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
         );
       case AttackKind.top10:
         final bank = await s.top10;
-        final list = bank.pick(difficulty: d, history: src.history);
+        final list = bank.pick(difficulty: d, history: QuestionHistory(), random: Random(seed));
         if (list == null) return null;
         return _Question(
           kind: kind,
@@ -182,9 +197,10 @@ class _ComebackScreenState extends State<ComebackScreen> {
           cornerRight: (p) => p.id != _first?.id && list.indexOf(p.id) != null,
         );
       case AttackKind.career:
-        final cp = await src.careerPath(d, _usedFor(kind));
+        final cp = await _daily(d, seed, (l, sd) => repo.pickCareerPath(levels: l, exclude: _usedFor(kind), seed: sd));
         if (cp == null) return null;
         _usedFor(kind).add(cp.id);
+        history.add('career', cp.id);
         int shown(double t) => min(cp.spells.length, 1 + (t / 3).floor());
         return _Question(
           kind: kind,
@@ -195,10 +211,11 @@ class _ComebackScreenState extends State<ComebackScreen> {
           judge: (p, t) => p.id == cp.player.id ? (Outcome.goal, false, shown(t) == 1) : (Outcome.counter, false, false),
         );
       case AttackKind.xi:
-        final match = await src.match(d, _usedFor(kind));
+        final match = await _daily(d, seed, (l, sd) => repo.pickMatch(levels: l, exclude: _usedFor(kind), seed: sd));
         if (match == null) return null;
         _usedFor(kind).add(match.id);
-        final outfield = [for (final l in match.lineup) if (l.position != 'GK') l]..shuffle(_rng);
+        history.add('match', match.id);
+        final outfield = [for (final l in match.lineup) if (l.position != 'GK') l]..shuffle(Random(seed));
         final hidden = {for (final l in outfield.take(4)) l.playerId};
         return _Question(
           kind: kind,
@@ -219,10 +236,10 @@ class _ComebackScreenState extends State<ComebackScreen> {
   Future<void> _attack(AttackRoute route) async {
     if (_loading) return;
     setState(() => _loading = true);
-    var q = await _make(m.nextKind, route.difficulty);
+    var q = await _make(m.nextKind, route.difficulty, _seed(0));
     for (final k in AttackKind.values) {
       if (q != null) break;
-      q = await _make(k, route.difficulty);
+      q = await _make(k, route.difficulty, _seed(0));
     }
     if (!mounted) return;
     setState(() {
@@ -238,7 +255,8 @@ class _ComebackScreenState extends State<ComebackScreen> {
     final q = _q;
     final route = m.route;
     if (q == null || route == null || m.subUsed) return;
-    final next = await _make(q.kind, route.difficulty) ?? await _make(AttackKind.connections, route.difficulty);
+    final next = await _make(q.kind, route.difficulty, _seed(1)) ??
+        await _make(AttackKind.connections, route.difficulty, _seed(1));
     if (!mounted || next == null) return;
     setState(() => _q = next);
     m.substitute();
@@ -291,7 +309,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
     if (m.lastOutcome == Outcome.counter && m.route != AttackRoute.buildUp && m.headline == 'COUNTER-ATTACK!') {
       // The save to make: a pair at the route's level.
       final level = m.route == AttackRoute.routeOne ? Difficulty.medium : Difficulty.easy;
-      _save = await s.challenges.clubConnection(level, _usedSaves);
+      _save = await _daily(level, _seed(2), (l, sd) => s.repo.pickClubConnection(levels: l, exclude: _usedSaves, seed: sd));
       if (_save != null) _usedSaves.add(_save!.id);
       if (_save == null) {
         m.defendResult(true);
@@ -339,6 +357,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
               ComebackPhase.choose => _choose(),
               ComebackPhase.attack || ComebackPhase.corner || ComebackPhase.defend => _question(),
               ComebackPhase.outcome => _outcome(),
+              ComebackPhase.lastChance => _lastChance(),
               ComebackPhase.fullTime => _fullTime(),
             },
           ),
@@ -367,9 +386,9 @@ class _ComebackScreenState extends State<ComebackScreen> {
   Widget _clockLine() => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(children: [
-          const Icon(Icons.timer_outlined, color: Palette.yellow, size: 22),
+          Icon(Icons.timer_outlined, color: m.late ? Palette.danger : Palette.yellow, size: 22),
           const SizedBox(width: 6),
-          Text(m.clock, style: AppText.headline(28, color: Palette.yellow)),
+          Text(m.clock, style: AppText.headline(28, color: m.late ? Palette.danger : Palette.yellow)),
           const Spacer(),
           if (m.momentum) Text('🔥 MOMENTUM', style: AppText.label(14, color: Palette.gold)),
         ]),
@@ -403,10 +422,11 @@ class _ComebackScreenState extends State<ComebackScreen> {
       const SizedBox(height: 16),
       for (final rule in const [
         'Every attack is a football question. Pick your route: safe build-up, a quick attack, or Route One.',
-        'The clock never stops while you’re thinking. Answer fast and you’ll have more minutes for more attacks.',
-        'Anyone can name Lampard. A rarer right answer goes up a level - a chance becomes a goal - and builds momentum.',
-        'A great save gives you a corner: one quick question to score. Lose the ball and you’ll have to make a save.',
-        'One SUPER SUB a match: swap a question you don’t fancy.',
+        'The clock runs while you answer. Quick answers = more attacks before 90.',
+        'A rarer right answer goes up a level - a chance becomes a goal - and builds momentum.',
+        'A big chance wins a corner. Lose the ball and you’ll have to make a save.',
+        'Not winning at 90? Take the result - or send the KEEPER UP for one last, very hard question.',
+        'Everyone gets the same questions today - compare with your mates.',
       ])
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
@@ -441,43 +461,103 @@ class _ComebackScreenState extends State<ComebackScreen> {
     );
   }
 
-  Widget _choose() => ListView(padding: const EdgeInsets.only(bottom: 20), children: [
-        _back(),
-        _scoreboard(big: true),
-        _clockLine(),
-        const SizedBox(height: 12),
-        Text('NEXT ATTACK', textAlign: TextAlign.center, style: AppText.label(14)),
-        Text(m.nextKind.label, textAlign: TextAlign.center, style: AppText.headline(34, color: Palette.gold)),
-        const SizedBox(height: 4),
-        Text('Choose your route to goal', textAlign: TextAlign.center, style: AppText.label(14, color: Palette.text)),
-        const SizedBox(height: 10),
-        for (final r in AttackRoute.values)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-            child: InkWell(
+  /// Between attacks: the clock big (red in the last ten) and the routes.
+  Widget _choose() {
+    final clockColour = m.late ? Palette.danger : Palette.yellow;
+    return ListView(padding: const EdgeInsets.only(bottom: 20), children: [
+      _back(),
+      Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+        decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(18)),
+        child: Column(children: [
+          Text('YOU ${m.us} – ${m.them} OPP', style: AppText.headline(30, color: Palette.text)),
+          _Pulse(
+            on: m.late,
+            child: Text(m.clock, style: AppText.headline(72, color: clockColour)),
+          ),
+          if (m.momentum) Text('🔥 MOMENTUM: THE CLOCK SLOWS NEXT ATTACK', style: AppText.label(13, color: Palette.gold)),
+        ]),
+      ),
+      const SizedBox(height: 14),
+      Text('NEXT ATTACK: ${m.nextKind.label}', textAlign: TextAlign.center, style: AppText.headline(26, color: Palette.gold)),
+      const SizedBox(height: 6),
+      for (final r in AttackRoute.normal) _routeCard(r, r == AttackRoute.routeOne ? Palette.danger : Palette.yellow),
+      const SizedBox(height: 6),
+      _tip(),
+    ]);
+  }
+
+  Widget _routeCard(AttackRoute r, Color edge, {bool filled = false}) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: _loading ? null : () => _attack(r),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: filled ? edge : Palette.card,
               borderRadius: BorderRadius.circular(16),
-              onTap: _loading ? null : () => _attack(r),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Palette.card,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: r == AttackRoute.routeOne ? Palette.danger : Palette.yellow, width: 2),
-                ),
-                child: Row(children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(r.label, style: AppText.headline(24)),
-                      Text(r.blurb, style: AppText.label(13, color: Palette.text)),
-                    ]),
-                  ),
-                  if (_loading) const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+              border: Border.all(color: edge, width: 2),
+            ),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(r.label, style: AppText.headline(22, color: filled ? Palette.pitchDeep : Palette.text)),
+                  Text(r.blurb, style: AppText.label(12, color: filled ? Palette.pitchDeep : Palette.muted)),
                 ]),
               ),
-            ),
+              if (_loading) const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+            ]),
           ),
-        const SizedBox(height: 6),
-        _tip(),
+        ),
+      );
+
+  /// Past 90 and not winning: the ref's looking at his watch.
+  Widget _lastChance() => ListView(padding: const EdgeInsets.fromLTRB(0, 0, 0, 20), children: [
+        _back(),
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(18)),
+          child: Column(children: [
+            Text('YOU ${m.us} – ${m.them} OPP', style: AppText.headline(30, color: Palette.text)),
+            _Pulse(on: true, child: Text(m.clock, style: AppText.headline(72, color: Palette.danger))),
+          ]),
+        ),
+        const SizedBox(height: 18),
+        Text('THE REF’S CHECKING HIS WATCH', textAlign: TextAlign.center, style: AppText.headline(30, color: Palette.gold)),
+        const SizedBox(height: 4),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Text(
+            'Time’s up. Take the ${m.us == m.them ? 'draw' : 'defeat'} - or send the keeper up for one very hard question. '
+            'Get it: ${m.us + 1}–${m.them}. Miss: ${m.us}–${m.them + 1}.',
+            textAlign: TextAlign.center,
+            style: AppText.label(14, color: Palette.text),
+          ),
+        ),
+        const SizedBox(height: 18),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: BigButton(
+            label: 'Keeper up!',
+            icon: Icons.sports_handball_rounded,
+            onPressed: _loading ? null : () => _attack(AttackRoute.keeperUp),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Center(
+          child: TextButton(
+            onPressed: () {
+              m.takeResult();
+              _saveResult();
+              _line = _fullTimeLine();
+            },
+            child: Text('TAKE THE ${m.us == m.them ? 'DRAW' : 'DEFEAT'} · ${m.us}–${m.them}',
+                style: AppText.label(16, color: Palette.text)),
+          ),
+        ),
       ]);
 
   /// The question: score and clock in one slim bar, then the instruction
@@ -495,6 +575,8 @@ class _ComebackScreenState extends State<ComebackScreen> {
     final (label, ask, scoring) = switch (m.phase) {
       ComebackPhase.corner => ('🚩 CORNER', (q.cornerAsk ?? '').toUpperCase(), 'SCORE IT = GOAL'),
       ComebackPhase.defend => ('🧤 MAKE THE SAVE', 'NAME A PLAYER WHO PLAYED FOR BOTH', 'MISS IT AND THEY SCORE'),
+      _ when m.route == AttackRoute.keeperUp =>
+        ('🧤 KEEPER UP · LAST CHANCE', q.ask, 'GET IT = GOAL · MISS = EMPTY NET · THEN FULL TIME'),
       _ => ('${m.route?.label ?? ''} · ${q.kind.label}', q.ask, q.scoring),
     };
     final attack = m.phase == ComebackPhase.attack;
@@ -573,9 +655,9 @@ class _ComebackScreenState extends State<ComebackScreen> {
           Text('YOU ${m.us}–${m.them} OPP', style: AppText.headline(22, color: Palette.yellow)),
           const Spacer(),
           if (m.momentumNow) Text('🔥 ', style: AppText.label(14)),
-          const Icon(Icons.timer_outlined, color: Palette.yellow, size: 20),
+          Icon(Icons.timer_outlined, color: m.late ? Palette.danger : Palette.yellow, size: 22),
           const SizedBox(width: 4),
-          Text(m.clock, style: AppText.headline(24, color: Palette.yellow)),
+          _Pulse(on: m.late, child: Text(m.clock, style: AppText.headline(30, color: m.late ? Palette.danger : Palette.yellow))),
         ]),
       );
 
@@ -608,7 +690,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
           label: switch ((o, m.headline)) {
             (Outcome.bigChance, final h) when h.contains('CORNER') => 'Take the corner',
             (Outcome.counter, 'COUNTER-ATTACK!') => 'Make the save',
-            _ => m.over ? 'Full time' : 'Next attack',
+            _ => m.over || m.lastKick ? 'Full time' : 'Next attack',
           },
           onPressed: _carryOn,
         ),
@@ -719,4 +801,42 @@ class _MissingXi extends StatelessWidget {
           ),
         ]),
       );
+}
+
+/// Throbs gently - the clock in its last ten minutes.
+class _Pulse extends StatefulWidget {
+  const _Pulse({required this.on, required this.child});
+  final bool on;
+  final Widget child;
+
+  @override
+  State<_Pulse> createState() => _PulseState();
+}
+
+class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.on) _c.repeat(reverse: true);
+  }
+
+  @override
+  void didUpdateWidget(_Pulse old) {
+    super.didUpdateWidget(old);
+    if (widget.on && !_c.isAnimating) _c.repeat(reverse: true);
+    if (!widget.on && _c.isAnimating) _c.stop();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.on
+      ? ScaleTransition(scale: Tween(begin: 1.0, end: 1.08).animate(_c), child: widget.child)
+      : widget.child;
 }
