@@ -296,6 +296,18 @@ void main() {
         ),
       );
     }
+    // Keyboard up: the formation as small chips over the answer box.
+    await shot(
+      tester,
+      'xi_typing',
+      XiLayout(
+        data: {...xi('ticking'), 'named': {'lehmann': 0, 'cole': 1, 'campbell': 0, 'vieira': 1, 'pires': 0, 'henry': 1}},
+        scores: _scores(extra: const ['♥♥♥  3 named', '♥♥  3 named']),
+        left: 12,
+        typing: true,
+        answerBox: _picker(),
+      ),
+    );
   }, skip: !_shots);
 
   Map<String, Object?> ttt(String phase) => {
