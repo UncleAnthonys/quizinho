@@ -4,7 +4,7 @@ import 'dart:convert';
 import '../data/models.dart';
 import '../domain/player_index.dart';
 import '../domain/tournament.dart';
-import '../ui/widgets/player_picker.dart' show answerNudge;
+import '../ui/widgets/player_picker.dart' show PlayerPicker, answerNudge;
 import 'room.dart';
 
 /// What a phone does on someone's turn.
