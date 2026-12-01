@@ -537,14 +537,21 @@ class _Formation extends StatelessWidget {
     }
     final order = lines.keys.toList()..sort((a, b) => b.compareTo(a)); // attack at the top
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: compact ? 24 : 8, vertical: compact ? 0 : 4),
+      padding: EdgeInsets.symmetric(horizontal: 8, vertical: compact ? 0 : 4),
       child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
         for (final line in order)
-          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+          Row(mainAxisAlignment: compact ? MainAxisAlignment.center : MainAxisAlignment.spaceEvenly, children: [
             for (final s in lines[line]!)
-              Expanded(
-                  child: _Slot(
-                      slot: s, team: named[s.playerId], revealAll: revealAll, colours: colours, compact: compact)),
+              if (compact)
+                // Chips no wider than a name: a lone keeper isn't a bar across the pitch.
+                Flexible(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 84),
+                    child: _Slot(slot: s, team: named[s.playerId], revealAll: revealAll, colours: colours, compact: true),
+                  ),
+                )
+              else
+                Expanded(child: _Slot(slot: s, team: named[s.playerId], revealAll: revealAll, colours: colours)),
           ]),
       ]),
     );
