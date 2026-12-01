@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_services.dart';
 import '../../core/theme.dart';
 import '../../domain/tournament.dart';
+import '../../games/comeback/comeback_screen.dart';
 import '../../multiplayer/guest_screen.dart';
 import '../../multiplayer/rooms_config.dart';
 import '../match_access.dart';
@@ -70,6 +71,22 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 6),
               Text(MatchAccess.warmUpNext(services) ? '3 rounds · 2 players or up to 6 teams' : '2 players or up to 6 teams',
                   style: AppText.label(15, color: Palette.text)),
+              const SizedBox(height: 12),
+              // The free daily game: today's match, against the computer.
+              SizedBox(
+                height: 52,
+                width: 300,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Palette.gold,
+                    foregroundColor: Palette.pitchDeep,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  icon: const Icon(Icons.sports_soccer, size: 22),
+                  label: Text('THE COMEBACK · TODAY’S MATCH', style: AppText.headline(18, color: Palette.pitchDeep)),
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ComebackScreen())),
+                ),
+              ),
               const SizedBox(height: 10),
               // Solo is the side door: smaller and outlined, so the party game leads.
               SizedBox(

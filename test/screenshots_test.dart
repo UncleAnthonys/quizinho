@@ -19,6 +19,8 @@ import 'package:quizinho/data/in_memory_football_repository.dart';
 import 'package:quizinho/domain/player_index.dart';
 import 'package:quizinho/games/bidding_war/bidding_war_screen.dart';
 import 'package:quizinho/games/checkout_501/checkout_screen.dart';
+import 'package:quizinho/games/comeback/comeback_match.dart';
+import 'package:quizinho/games/comeback/comeback_screen.dart';
 import 'package:quizinho/games/buzz_game_view.dart';
 import 'package:quizinho/games/club_connections/club_connections_controller.dart';
 import 'package:quizinho/games/club_connections/club_connections_screen.dart';
@@ -196,6 +198,49 @@ void main() {
     ));
     await tester.pump(const Duration(seconds: 2));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/home.png'));
+  }, skip: !_shots);
+
+  testWidgets('The Comeback', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final m = ComebackMatch(day: 334, scenario: Scenario.all.first);
+    Future<void> snap(String name) async {
+      await tester.pump(const Duration(milliseconds: 400));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/comeback_$name.png'));
+    }
+
+    await tester.pumpWidget(AppScope(
+      services: services,
+      child: MaterialApp(debugShowCheckedModeBanner: false, theme: buildTheme(), home: ComebackScreen(match: m)),
+    ));
+    await tester.pump(const Duration(seconds: 1));
+    await snap('1_intro');
+    m.kickOff();
+    await snap('2_route');
+    await tester.runAsync(() async {
+      await tester.tap(find.text(AttackRoute.quick.label));
+      for (var i = 0; i < 40 && m.phase != ComebackPhase.attack; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        await tester.pump();
+      }
+    });
+    await tester.pump(const Duration(seconds: 4)); // the clock runs: 60' -> 61'
+    await snap('3_attack');
+    m.attackResult(Outcome.bigChance, rare: true, answer: 'Thierry Henry');
+    await snap('4_goal');
+    m.carryOn();
+    m.attackWith(AttackRoute.routeOne);
+    m.attackResult(Outcome.bigChance, answer: 'Robin van Persie');
+    await snap('5_corner');
+    m.carryOn();
+    m.cornerResult(true, answer: 'Cesc Fàbregas');
+    m.carryOn();
+    m.attackWith(AttackRoute.quick);
+    m.tick(14);
+    m.attackResult(Outcome.goal, answer: 'Dennis Bergkamp');
+    m.carryOn();
+    await snap('6_full_time');
   }, skip: !_shots);
 
   testWidgets('Setup', (tester) async {
