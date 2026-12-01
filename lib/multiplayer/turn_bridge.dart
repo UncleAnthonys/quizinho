@@ -232,6 +232,7 @@ class TurnBridge {
       final i = int.tryParse(id.substring(7));
       if (i != null) _onChoose?.call(i);
     } else if (_index?.byId(id) case final p?) {
+      PlayerPicker.onNamed?.call(p);
       _onPick?.call(p);
     }
   }

@@ -121,6 +121,7 @@ class _HatTrickScreenState extends State<HatTrickScreen>
       if (q == null) break;
       t.markUsed(_mode, q.id);
       source.history.add('hattrick', q.id);
+      t.noteSeen(players: q.heroes, clubs: [for (final c in q.clubs) c.id]);
       qs.add(q);
     }
     // Everyone at the sets' clubs - Christian Roberts at Swindon - scores, and
@@ -241,7 +242,8 @@ class _HatTrickScreenState extends State<HatTrickScreen>
         if (shared == 0) continue;
         p += (shared >= 2 ? 10 : 1) * (1 - age / _memory);
       }
-      return p;
+      // And this match: a hat-trick player or club that's already come up.
+      return p + 2 * t.repeats(players: s.heroes, clubs: [for (final c in s.clubs) c.id]);
     }
 
     final seen = <String>{};

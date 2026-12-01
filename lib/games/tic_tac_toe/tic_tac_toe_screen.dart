@@ -79,8 +79,23 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
             distinct: strict, // varied squares, unless nothing else fits
             trophies: trophiesFor(_t.config.difficulty),
             usedCategories: used);
+    // The best-known answer to each square: what people will say.
+    List<String> stars(TicTacToeGrid g) => [
+          for (final a in g.answers)
+            if (a.isNotEmpty) (a.toList()..sort((x, y) => fame(y).compareTo(fame(x)))).first,
+        ];
+    double repeats(TicTacToeGrid g) =>
+        _t.repeats(players: stars(g), clubs: [for (final c in [...g.rows, ...g.cols]) if (!isGridCategory(c)) c.id]);
+    // Of a few grids, the one sharing least with what this match has had.
+    TicTacToeGrid? best;
+    for (var i = 0; i < 5; i++) {
+      final g = make(inEras);
+      if (g == null) break;
+      if (best == null || repeats(g) < repeats(best)) best = g;
+      if (repeats(best) == 0) break;
+    }
     // Not enough in the chosen eras at this difficulty — widen rather than stall.
-    var grid = make(inEras);
+    var grid = best;
     if (grid == null) {
       final all = [
         ...await repo.allClubConnections(genders: genders),
@@ -98,6 +113,7 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
       return;
     }
     _t.markUsed(_mode, grid.id);
+    _t.noteSeen(players: stars(grid), clubs: [for (final c in [...grid.rows, ...grid.cols]) if (!isGridCategory(c)) c.id]);
     // Its categories too, so a later grid this match doesn't repeat one.
     for (final c in [...grid.rows, ...grid.cols]) {
       if (isGridCategory(c)) _t.markUsed(_mode, c.id);

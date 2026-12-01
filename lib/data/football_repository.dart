@@ -112,13 +112,40 @@ class ChallengeSource {
     return b;
   }
 
-  Future<ClubConnection?> clubConnection(Difficulty d, Set<String> used, {int eras = Era.allMask, int genders = 1}) =>
+  Future<ClubConnection?> clubConnection(Difficulty d, Set<String> used,
+          {int eras = Era.allMask, int genders = 1, bool record = true}) =>
       _fresh('conn', d, used, eras,
-          (l, e, x) => repo.pickClubConnection(levels: l, exclude: x, eras: e, genders: genders), (c) => c.id);
+          (l, e, x) => repo.pickClubConnection(levels: l, exclude: x, eras: e, genders: genders), (c) => c.id,
+          record: record);
 
-  Future<CareerPath?> careerPath(Difficulty d, Set<String> used, {int eras = Era.allMask, int genders = 1}) =>
+  Future<CareerPath?> careerPath(Difficulty d, Set<String> used,
+          {int eras = Era.allMask, int genders = 1, bool record = true}) =>
       _fresh('career', d, used, eras,
-          (l, e, x) => repo.pickCareerPath(levels: l, exclude: x, eras: e, genders: genders), (c) => c.id);
+          (l, e, x) => repo.pickCareerPath(levels: l, exclude: x, eras: e, genders: genders), (c) => c.id,
+          record: record);
+
+  /// Of a few fresh picks ([pick] given the ones already looked at), the one
+  /// that [penalty] says repeats least of this match - one with nothing in
+  /// common wins at once. Only the one chosen is recorded as seen ([kind]).
+  Future<T?> leastRepeating<T>(String kind, Future<T?> Function(Set<String> skip) pick, String Function(T) idOf,
+      double Function(T) penalty,
+      {int tries = 6}) async {
+    final skip = <String>{};
+    T? best;
+    var bestScore = double.infinity;
+    for (var i = 0; i < tries; i++) {
+      final c = await pick(skip);
+      if (c == null || !skip.add(idOf(c))) break;
+      final score = penalty(c);
+      if (score < bestScore) {
+        best = c;
+        bestScore = score;
+      }
+      if (score == 0) break;
+    }
+    if (best != null) history.add(kind, idOf(best));
+    return best;
+  }
 
   Future<HistoricMatch?> match(Difficulty d, Set<String> used, {int eras = Era.allMask, int genders = 1}) =>
       _fresh('match', d, used, eras, (l, e, x) => repo.pickMatch(levels: l, exclude: x, eras: e, genders: genders),

@@ -25,6 +25,7 @@ import 'screens/round_summary_screen.dart';
 import 'screens/winner_screen.dart';
 import 'teaser/teaser_screens.dart';
 import 'widgets/match_table.dart';
+import 'widgets/player_picker.dart';
 
 /// Moves a match through: wheel → intro → game → summary → … → winner.
 /// Each step replaces the previous route so "back" never lands mid-game.
@@ -107,6 +108,8 @@ abstract final class MatchFlow {
       for (final id in pick.answerIds) {
         t.markUsed(GameModeId.careerPath, id);
       }
+      // Every game steers clear of its answers, so none gives it away.
+      t.noteSeen(players: pick.answerIds);
       _save(s, t);
     } catch (e) {
       debugPrint('No teaser this match: $e');
@@ -168,8 +171,14 @@ abstract final class MatchFlow {
     Navigator.of(context).pushReplacement(_route(WinnerScreen(tournament: t)));
   }
 
-  /// The game screen for [mode] (also used by solo play).
-  static Widget gameFor(GameModeId mode, RoundContext round) => switch (mode) {
+  /// The game screen for [mode] (also used by solo play). Every player named
+  /// in it is remembered for the rest of the match.
+  static Widget gameFor(GameModeId mode, RoundContext round) {
+    PlayerPicker.onNamed = (p) => round.tournament.noteSeen(players: [p.id]);
+    return _screenFor(mode, round);
+  }
+
+  static Widget _screenFor(GameModeId mode, RoundContext round) => switch (mode) {
         GameModeId.clubConnections => ClubConnectionsScreen(round: round),
         GameModeId.careerPath => CareerPathScreen(round: round),
         GameModeId.startingXi => StartingXiScreen(round: round),

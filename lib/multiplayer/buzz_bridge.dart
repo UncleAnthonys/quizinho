@@ -8,6 +8,7 @@ import '../domain/player_index.dart';
 import '../domain/tournament.dart';
 import '../games/buzz_race_controller.dart';
 import '../games/teaser/teaser_controller.dart';
+import '../ui/widgets/player_picker.dart';
 import 'room.dart';
 
 /// Runs a buzzer game (Club Connections, Career Path) across the room's phones,
@@ -194,7 +195,10 @@ class BuzzBridge extends ChangeNotifier {
       return;
     }
     final p = a.playerId == null ? null : players.byId(a.playerId!);
-    if (p != null) controller.submit(p);
+    if (p != null) {
+      PlayerPicker.onNamed?.call(p);
+      controller.submit(p);
+    }
   }
 
   /// Teams that buzz only on their own phones, so the host screen hides their

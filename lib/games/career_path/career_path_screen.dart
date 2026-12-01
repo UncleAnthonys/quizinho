@@ -43,9 +43,16 @@ class _CareerPathScreenState extends State<CareerPathScreen>
     for (var i = 0; i < t.config.questionsPerRound; i++) {
       final q = t.config.warmUp
           ? (i < WarmUpCup.careers.length ? await source.fixedCareer(WarmUpCup.careers[i]) : null)
-          : await source.careerPath(t.config.difficulty, t.usedIds(_mode), eras: t.config.eraMask, genders: t.config.genderMask);
+          // Not a player who's already come up this match (named, or an answer).
+          : await source.leastRepeating<CareerPath>(
+              'career',
+              (skip) => source.careerPath(t.config.difficulty, {...t.usedIds(_mode), ...skip},
+                  eras: t.config.eraMask, genders: t.config.genderMask, record: false),
+              (c) => c.id,
+              (c) => t.repeats(players: [c.player.id]));
       if (q == null) break;
       t.markUsed(_mode, q.id);
+      t.noteSeen(players: [q.player.id]); // the answer, shown at the end of each career
       qs.add(q);
     }
     if (!mounted) return;

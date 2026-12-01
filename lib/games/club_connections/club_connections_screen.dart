@@ -40,9 +40,17 @@ class _ClubConnectionsScreenState extends State<ClubConnectionsScreen>
     for (var i = 0; i < t.config.questionsPerRound; i++) {
       final q = t.config.warmUp
           ? (i < WarmUpCup.connections.length ? await source.fixedConnection(WarmUpCup.connections[i]) : null)
-          : await source.clubConnection(t.config.difficulty, t.usedIds(_mode), eras: t.config.eraMask, genders: t.config.genderMask);
+          // Steering clear of players and clubs that have already come up.
+          : await source.leastRepeating<ClubConnection>(
+              'conn',
+              (skip) => source.clubConnection(t.config.difficulty, {...t.usedIds(_mode), ...skip},
+                  eras: t.config.eraMask, genders: t.config.genderMask, record: false),
+              (c) => c.id,
+              (c) => t.repeats(players: _stars(c), clubs: [c.clubA.id, c.clubB.id]));
       if (q == null) break;
       t.markUsed(_mode, q.id);
+      // Its best-known answers are the ones everyone says (and the reveal shows).
+      t.noteSeen(players: _stars(q), clubs: [q.clubA.id, q.clubB.id]);
       qs.add(q);
     }
     if (!mounted) return;
@@ -97,6 +105,14 @@ class _ClubConnectionsScreenState extends State<ClubConnectionsScreen>
     startClock((dt) {
       if (!_faces.awaitingReady) c.advance(dt);
     });
+  }
+
+  /// A pair's best-known answers (up to three): the ones people will say.
+  List<String> _stars(ClubConnection c) {
+    final players = services.repo.players;
+    final ranked = [for (final id in c.answerIds) if (players.byId(id) case final p?) p]
+      ..sort((a, b) => b.fame.compareTo(a.fame));
+    return [for (final p in ranked.take(3)) p.id];
   }
 
   /// Plays the question on the room's phones, when there is a room.

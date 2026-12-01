@@ -125,7 +125,10 @@ void main() {
     t.recordRound(RoundResult(mode: GameModeId.careerPath, points: {0: 3, 1: 1}), multiplier: 2);
     t.markUsed(GameModeId.careerPath, 'lionel-messi');
     t.fairRandomPlayer(0);
+    t.noteSeen(players: ['diego-forlan'], clubs: ['Q18656']);
     final back = Tournament.fromJson(t.toJson())!;
+    expect(back.repeats(players: ['diego-forlan']), 10, reason: 'a player who came up stays remembered');
+    expect(back.repeats(clubs: ['Q18656', 'Q8682']), 1);
     expect(back.scores, [6, 2]);
     expect(back.rounds.single.mode, GameModeId.careerPath);
     expect(back.rounds.single.multiplier, 2);

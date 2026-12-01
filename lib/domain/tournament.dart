@@ -290,6 +290,8 @@ class Tournament extends ChangeNotifier {
             },
         ],
         'used': {for (final e in _used.entries) e.key.name: e.value.toList()},
+        'seenPlayers': seenPlayers.toList(),
+        'seenClubs': seenClubs.toList(),
         'lastGame': _lastGame?.name,
         'tableMode': _tableMode,
         'playerPoints': _playerPoints,
@@ -346,6 +348,10 @@ class Tournament extends ChangeNotifier {
         if (mode != null) t._used[mode] = {for (final id in e.value as List) '$id'};
       }
       t._lastGame = j['lastGame'] == null ? null : GameModeId.fromName('${j['lastGame']}');
+      t.noteSeen(
+        players: [for (final id in (j['seenPlayers'] as List?) ?? const []) '$id'],
+        clubs: [for (final id in (j['seenClubs'] as List?) ?? const []) '$id'],
+      );
       t._tableMode = j['tableMode'] == true;
       Map<String, int> counts(Object? v) => {for (final e in (v as Map? ?? const {}).entries) '${e.key}': (e.value as num).toInt()};
       t._playerPoints.addAll(counts(j['playerPoints']));
@@ -369,6 +375,24 @@ class Tournament extends ChangeNotifier {
 
   Set<String> usedIds(GameModeId mode) => _used.putIfAbsent(mode, () => <String>{});
   void markUsed(GameModeId mode, String id) => usedIds(mode).add(id);
+
+  /// Players who've come up this match, in any game - named by anyone, or
+  /// the answer to a question (a career, a hat-trick, the teaser's) - and the
+  /// clubs that have been asked about. Later questions steer away from them:
+  /// the same player game after game (Forlán in the teaser, the grid and
+  /// Club Connections) felt like a repeat.
+  final Set<String> seenPlayers = {};
+  final Set<String> seenClubs = {};
+
+  void noteSeen({Iterable<String> players = const [], Iterable<String> clubs = const []}) {
+    seenPlayers.addAll(players);
+    seenClubs.addAll(clubs);
+  }
+
+  /// How much a question would repeat this match: 10 for each of its key
+  /// players already seen, 1 for each club.
+  double repeats({Iterable<String> players = const [], Iterable<String> clubs = const []}) =>
+      10.0 * players.where(seenPlayers.contains).length + clubs.where(seenClubs.contains).length;
 
   /// Face-offs need at least one named player in every team.
   bool get hasPlayerNames => config.teams.every((t) => t.players.isNotEmpty);
