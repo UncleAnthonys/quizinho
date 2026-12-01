@@ -395,10 +395,10 @@ class XiLayout extends StatelessWidget {
               if (typing)
                 SizedBox(
                   height: 124,
-                  child: _Formation(lineup: lineup, named: named, revealAll: finished, colours: colours, compact: true),
+                  child: XiFormation(lineup: lineup, named: named, revealAll: finished, colours: colours, compact: true),
                 )
               else
-                Flexible(flex: 5, child: _Formation(lineup: lineup, named: named, revealAll: finished, colours: colours)),
+                Flexible(flex: 5, child: XiFormation(lineup: lineup, named: named, revealAll: finished, colours: colours)),
               Flexible(flex: 6, child: _bottom(phase, colours)),
             ]),
           ),
@@ -510,8 +510,8 @@ class XiLayout extends StatelessWidget {
   }
 }
 
-class _Formation extends StatelessWidget {
-  const _Formation(
+class XiFormation extends StatelessWidget {
+  const XiFormation(
       {required this.lineup, required this.named, required this.revealAll, required this.colours, this.compact = false});
   final List<LineupSlot> lineup;
 

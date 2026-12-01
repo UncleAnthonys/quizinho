@@ -15,6 +15,7 @@ import '../../ui/widgets/player_picker.dart';
 import '../career_path/career_path_screen.dart' show CareerTrail;
 import '../club_connections/club_connections_screen.dart' show ClubsCard;
 import '../hat_trick/hat_trick_screen.dart' show HatTrickCard;
+import '../starting_xi/starting_xi_screen.dart' show XiFormation;
 import 'comeback_match.dart';
 
 /// One attack's question: what to show, how to judge an answer, and the
@@ -22,7 +23,8 @@ import 'comeback_match.dart';
 class _Question {
   _Question({
     required this.kind,
-    required this.title,
+    required this.ask,
+    required this.scoring,
     required this.view,
     required this.index,
     required this.judge,
@@ -31,9 +33,13 @@ class _Question {
   });
   final AttackKind kind;
 
-  /// The gold line over it ("NAME A PLAYER WHO PLAYED FOR ALL THREE").
-  final String title;
-  final Widget Function(double answered) view;
+  /// The instruction, big ("NAME A PLAYER WHO PLAYED FOR ALL 3"), and how
+  /// it scores, small ("3 = GOAL · 2 = CORNER").
+  final String ask;
+  final String scoring;
+
+  /// The question; [compact] while the keyboard's up.
+  final Widget Function(double answered, bool compact) view;
   final PlayerIndex index;
 
   /// (outcome, rare, perfect).
@@ -128,8 +134,9 @@ class _ComebackScreenState extends State<ComebackScreen> {
         final names = [for (final c in set.clubs) c.name];
         return _Question(
           kind: kind,
-          title: 'NAME A PLAYER: 3 CLUBS = GOAL · 2 = CORNER · 1 = POSSESSION',
-          view: (_) => HatTrickCard(clubs: names, compact: true),
+          ask: 'NAME A PLAYER WHO PLAYED FOR ALL 3',
+          scoring: 'ALL 3 = GOAL · 2 = CORNER · 1 = KEEP THE BALL',
+          view: (_, compact) => HatTrickCard(clubs: names, compact: compact),
           index: extras.isEmpty ? base : PlayerIndex.extended(base, extras),
           judge: (p, _) {
             final hits = set.hits(p.id);
@@ -145,8 +152,9 @@ class _ComebackScreenState extends State<ComebackScreen> {
         _usedFor(kind).add(c.id);
         return _Question(
           kind: kind,
-          title: 'NAME A PLAYER WHO PLAYED FOR BOTH · A RARE ONE SCORES',
-          view: (_) => ClubsCard(a: c.clubA.name, b: c.clubB.name, compact: true),
+          ask: 'NAME A PLAYER WHO PLAYED FOR BOTH',
+          scoring: 'RIGHT = CORNER · A RARER NAME = GOAL',
+          view: (_, compact) => ClubsCard(a: c.clubA.name, b: c.clubB.name, compact: compact),
           index: base,
           judge: (p, _) {
             final right = c.answerIds.contains(p.id);
@@ -161,8 +169,9 @@ class _ComebackScreenState extends State<ComebackScreen> {
         if (list == null) return null;
         return _Question(
           kind: kind,
-          title: 'NAME ONE OF THE TEN: TOP 3 = GOAL · 4-10 = CORNER',
-          view: (_) => _Card(child: Text(list.prompt.toUpperCase(), textAlign: TextAlign.center, style: AppText.headline(26))),
+          ask: list.prompt.toUpperCase(),
+          scoring: 'NAME ONE · TOP 3 = GOAL · 4-10 = CORNER',
+          view: (_, __) => const SizedBox.shrink(), // the ask is the question
           index: base,
           judge: (p, _) {
             final i = list.indexOf(p.id);
@@ -179,8 +188,9 @@ class _ComebackScreenState extends State<ComebackScreen> {
         int shown(double t) => min(cp.spells.length, 1 + (t / 3).floor());
         return _Question(
           kind: kind,
-          title: 'WHO’S THIS? A CLUB EVERY 3 SECONDS · FIRST CLUB = MOMENTUM',
-          view: (t) => CareerTrail(spells: cp.spells, shown: shown(t), highlight: shown(t) - 1, maxHeight: 170),
+          ask: 'WHO’S THIS?',
+          scoring: 'A NEW CLUB EVERY 3 SECONDS · RIGHT = GOAL',
+          view: (t, compact) => CareerTrail(spells: cp.spells, shown: shown(t), highlight: shown(t) - 1, maxHeight: compact ? 90 : 220),
           index: base,
           judge: (p, t) => p.id == cp.player.id ? (Outcome.goal, false, shown(t) == 1) : (Outcome.counter, false, false),
         );
@@ -192,8 +202,9 @@ class _ComebackScreenState extends State<ComebackScreen> {
         final hidden = {for (final l in outfield.take(4)) l.playerId};
         return _Question(
           kind: kind,
-          title: 'NAME A MISSING PLAYER · A RARE ONE SCORES',
-          view: (_) => _MissingXi(match: match, hidden: hidden),
+          ask: 'NAME A MISSING PLAYER',
+          scoring: 'RIGHT = CORNER · A RARER NAME = GOAL',
+          view: (_, compact) => _MissingXi(match: match, hidden: hidden, compact: compact),
           index: base,
           judge: (p, _) {
             final right = hidden.contains(p.id);
@@ -469,59 +480,104 @@ class _ComebackScreenState extends State<ComebackScreen> {
         _tip(),
       ]);
 
-  Widget _question() {
+  /// The question: score and clock in one slim bar, then the instruction
+  /// big and the question itself. It opens with ANSWER (so you can read it
+  /// first); while typing it folds down so the names sit above the keyboard.
+  Widget _question() => ValueListenableBuilder<bool>(
+        valueListenable: answerTyping,
+        builder: (context, typing, _) => _questionView(typing),
+      );
+
+  Widget _questionView(bool typing) {
     final q = _q;
     if (q == null) return const SizedBox.shrink();
-    final (heading, ask) = switch (m.phase) {
-      ComebackPhase.corner => ('🚩 CORNER', q.cornerAsk ?? ''),
-      ComebackPhase.defend => ('🧤 MAKE THE SAVE', 'Name a player who played for both'),
-      _ => ('${m.route?.label ?? ''} · ${q.kind.label}', q.title),
-    };
     final save = _save;
-    return ListView(padding: const EdgeInsets.only(bottom: 16), children: [
-      _scoreboard(),
-      _clockLine(),
-      _tip(),
-      const SizedBox(height: 6),
-      Text(heading, textAlign: TextAlign.center, style: AppText.headline(26, color: Palette.gold)),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Text(ask, textAlign: TextAlign.center, style: AppText.label(14, color: Palette.text)),
-      ),
-      if (m.phase == ComebackPhase.defend && save != null)
-        ClubsCard(a: save.clubA.name, b: save.clubB.name, compact: true)
-      else
-        q.view(m.answerSeconds),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        child: TimerBar(fraction: m.secondsLeft / (m.phase == ComebackPhase.attack ? ComebackMatch.attackSeconds : ComebackMatch.quickSeconds), seconds: m.secondsLeft),
-      ),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: PlayerPicker(
-          key: ValueKey('cb-${m.phase.name}-${m.moments.length}-${q.hashCode}'),
-          index: m.phase == ComebackPhase.defend ? s.repo.players : q.index,
-          voice: s.voice,
-          onPick: _answered,
-          canPick: (p) {
-            if (m.phase == ComebackPhase.corner && p.id == _first?.id) {
-              nudgeAnswer('${p.name} - someone else this time');
-              return false;
-            }
-            return true;
-          },
-        ),
-      ),
-      if (m.phase == ComebackPhase.attack && !m.subUsed)
-        Center(
-          child: TextButton.icon(
-            onPressed: _superSub,
-            icon: const Icon(Icons.swap_vert_rounded, color: Palette.gold),
-            label: Text('SUPER SUB · SWAP THIS QUESTION (1 LEFT)', style: AppText.label(14, color: Palette.gold)),
+    final (label, ask, scoring) = switch (m.phase) {
+      ComebackPhase.corner => ('🚩 CORNER', (q.cornerAsk ?? '').toUpperCase(), 'SCORE IT = GOAL'),
+      ComebackPhase.defend => ('🧤 MAKE THE SAVE', 'NAME A PLAYER WHO PLAYED FOR BOTH', 'MISS IT AND THEY SCORE'),
+      _ => ('${m.route?.label ?? ''} · ${q.kind.label}', q.ask, q.scoring),
+    };
+    final attack = m.phase == ComebackPhase.attack;
+    return Column(children: [
+      _bar(),
+      Expanded(
+        child: ListView(padding: const EdgeInsets.fromLTRB(0, 4, 0, 16), children: [
+          Collapse(
+            hidden: typing,
+            child: Text(label, textAlign: TextAlign.center, style: AppText.label(13, color: Palette.gold)),
           ),
-        ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Text(ask, textAlign: TextAlign.center, style: AppText.headline(typing ? 20 : 30)),
+          ),
+          Collapse(
+            hidden: typing,
+            child: Text(scoring, textAlign: TextAlign.center, style: AppText.label(12, color: Palette.muted)),
+          ),
+          const SizedBox(height: 6),
+          if (m.phase == ComebackPhase.defend && save != null)
+            ClubsCard(a: save.clubA.name, b: save.clubB.name, compact: typing)
+          else
+            q.view(m.answerSeconds, typing),
+          // No countdown bar on an attack - the match clock is the cost. Only
+          // near the end: they're about to win it back.
+          if (!attack)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+              child: TimerBar(fraction: m.secondsLeft / ComebackMatch.quickSeconds, seconds: m.secondsLeft),
+            )
+          else if (m.secondsLeft <= 10)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text('THEY’LL WIN IT BACK IN ${m.secondsLeft.ceil()}',
+                  textAlign: TextAlign.center, style: AppText.label(14, color: Palette.danger)),
+            ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: PlayerPicker(
+              key: ValueKey('cb-${m.phase.name}-${m.moments.length}-${q.hashCode}'),
+              gateFor: (m.phase, m.moments.length, q), // read it first; ANSWER to type or speak
+              autofocus: false,
+              index: m.phase == ComebackPhase.defend ? s.repo.players : q.index,
+              voice: s.voice,
+              onPick: _answered,
+              canPick: (p) {
+                if (m.phase == ComebackPhase.corner && p.id == _first?.id) {
+                  nudgeAnswer('${p.name} - someone else this time');
+                  return false;
+                }
+                return true;
+              },
+            ),
+          ),
+          if (attack && !m.subUsed && !typing)
+            Center(
+              child: TextButton.icon(
+                onPressed: _superSub,
+                icon: const Icon(Icons.swap_vert_rounded, color: Palette.gold, size: 18),
+                label: Text('SUPER SUB · SWAP THIS QUESTION', style: AppText.label(13, color: Palette.gold)),
+              ),
+            ),
+        ]),
+      ),
     ]);
   }
+
+  /// Score and clock in one slim line, for while a question's open.
+  Widget _bar() => Container(
+        margin: const EdgeInsets.fromLTRB(16, 6, 16, 2),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(14)),
+        child: Row(children: [
+          Text('YOU ${m.us}–${m.them} OPP', style: AppText.headline(22, color: Palette.yellow)),
+          const Spacer(),
+          if (m.momentumNow) Text('🔥 ', style: AppText.label(14)),
+          const Icon(Icons.timer_outlined, color: Palette.yellow, size: 20),
+          const SizedBox(width: 4),
+          Text(m.clock, style: AppText.headline(24, color: Palette.yellow)),
+        ]),
+      );
 
   Widget _outcome() {
     final o = m.lastOutcome;
@@ -634,33 +690,33 @@ class _Card extends StatelessWidget {
       );
 }
 
-/// A starting XI with some names missing: name one of them.
+/// A starting XI with some names missing: name one of them. Drawn as the
+/// XI Bomb pitch - attack at the top.
 class _MissingXi extends StatelessWidget {
-  const _MissingXi({required this.match, required this.hidden});
+  const _MissingXi({required this.match, required this.hidden, this.compact = false});
   final HistoricMatch match;
   final Set<String> hidden;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) => _Card(
         child: Column(children: [
-          Text('${match.targetTeam.toUpperCase()} · ${match.home} v ${match.away} · ${match.score} · ${match.date.split('-').first}',
-              textAlign: TextAlign.center, style: AppText.label(13, color: Palette.gold)),
-          const SizedBox(height: 6),
-          Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: [
-            for (final l in match.lineup)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: hidden.contains(l.playerId) ? Colors.transparent : Palette.card,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: hidden.contains(l.playerId) ? Palette.yellow : Palette.line),
-                ),
-                child: Text(
-                  hidden.contains(l.playerId) ? '${l.position} ?' : '${l.position} ${l.playerName.split(' ').last}',
-                  style: AppText.label(13, color: hidden.contains(l.playerId) ? Palette.yellow : Palette.text),
-                ),
-              ),
-          ]),
+          if (!compact) ...[
+            Text(match.targetTeam.toUpperCase(), textAlign: TextAlign.center, style: AppText.headline(24, color: Palette.gold)),
+            Text('${match.home} ${match.score} ${match.away} · ${match.date.split('-').first}',
+                textAlign: TextAlign.center, style: AppText.label(12, color: Palette.muted)),
+            const SizedBox(height: 6),
+          ],
+          SizedBox(
+            height: compact ? 104 : 250,
+            child: XiFormation(
+              lineup: match.lineup,
+              named: {for (final l in match.lineup) if (!hidden.contains(l.playerId)) l.playerId: 0},
+              revealAll: false,
+              colours: const [],
+              compact: compact,
+            ),
+          ),
         ]),
       );
 }

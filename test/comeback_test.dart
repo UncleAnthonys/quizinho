@@ -6,10 +6,10 @@ void main() {
 
   test('the clock runs while you think - and a slower route runs it slower', () {
     final m = match()..attackWith(AttackRoute.quick);
-    m.tick(3); // 3 s at 20 match-seconds a second = 1 minute
+    m.tick(4); // 4 s at 15 match-seconds a second = 1 minute
     expect(m.minute, closeTo(61, 0.01));
     final slow = match()..attackWith(AttackRoute.routeOne);
-    slow.tick(3);
+    slow.tick(4);
     expect(slow.minute, lessThan(61));
   });
 
@@ -21,7 +21,7 @@ void main() {
     expect(m.momentum, isTrue);
     m.carryOn();
     m.attackWith(AttackRoute.quick);
-    m.tick(3);
+    m.tick(4);
     expect(m.minute, closeTo(60.5, 0.01), reason: 'half speed with momentum');
   });
 
@@ -50,7 +50,7 @@ void main() {
 
   test('full time at 90, and the share card tells the story', () {
     final m = match()..attackWith(AttackRoute.quick);
-    m.tick(95); // past 90
+    m.tick(130); // past 90
     m.attackResult(Outcome.goal);
     m.carryOn();
     expect(m.phase, ComebackPhase.fullTime);
