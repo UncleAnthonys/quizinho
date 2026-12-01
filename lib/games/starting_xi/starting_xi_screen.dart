@@ -386,7 +386,8 @@ class XiLayout extends StatelessWidget {
                     ),
                   ),
                   Text('${data['match'] ?? ''}', textAlign: TextAlign.center, style: const TextStyle(color: Palette.muted, fontSize: 13)),
-                  Text('${data['title'] ?? ''}', style: AppText.label(13)),
+                  // Typing: just the team, match and date - the room's for the formation.
+                  if (!typing) Text('${data['title'] ?? ''}', style: AppText.label(13)),
                 ]),
               ),
               // Keyboard up: the formation shrinks rather than goes - small
