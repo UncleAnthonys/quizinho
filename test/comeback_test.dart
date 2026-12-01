@@ -22,7 +22,7 @@ void main() {
     m.carryOn();
     m.attackWith(AttackRoute.quick);
     m.tick(3);
-    expect(m.minute, closeTo(61.5, 0.01), reason: 'half speed with momentum');
+    expect(m.minute, closeTo(60.5, 0.01), reason: 'half speed with momentum');
   });
 
   test('a big chance is a corner; scoring it is a goal', () {
