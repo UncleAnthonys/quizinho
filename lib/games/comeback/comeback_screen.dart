@@ -44,7 +44,10 @@ class _Question {
 
 /// THE COMEBACK - the free daily game (see [ComebackMatch]).
 class ComebackScreen extends StatefulWidget {
-  const ComebackScreen({super.key});
+  const ComebackScreen({super.key, this.match});
+
+  /// Today's match unless given (the screenshots give one).
+  final ComebackMatch? match;
 
   @override
   State<ComebackScreen> createState() => _ComebackScreenState();
@@ -52,7 +55,7 @@ class ComebackScreen extends StatefulWidget {
 
 class _ComebackScreenState extends State<ComebackScreen> {
   late final AppServices s = AppScope.read(context);
-  late final ComebackMatch m = ComebackMatch(day: comebackDay(DateTime.now()));
+  late final ComebackMatch m = widget.match ?? ComebackMatch(day: comebackDay(DateTime.now()));
   Timer? _timer;
   _Question? _q;
   ClubConnection? _save;
