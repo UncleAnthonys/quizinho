@@ -66,8 +66,9 @@ class PlayerPicker extends StatefulWidget {
     this.canPick,
   });
 
-  /// Told about every player named in a game, here or on a joined phone (the
-  /// match remembers them, so later questions don't keep landing on them).
+  /// Told about every right answer given in a game, here or on a joined
+  /// phone (the match remembers them, so later questions don't keep landing
+  /// on them). Wrong answers aren't passed on.
   static void Function(Player)? onNamed;
 
   /// False for a player who can't be picked right now (Hat-Trick: already
@@ -260,7 +261,7 @@ class _PlayerPickerState extends State<PlayerPicker> with SingleTickerProviderSt
       });
       return;
     }
-    PlayerPicker.onNamed?.call(p);
+    if (widget.isAnswer?.call(p) ?? false) PlayerPicker.onNamed?.call(p);
     // Said it, wasn't understood, then picked the right answer by hand:
     // remember what was heard so it counts next time.
     if (!spoken && _missedSpeech.isNotEmpty && (widget.isAnswer?.call(p) ?? false)) {

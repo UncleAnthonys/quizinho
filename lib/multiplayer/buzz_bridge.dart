@@ -196,8 +196,10 @@ class BuzzBridge extends ChangeNotifier {
     }
     final p = a.playerId == null ? null : players.byId(a.playerId!);
     if (p != null) {
-      PlayerPicker.onNamed?.call(p);
-      controller.submit(p);
+      final c = controller;
+      final right = c is BuzzRaceController ? c.isRightAnswer(p) : answerIds().contains(p.id);
+      if (right) PlayerPicker.onNamed?.call(p); // remembered for the match (right answers only)
+      c.submit(p);
     }
   }
 

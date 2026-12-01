@@ -171,8 +171,8 @@ abstract final class MatchFlow {
     Navigator.of(context).pushReplacement(_route(WinnerScreen(tournament: t)));
   }
 
-  /// The game screen for [mode] (also used by solo play). Every player named
-  /// in it is remembered for the rest of the match.
+  /// The game screen for [mode] (also used by solo play). Every right answer
+  /// given in it is remembered for the rest of the match.
   static Widget gameFor(GameModeId mode, RoundContext round) {
     PlayerPicker.onNamed = (p) => round.tournament.noteSeen(players: [p.id]);
     return _screenFor(mode, round);

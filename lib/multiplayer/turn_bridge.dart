@@ -47,6 +47,9 @@ class TurnBridge {
 
   PlayerIndex? _index;
   void Function(Player)? _onPick;
+
+  /// This turn's right answers (a right one is remembered for the match).
+  Set<String> _answers = const {};
   void Function()? _onPass;
   void Function()? _onReady;
   void Function(int)? _onChoose;
@@ -127,6 +130,7 @@ class TurnBridge {
     remote = m;
     _key = key;
     _index = index;
+    _answers = answers;
     _onPick = onPick;
     _onPass = onPass;
     _onReady = onReady;
@@ -232,7 +236,7 @@ class TurnBridge {
       final i = int.tryParse(id.substring(7));
       if (i != null) _onChoose?.call(i);
     } else if (_index?.byId(id) case final p?) {
-      PlayerPicker.onNamed?.call(p);
+      if (_answers.contains(p.id)) PlayerPicker.onNamed?.call(p);
       _onPick?.call(p);
     }
   }

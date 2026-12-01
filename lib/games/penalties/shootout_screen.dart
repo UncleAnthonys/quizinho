@@ -97,13 +97,41 @@ class _ShootoutScreenState extends State<ShootoutScreen>
     startClock(c.advance);
   }
 
+  /// A kick's best-known answers (up to three): what people will say.
+  List<String> _stars(PenaltyKick k) {
+    if (k.clubs) return const [];
+    final players = services.repo.players;
+    final ranked = [for (final id in k.answers) if (players.byId(id) case final p?) p]
+      ..sort((a, b) => b.fame.compareTo(a.fame));
+    return [for (final p in ranked.take(3)) p.id];
+  }
+
+  /// The next kick: of a few, the one whose answers have come up least this
+  /// match (in any game) - and its answers are then remembered too.
+  Future<PenaltyKick?> _nextKick() async {
+    PenaltyKick? best;
+    var bestScore = double.infinity;
+    for (var i = 0; i < 4; i++) {
+      final k = await _source!.next(kind: _roundKind ?? best?.kind);
+      if (k == null) break;
+      final score = _t.repeats(players: _stars(k));
+      if (score < bestScore) {
+        best = k;
+        bestScore = score;
+      }
+      if (score == 0) break;
+    }
+    if (best != null) _t.noteSeen(players: _stars(best));
+    return best;
+  }
+
   /// A new taker: who it is, and their question fetched while they get ready.
   void _prepare(ShootoutController c) {
     _player = _t.nextTurnPlayer(c.taker);
     _ready = null;
     _fetching = true;
     if (c.roundStart) _roundKind = null;
-    _source!.next(kind: _roundKind).then((k) {
+    _nextKick().then((k) {
       if (!mounted) return;
       _fetching = false;
       if (k == null) {
