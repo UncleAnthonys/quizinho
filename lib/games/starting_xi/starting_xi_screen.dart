@@ -389,16 +389,12 @@ class XiLayout extends StatelessWidget {
                   Text('${data['title'] ?? ''}', style: AppText.label(13)),
                 ]),
               ),
-              // Keyboard up: swap the pitch for a one-line list of who's been named.
+              // Keyboard up: the formation shrinks rather than goes - small
+              // chips, still in shape, so you can see who's left.
               if (typing)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                  child: Text(
-                    named.isEmpty
-                        ? 'Nobody named yet'
-                        : 'Named: ${[for (final s in lineup) if (named.containsKey(s.playerId)) surnameOf(s.playerName)].join(', ')}',
-                    style: AppText.label(14, color: Palette.text),
-                  ),
+                SizedBox(
+                  height: 124,
+                  child: _Formation(lineup: lineup, named: named, revealAll: finished, colours: colours, compact: true),
                 )
               else
                 Flexible(flex: 5, child: _Formation(lineup: lineup, named: named, revealAll: finished, colours: colours)),
@@ -514,8 +510,12 @@ class XiLayout extends StatelessWidget {
 }
 
 class _Formation extends StatelessWidget {
-  const _Formation({required this.lineup, required this.named, required this.revealAll, required this.colours});
+  const _Formation(
+      {required this.lineup, required this.named, required this.revealAll, required this.colours, this.compact = false});
   final List<LineupSlot> lineup;
+
+  /// The keyboard's up: small chips, no position labels on named players.
+  final bool compact;
   final Map<String, int> named;
   final bool revealAll;
 
@@ -537,11 +537,21 @@ class _Formation extends StatelessWidget {
     }
     final order = lines.keys.toList()..sort((a, b) => b.compareTo(a)); // attack at the top
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: EdgeInsets.symmetric(horizontal: 8, vertical: compact ? 0 : 4),
       child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
         for (final line in order)
-          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-            for (final s in lines[line]!) Expanded(child: _Slot(slot: s, team: named[s.playerId], revealAll: revealAll, colours: colours)),
+          Row(mainAxisAlignment: compact ? MainAxisAlignment.center : MainAxisAlignment.spaceEvenly, children: [
+            for (final s in lines[line]!)
+              if (compact)
+                // Chips no wider than a name: a lone keeper isn't a bar across the pitch.
+                Flexible(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 84),
+                    child: _Slot(slot: s, team: named[s.playerId], revealAll: revealAll, colours: colours, compact: true),
+                  ),
+                )
+              else
+                Expanded(child: _Slot(slot: s, team: named[s.playerId], revealAll: revealAll, colours: colours)),
           ]),
       ]),
     );
@@ -549,8 +559,10 @@ class _Formation extends StatelessWidget {
 }
 
 class _Slot extends StatelessWidget {
-  const _Slot({required this.slot, required this.team, required this.revealAll, required this.colours});
+  const _Slot(
+      {required this.slot, required this.team, required this.revealAll, required this.colours, this.compact = false});
   final LineupSlot slot;
+  final bool compact;
   final int? team;
   final bool revealAll;
   final List<int> colours;
@@ -561,6 +573,31 @@ class _Slot extends StatelessWidget {
     final colourIndex = team == null || team! >= colours.length ? null : colours[team!];
     final colour = colourIndex == null ? null : Palette.team(colourIndex);
     final surname = surnameOf(slot.playerName);
+    if (compact) {
+      // One small chip: the surname once named, the position while not.
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+        child: Container(
+          height: 20,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 3),
+          decoration: BoxDecoration(
+            color: shown ? (colour ?? Palette.card).withValues(alpha: team == null ? 0.6 : 0.9) : Colors.black.withValues(alpha: 0.3),
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: shown ? Colors.transparent : Palette.line),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              shown ? surname.toUpperCase() : slot.position,
+              style: shown
+                  ? AppText.headline(13, color: colourIndex != null ? Palette.onTeam(colourIndex) : Palette.text)
+                  : AppText.label(11, color: Palette.muted),
+            ),
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: AnimatedContainer(
