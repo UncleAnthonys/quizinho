@@ -1,0 +1,663 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../core/app_services.dart';
+import '../../core/theme.dart';
+import '../../data/models.dart';
+import '../../domain/player_index.dart';
+import '../../ui/screens/setup_screen.dart';
+import '../../ui/widgets/common.dart';
+import '../../ui/widgets/player_picker.dart';
+import '../career_path/career_path_screen.dart' show CareerTrail;
+import '../club_connections/club_connections_screen.dart' show ClubsCard;
+import '../hat_trick/hat_trick_screen.dart' show HatTrickCard;
+import 'comeback_match.dart';
+
+/// One attack's question: what to show, how to judge an answer, and the
+/// corner that follows a big chance.
+class _Question {
+  _Question({
+    required this.kind,
+    required this.title,
+    required this.view,
+    required this.index,
+    required this.judge,
+    this.cornerAsk,
+    this.cornerRight,
+  });
+  final AttackKind kind;
+
+  /// The gold line over it ("NAME A PLAYER WHO PLAYED FOR ALL THREE").
+  final String title;
+  final Widget Function(double answered) view;
+  final PlayerIndex index;
+
+  /// (outcome, rare, perfect).
+  final (Outcome, bool, bool) Function(Player p, double answered) judge;
+  final String? cornerAsk;
+  final bool Function(Player p)? cornerRight;
+}
+
+/// THE COMEBACK - the free daily game (see [ComebackMatch]).
+class ComebackScreen extends StatefulWidget {
+  const ComebackScreen({super.key});
+
+  @override
+  State<ComebackScreen> createState() => _ComebackScreenState();
+}
+
+class _ComebackScreenState extends State<ComebackScreen> {
+  late final AppServices s = AppScope.read(context);
+  late final ComebackMatch m = ComebackMatch(day: comebackDay(DateTime.now()));
+  Timer? _timer;
+  _Question? _q;
+  ClubConnection? _save;
+  Player? _first; // the attack's answer (a corner wants someone else)
+  bool _loading = false;
+  final _rng = Random();
+  final Map<AttackKind, Set<String>> _used = {};
+  final Set<String> _usedSaves = {};
+  String _line = '';
+
+  @override
+  void initState() {
+    super.initState();
+    m.addListener(_changed);
+    _timer = Timer.periodic(const Duration(milliseconds: 100), (_) {
+      if (m.tick(0.1)) _timeUp();
+    });
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    m.removeListener(_changed);
+    m.dispose();
+    super.dispose();
+  }
+
+  // ---- the day's record ----------------------------------------------------
+
+  Map<String, Object?> get _record {
+    try {
+      return Map<String, Object?>.from(jsonDecode(s.settings.comeback ?? '{}') as Map);
+    } catch (_) {
+      return {};
+    }
+  }
+
+  bool get _playedToday => _record['day'] == m.day;
+
+  void _saveResult() {
+    final r = _record;
+    if (r['day'] == m.day) return; // a replay doesn't count
+    final season = Map<String, Object?>.from((r['season'] as Map?) ?? const {});
+    int n(String k) => (season[k] as num?)?.toInt() ?? 0;
+    season['p'] = n('p') + 1;
+    season[m.result.toLowerCase()] = n(m.result.toLowerCase()) + 1;
+    season['gf'] = n('gf') + m.us;
+    season['ga'] = n('ga') + m.them;
+    s.settings.comeback = jsonEncode({'day': m.day, 'score': '${m.us}–${m.them}', 'result': m.result, 'season': season});
+  }
+
+  // ---- questions ------------------------------------------------------------
+
+  Set<String> _usedFor(AttackKind k) => _used.putIfAbsent(k, () => <String>{});
+  int _fame(Player p) => p.fame;
+
+  Future<_Question?> _make(AttackKind kind, Difficulty d) async {
+    final src = s.challenges;
+    final base = s.repo.players;
+    switch (kind) {
+      case AttackKind.hatTrick:
+        final set0 = await src.hatTrick(d, _usedFor(kind));
+        if (set0 == null) return null;
+        _usedFor(kind).add(set0.id);
+        final (set, extras) = (await s.hatTrickRosters).fill(set0);
+        final names = [for (final c in set.clubs) c.name];
+        return _Question(
+          kind: kind,
+          title: 'NAME A PLAYER: 3 CLUBS = GOAL · 2 = CORNER · 1 = POSSESSION',
+          view: (_) => HatTrickCard(clubs: names, compact: true),
+          index: extras.isEmpty ? base : PlayerIndex.extended(base, extras),
+          judge: (p, _) {
+            final hits = set.hits(p.id);
+            final o = [Outcome.counter, Outcome.possession, Outcome.bigChance, Outcome.goal][hits];
+            return (o, hits > 0 && hits < 3 && _fame(p) <= 2, hits == 3);
+          },
+          cornerAsk: 'Name another player who played for two of them',
+          cornerRight: (p) => p.id != _first?.id && set.hits(p.id) >= 2,
+        );
+      case AttackKind.connections:
+        final c = await src.clubConnection(d, _usedFor(kind));
+        if (c == null) return null;
+        _usedFor(kind).add(c.id);
+        return _Question(
+          kind: kind,
+          title: 'NAME A PLAYER WHO PLAYED FOR BOTH · A RARE ONE SCORES',
+          view: (_) => ClubsCard(a: c.clubA.name, b: c.clubB.name, compact: true),
+          index: base,
+          judge: (p, _) {
+            final right = c.answerIds.contains(p.id);
+            return (right ? Outcome.bigChance : Outcome.counter, right && _fame(p) <= 3, false);
+          },
+          cornerAsk: 'Name another player who played for both',
+          cornerRight: (p) => p.id != _first?.id && c.answerIds.contains(p.id),
+        );
+      case AttackKind.top10:
+        final bank = await s.top10;
+        final list = bank.pick(difficulty: d, history: src.history);
+        if (list == null) return null;
+        return _Question(
+          kind: kind,
+          title: 'NAME ONE OF THE TEN: TOP 3 = GOAL · 4-10 = CORNER',
+          view: (_) => _Card(child: Text(list.prompt.toUpperCase(), textAlign: TextAlign.center, style: AppText.headline(26))),
+          index: base,
+          judge: (p, _) {
+            final i = list.indexOf(p.id);
+            if (i == null) return (Outcome.counter, false, false);
+            return (i < 3 ? Outcome.goal : Outcome.bigChance, false, i < 3);
+          },
+          cornerAsk: 'Name another one of the ten',
+          cornerRight: (p) => p.id != _first?.id && list.indexOf(p.id) != null,
+        );
+      case AttackKind.career:
+        final cp = await src.careerPath(d, _usedFor(kind));
+        if (cp == null) return null;
+        _usedFor(kind).add(cp.id);
+        int shown(double t) => min(cp.spells.length, 1 + (t / 3).floor());
+        return _Question(
+          kind: kind,
+          title: 'WHO’S THIS? A CLUB EVERY 3 SECONDS · FIRST CLUB = MOMENTUM',
+          view: (t) => CareerTrail(spells: cp.spells, shown: shown(t), highlight: shown(t) - 1, maxHeight: 170),
+          index: base,
+          judge: (p, t) => p.id == cp.player.id ? (Outcome.goal, false, shown(t) == 1) : (Outcome.counter, false, false),
+        );
+      case AttackKind.xi:
+        final match = await src.match(d, _usedFor(kind));
+        if (match == null) return null;
+        _usedFor(kind).add(match.id);
+        final outfield = [for (final l in match.lineup) if (l.position != 'GK') l]..shuffle(_rng);
+        final hidden = {for (final l in outfield.take(4)) l.playerId};
+        return _Question(
+          kind: kind,
+          title: 'NAME A MISSING PLAYER · A RARE ONE SCORES',
+          view: (_) => _MissingXi(match: match, hidden: hidden),
+          index: base,
+          judge: (p, _) {
+            final right = hidden.contains(p.id);
+            return (right ? Outcome.bigChance : Outcome.counter, right && _fame(p) <= 2, false);
+          },
+          cornerAsk: 'Name another missing player',
+          cornerRight: (p) => p.id != _first?.id && hidden.contains(p.id),
+        );
+    }
+  }
+
+  Future<void> _attack(AttackRoute route) async {
+    if (_loading) return;
+    setState(() => _loading = true);
+    var q = await _make(m.nextKind, route.difficulty);
+    for (final k in AttackKind.values) {
+      if (q != null) break;
+      q = await _make(k, route.difficulty);
+    }
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _q = q;
+      _first = null;
+      _line = '';
+    });
+    if (q != null) m.attackWith(route);
+  }
+
+  Future<void> _superSub() async {
+    final q = _q;
+    final route = m.route;
+    if (q == null || route == null || m.subUsed) return;
+    final next = await _make(q.kind, route.difficulty) ?? await _make(AttackKind.connections, route.difficulty);
+    if (!mounted || next == null) return;
+    setState(() => _q = next);
+    m.substitute();
+  }
+
+  void _answered(Player p) {
+    final q = _q;
+    if (q == null) return;
+    switch (m.phase) {
+      case ComebackPhase.attack:
+        _first = p;
+        final (o, rare, perfect) = q.judge(p, m.answerSeconds);
+        m.attackResult(o, rare: rare, perfect: perfect, answer: p.name);
+        _line = _pick(switch (m.lastOutcome!) {
+          Outcome.goal => _goalLines,
+          Outcome.bigChance => _cornerLines,
+          Outcome.possession => _possessionLines,
+          Outcome.counter => m.route == AttackRoute.buildUp ? _lostLines : _counterLines,
+        });
+      case ComebackPhase.corner:
+        final scored = q.cornerRight?.call(p) ?? false;
+        m.cornerResult(scored, answer: p.name);
+        _line = _pick(scored ? _goalLines : _clearedLines);
+      case ComebackPhase.defend:
+        final saved = _save?.answerIds.contains(p.id) ?? false;
+        m.defendResult(saved);
+        _line = _pick(saved ? _saveLines : _concededLines);
+      default:
+        return;
+    }
+  }
+
+  void _timeUp() {
+    switch (m.phase) {
+      case ComebackPhase.attack:
+        m.attackResult(Outcome.counter);
+        _line = 'Too long on the ball!';
+      case ComebackPhase.corner:
+        m.cornerResult(false);
+        _line = 'Wasted the corner.';
+      case ComebackPhase.defend:
+        m.defendResult(false);
+        _line = _pick(_concededLines);
+      default:
+        return;
+    }
+  }
+
+  Future<void> _carryOn() async {
+    if (m.lastOutcome == Outcome.counter && m.route != AttackRoute.buildUp && m.headline == 'COUNTER-ATTACK!') {
+      // The save to make: a pair at the route's level.
+      final level = m.route == AttackRoute.routeOne ? Difficulty.medium : Difficulty.easy;
+      _save = await s.challenges.clubConnection(level, _usedSaves);
+      if (_save != null) _usedSaves.add(_save!.id);
+      if (_save == null) {
+        m.defendResult(true);
+        return;
+      }
+    }
+    m.carryOn();
+    if (m.phase == ComebackPhase.fullTime) {
+      _saveResult();
+      _line = _fullTimeLine();
+    }
+  }
+
+  // ---- commentary -----------------------------------------------------------
+
+  String _pick(List<String> l) => l[_rng.nextInt(l.length)];
+  static const _goalLines = ['GET IN!', 'Back of the net!', 'They’ve got one back!', 'What a finish!', 'The comeback is ON!'];
+  static const _cornerLines = ['Tipped round the post!', 'So close - corner!', 'Great save - but it’s a corner.'];
+  static const _possessionLines = ['Patient. Too patient?', 'Keeping it - but the clock’s ticking.', 'Sideways and backwards.'];
+  static const _counterLines = ['Caught on the break!', 'Lost it - they’re away!', 'Big trouble at the back!'];
+  static const _lostLines = ['Gave it away - but they couldn’t punish it.', 'Breakdown in midfield.'];
+  static const _clearedLines = ['Headed clear.', 'Wasted the corner.', 'Nobody attacked it!'];
+  static const _saveLines = ['WHAT A SAVE!', 'Kept out - brilliant!', 'Off the line!'];
+  static const _concededLines = ['They’ve scored. Disaster.', 'Punished on the break.', 'Sloppy - and they’ve made you pay.'];
+
+  String _fullTimeLine() {
+    final diff = m.us - m.them;
+    final started = m.scenario.us - m.scenario.them;
+    if (diff > 0 && started < 0) return 'What a comeback!';
+    if (diff > 0) return diff >= 3 ? 'Absolutely cruising.' : 'Job done.';
+    if (diff == 0) return started < 0 ? 'A point from nowhere.' : 'Honours even.';
+    if (started > 0) return 'Bottled it.';
+    return diff <= -3 ? 'Sacked in the morning.' : 'Not today.';
+  }
+
+  // ---- screens --------------------------------------------------------------
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        resizeToAvoidBottomInset: true,
+        body: PitchBackground(
+          child: SafeArea(
+            child: switch (m.phase) {
+              ComebackPhase.intro => _intro(),
+              ComebackPhase.choose => _choose(),
+              ComebackPhase.attack || ComebackPhase.corner || ComebackPhase.defend => _question(),
+              ComebackPhase.outcome => _outcome(),
+              ComebackPhase.fullTime => _fullTime(),
+            },
+          ),
+        ),
+      );
+
+  Widget _back() => Align(
+        alignment: Alignment.centerLeft,
+        child: IconButton(
+          icon: const Icon(Icons.close_rounded, color: Palette.muted),
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+      );
+
+  Widget _scoreboard({bool big = false}) => Container(
+        margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+        padding: EdgeInsets.symmetric(vertical: big ? 14 : 8, horizontal: 16),
+        decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(18)),
+        child: Row(children: [
+          Expanded(child: Text('YOU', style: AppText.label(15, color: Palette.text))),
+          Text('${m.us} – ${m.them}', style: AppText.headline(big ? 52 : 34, color: Palette.yellow)),
+          Expanded(child: Text('OPP', textAlign: TextAlign.right, style: AppText.label(15, color: Palette.text))),
+        ]),
+      );
+
+  Widget _clockLine() => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(children: [
+          const Icon(Icons.timer_outlined, color: Palette.yellow, size: 22),
+          const SizedBox(width: 6),
+          Text(m.clock, style: AppText.headline(28, color: Palette.yellow)),
+          const Spacer(),
+          if (m.momentum) Text('🔥 MOMENTUM', style: AppText.label(14, color: Palette.gold)),
+        ]),
+      );
+
+  /// The day's two rules worth knowing, always in view while you answer.
+  Widget _tip() => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Text('⏱ Quick answers save minutes · 💎 Rarer answers build more momentum',
+            textAlign: TextAlign.center, style: AppText.label(13, color: Palette.text)),
+      );
+
+  Widget _intro() {
+    final r = _record;
+    final season = (r['season'] as Map?) ?? const {};
+    return ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
+      _back(),
+      Text('THE COMEBACK', textAlign: TextAlign.center, style: AppText.headline(46, color: Palette.yellow)),
+      Text('MATCH #${m.day + 1} · A NEW ONE EVERY DAY', textAlign: TextAlign.center, style: AppText.label(14)),
+      const SizedBox(height: 18),
+      _Card(
+        child: Column(children: [
+          Text(m.scenario.name, style: AppText.headline(30, color: Palette.gold)),
+          const SizedBox(height: 6),
+          Text("${m.scenario.minute}'", style: AppText.headline(26)),
+          Text('YOU ${m.scenario.us} – ${m.scenario.them} OPP', style: AppText.headline(44, color: Palette.yellow)),
+          const SizedBox(height: 6),
+          Text(m.scenario.tagline, textAlign: TextAlign.center, style: AppText.label(15, color: Palette.text)),
+        ]),
+      ),
+      const SizedBox(height: 16),
+      for (final rule in const [
+        'Every attack is a football question. Pick your route: safe build-up, a quick attack, or Route One.',
+        'The clock never stops while you’re thinking. Answer fast and you’ll have more minutes for more attacks.',
+        'Anyone can name Lampard. A rarer right answer goes up a level - a chance becomes a goal - and builds momentum.',
+        'A great save gives you a corner: one quick question to score. Lose the ball and you’ll have to make a save.',
+        'One SUPER SUB a match: swap a question you don’t fancy.',
+      ])
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.sports_soccer, color: Palette.yellow, size: 18)),
+            const SizedBox(width: 10),
+            Expanded(child: Text(rule, style: const TextStyle(color: Palette.text, fontSize: 15))),
+          ]),
+        ),
+      const SizedBox(height: 8),
+      if (_playedToday)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text('Today’s result: ${r['score']} · this one’s for practice - it won’t count',
+              textAlign: TextAlign.center, style: AppText.label(14, color: Palette.gold)),
+        ),
+      BigButton(label: _playedToday ? 'Play again' : 'Kick off', icon: Icons.sports_soccer, onPressed: m.kickOff),
+      if ((season['p'] as num?) != null) ...[
+        const SizedBox(height: 14),
+        _seasonLine(season),
+      ],
+    ]);
+  }
+
+  Widget _seasonLine(Map season) {
+    int n(String k) => (season[k] as num?)?.toInt() ?? 0;
+    final pts = n('w') * 3 + n('d');
+    return Text(
+      'YOUR SEASON · P${n('p')} W${n('w')} D${n('d')} L${n('l')} · GD ${n('gf') - n('ga') >= 0 ? '+' : ''}${n('gf') - n('ga')} · $pts PTS',
+      textAlign: TextAlign.center,
+      style: AppText.label(14, color: Palette.text),
+    );
+  }
+
+  Widget _choose() => ListView(padding: const EdgeInsets.only(bottom: 20), children: [
+        _back(),
+        _scoreboard(big: true),
+        _clockLine(),
+        const SizedBox(height: 12),
+        Text('NEXT ATTACK', textAlign: TextAlign.center, style: AppText.label(14)),
+        Text(m.nextKind.label, textAlign: TextAlign.center, style: AppText.headline(34, color: Palette.gold)),
+        const SizedBox(height: 4),
+        Text('Choose your route to goal', textAlign: TextAlign.center, style: AppText.label(14, color: Palette.text)),
+        const SizedBox(height: 10),
+        for (final r in AttackRoute.values)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: _loading ? null : () => _attack(r),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Palette.card,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: r == AttackRoute.routeOne ? Palette.danger : Palette.yellow, width: 2),
+                ),
+                child: Row(children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(r.label, style: AppText.headline(24)),
+                      Text(r.blurb, style: AppText.label(13, color: Palette.text)),
+                    ]),
+                  ),
+                  if (_loading) const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+                ]),
+              ),
+            ),
+          ),
+        const SizedBox(height: 6),
+        _tip(),
+      ]);
+
+  Widget _question() {
+    final q = _q;
+    if (q == null) return const SizedBox.shrink();
+    final (heading, ask) = switch (m.phase) {
+      ComebackPhase.corner => ('🚩 CORNER', q.cornerAsk ?? ''),
+      ComebackPhase.defend => ('🧤 MAKE THE SAVE', 'Name a player who played for both'),
+      _ => ('${m.route?.label ?? ''} · ${q.kind.label}', q.title),
+    };
+    final save = _save;
+    return ListView(padding: const EdgeInsets.only(bottom: 16), children: [
+      _scoreboard(),
+      _clockLine(),
+      _tip(),
+      const SizedBox(height: 6),
+      Text(heading, textAlign: TextAlign.center, style: AppText.headline(26, color: Palette.gold)),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Text(ask, textAlign: TextAlign.center, style: AppText.label(14, color: Palette.text)),
+      ),
+      if (m.phase == ComebackPhase.defend && save != null)
+        ClubsCard(a: save.clubA.name, b: save.clubB.name, compact: true)
+      else
+        q.view(m.answerSeconds),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        child: TimerBar(fraction: m.secondsLeft / (m.phase == ComebackPhase.attack ? ComebackMatch.attackSeconds : ComebackMatch.quickSeconds), seconds: m.secondsLeft),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: PlayerPicker(
+          key: ValueKey('cb-${m.phase.name}-${m.moments.length}-${q.hashCode}'),
+          index: m.phase == ComebackPhase.defend ? s.repo.players : q.index,
+          voice: s.voice,
+          onPick: _answered,
+          canPick: (p) {
+            if (m.phase == ComebackPhase.corner && p.id == _first?.id) {
+              nudgeAnswer('${p.name} - someone else this time');
+              return false;
+            }
+            return true;
+          },
+        ),
+      ),
+      if (m.phase == ComebackPhase.attack && !m.subUsed)
+        Center(
+          child: TextButton.icon(
+            onPressed: _superSub,
+            icon: const Icon(Icons.swap_vert_rounded, color: Palette.gold),
+            label: Text('SUPER SUB · SWAP THIS QUESTION (1 LEFT)', style: AppText.label(14, color: Palette.gold)),
+          ),
+        ),
+    ]);
+  }
+
+  Widget _outcome() {
+    final o = m.lastOutcome;
+    final colour = switch (o) {
+      Outcome.goal => Palette.yellow,
+      Outcome.bigChance => Palette.gold,
+      Outcome.counter => Palette.danger,
+      _ => Palette.text,
+    };
+    final concede = m.headline == 'THEY’VE SCORED';
+    return ListView(padding: const EdgeInsets.fromLTRB(0, 0, 0, 20), children: [
+      _scoreboard(big: true),
+      _clockLine(),
+      const SizedBox(height: 24),
+      Text(m.headline, textAlign: TextAlign.center, style: AppText.headline(48, color: concede ? Palette.danger : colour)),
+      if (_line.isNotEmpty)
+        Text(_line, textAlign: TextAlign.center, style: AppText.headline(22)),
+      const SizedBox(height: 12),
+      for (final r in m.reasons)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 3),
+          child: Text(r, textAlign: TextAlign.center, style: AppText.label(15, color: Palette.text)),
+        ),
+      const SizedBox(height: 24),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: BigButton(
+          label: switch ((o, m.headline)) {
+            (Outcome.bigChance, final h) when h.contains('CORNER') => 'Take the corner',
+            (Outcome.counter, 'COUNTER-ATTACK!') => 'Make the save',
+            _ => m.over ? 'Full time' : 'Next attack',
+          },
+          onPressed: _carryOn,
+        ),
+      ),
+    ]);
+  }
+
+  Widget _fullTime() {
+    final word = switch (m.result) { 'W' => 'WON', 'D' => 'DREW', _ => 'LOST' };
+    final season = (_record['season'] as Map?) ?? const {};
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
+      _back(),
+      Text('FULL TIME', textAlign: TextAlign.center, style: AppText.label(16, color: Palette.gold)),
+      Text('$word ${m.us}–${m.them}', textAlign: TextAlign.center, style: AppText.headline(52, color: Palette.yellow)),
+      Text(_line, textAlign: TextAlign.center, style: AppText.headline(22)),
+      const SizedBox(height: 12),
+      _Card(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${m.scenario.name} · MATCH #${m.day + 1}', style: AppText.label(13, color: Palette.gold)),
+          const SizedBox(height: 6),
+          for (final mo in m.moments)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Text("${mo.minute}'  ${mo.icon}  ${mo.text}${mo.score != null ? '  ${mo.score}' : ''}",
+                  style: const TextStyle(color: Palette.text, fontSize: 15)),
+            ),
+        ]),
+      ),
+      const SizedBox(height: 12),
+      BigButton(
+        label: 'Share result',
+        icon: Icons.ios_share_rounded,
+        onPressed: () async {
+          await Clipboard.setData(ClipboardData(text: m.shareText()));
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Copied - paste it in the group chat')));
+          }
+        },
+      ),
+      const SizedBox(height: 10),
+      if (season.isNotEmpty) _seasonLine(season),
+      const SizedBox(height: 18),
+      _Card(
+        child: Column(children: [
+          Text('Think you’ve got better ball knowledge than your mates?',
+              textAlign: TextAlign.center, style: AppText.headline(22)),
+          const SizedBox(height: 4),
+          Text('Settle it properly: 10 games, 2+ teams, everyone on their own phone. One person pays £2.99 - the whole group plays.',
+              textAlign: TextAlign.center, style: AppText.label(14, color: Palette.text)),
+          const SizedBox(height: 10),
+          BigButton(
+            label: 'Play with your mates',
+            icon: Icons.groups_rounded,
+            onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => const SetupScreen())),
+          ),
+        ]),
+      ),
+      const SizedBox(height: 10),
+      Text('A new match tomorrow.', textAlign: TextAlign.center, style: AppText.label(14)),
+    ]);
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.3),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Palette.line),
+        ),
+        child: child,
+      );
+}
+
+/// A starting XI with some names missing: name one of them.
+class _MissingXi extends StatelessWidget {
+  const _MissingXi({required this.match, required this.hidden});
+  final HistoricMatch match;
+  final Set<String> hidden;
+
+  @override
+  Widget build(BuildContext context) => _Card(
+        child: Column(children: [
+          Text('${match.targetTeam.toUpperCase()} · ${match.home} v ${match.away} · ${match.score} · ${match.date.split('-').first}',
+              textAlign: TextAlign.center, style: AppText.label(13, color: Palette.gold)),
+          const SizedBox(height: 6),
+          Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: [
+            for (final l in match.lineup)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: hidden.contains(l.playerId) ? Colors.transparent : Palette.card,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: hidden.contains(l.playerId) ? Palette.yellow : Palette.line),
+                ),
+                child: Text(
+                  hidden.contains(l.playerId) ? '${l.position} ?' : '${l.position} ${l.playerName.split(' ').last}',
+                  style: AppText.label(13, color: hidden.contains(l.playerId) ? Palette.yellow : Palette.text),
+                ),
+              ),
+          ]),
+        ]),
+      );
+}

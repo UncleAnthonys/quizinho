@@ -58,6 +58,10 @@ class AppSettings extends ChangeNotifier {
   /// never stands against Expert.
   int soloBest(String what, String difficulty) => _prefs.getInt('soloBest_${what}_$difficulty') ?? 0;
 
+  /// The Comeback: today's result and the season so far (JSON), kept here.
+  String? get comeback => _prefs.getString('comeback');
+  set comeback(String? v) => v == null ? _prefs.remove('comeback') : _prefs.setString('comeback', v);
+
   /// Saves [score] if it beats the best; true when it's a new record.
   bool recordSolo(String what, String difficulty, int score) {
     if (score <= soloBest(what, difficulty)) return false;
