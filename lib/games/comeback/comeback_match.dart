@@ -291,7 +291,7 @@ class ComebackMatch extends ChangeNotifier {
     route = null;
     if (over) {
       phase = ComebackPhase.fullTime;
-      moments.add(MatchMoment(90, '🏁', 'Full time', score: '$us–$them'));
+      moments.add(MatchMoment(max(90, _minute), '🏁', 'Full time', score: '$us–$them'));
     } else {
       phase = ComebackPhase.choose;
     }

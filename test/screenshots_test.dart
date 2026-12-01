@@ -237,7 +237,7 @@ void main() {
     m.cornerResult(true, answer: 'Cesc Fàbregas');
     m.carryOn();
     m.attackWith(AttackRoute.quick);
-    m.tick(200);
+    m.tick(14);
     m.attackResult(Outcome.goal, answer: 'Dennis Bergkamp');
     m.carryOn();
     await snap('6_full_time');
