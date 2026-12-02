@@ -286,7 +286,12 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         if (match == null) return null;
         _usedFor(kind).add(match.id);
         history.add('match', match.id);
+        // Who's hidden goes with the route: the best-known four on easy, the
+        // least-known on hard (Alli, not Kane), a mix on medium.
         final outfield = [for (final l in match.lineup) if (l.position != 'GK') l]..shuffle(Random(seed));
+        int fame(LineupSlot l) => base.byId(l.playerId)?.fame ?? 0;
+        if (d == Difficulty.easy) outfield.sort((a, b) => fame(b).compareTo(fame(a)));
+        if (d == Difficulty.hard || d == Difficulty.expert) outfield.sort((a, b) => fame(a).compareTo(fame(b)));
         final hidden = {for (final l in outfield.take(4)) l.playerId};
         return _Question(
           kind: kind,
