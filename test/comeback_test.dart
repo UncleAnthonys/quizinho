@@ -31,7 +31,7 @@ void main() {
     for (var i = 0; i < 2; i++) {
       open(m, AttackRoute.buildUp);
       m.attackResult(Outcome.bigChance);
-      expect(m.headline, 'PASS ${i + 1} OF 3');
+      expect(m.headline, buildUpStage(i).$2);
       expect(m.midMove, isTrue);
     }
     open(m, AttackRoute.buildUp);
@@ -44,12 +44,29 @@ void main() {
     expect(m.them, 3);
   });
 
-  test('a rare answer adds injury time and goes up a level', () {
+  test('a rare answer adds injury time - nothing else', () {
     final m = match();
     open(m, AttackRoute.quick);
     m.attackResult(Outcome.bigChance, rare: true);
-    expect(m.us, 1, reason: 'a rare Quick Attack answer goes straight in');
+    expect(m.headline, 'PENALTY!');
     expect(m.injury, injuryPerRare);
+  });
+
+  test('the ref blows at 90 + injury time, even mid-question', () {
+    final m = match();
+    open(m, AttackRoute.quick);
+    m.attackResult(Outcome.bigChance, rare: true); // +2
+    m.carryOn();
+    m.cornerResult(false);
+    m.carryOn();
+    open(m, AttackRoute.buildUp);
+    for (var i = 0; i < 200 && m.phase == ComebackPhase.attack; i++) {
+      m.tick(1);
+    }
+    expect(m.headline, 'THE REF’S BLOWN UP');
+    expect(m.minute, lessThan(92.5));
+    m.carryOn();
+    expect(m.phase, ComebackPhase.lastChance);
   });
 
   test('quick attack: right wins a corner, its own question; a miss means a save', () {

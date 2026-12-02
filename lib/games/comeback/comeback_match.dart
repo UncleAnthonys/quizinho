@@ -14,9 +14,9 @@ import '../../data/models.dart';
 /// time, and you can never come back on easy questions alone (see
 /// test/comeback_test.dart's balance table).
 enum AttackRoute {
-  buildUp('BUILD-UP PLAY', 'Easy. Three right in a row = GOAL. Safe, but the clock flies.', Difficulty.easy, 3, 1.5),
-  quick('QUICK ATTACK', 'Medium. Right = a CORNER. Miss and they counter.', Difficulty.medium, 3, 1.0),
-  routeOne('ROUTE ONE', 'Hard. Right = GOAL. The clock slows. Miss and they counter.', Difficulty.hard, 2, 2 / 3),
+  buildUp('BUILD-UP PLAY', 'Easy. Three correct in a row = GOAL. Safe, but the clock flies.', Difficulty.easy, 3, 1.5),
+  quick('QUICK ATTACK', 'Medium. A correct answer wins a PENALTY. Miss and they counter.', Difficulty.medium, 3, 1.0),
+  routeOne('ROUTE ONE', 'Hard. A correct answer = GOAL. Miss and you face a hard save.', Difficulty.hard, 2, 2 / 3),
 
   /// The last throw of the dice, after 90 when you're not winning.
   keeperUp('KEEPER UP FOR THE CORNER', 'One very hard question. Get it: GOAL. Miss: they score in the empty net.',
@@ -42,9 +42,17 @@ enum AttackRoute {
 /// Build-up play: passes in a row for a goal.
 const passesForGoal = 3;
 
-/// Play minutes for a corner and for a save.
+/// Play minutes for a penalty and for a save.
 const cornerMinutes = 1.0;
 const saveMinutes = 1.0;
+
+/// The three passes of a build-up move: (where the question is, what you
+/// shout when you've got it right).
+(String, String) buildUpStage(int i) => const [
+      ('PLAYING OUT FROM THE BACK', 'OUT FROM THE BACK'),
+      ('THROUGH MIDFIELD', 'BALL OVER THE TOP!'),
+      ('IN ON GOAL', 'GOAL!'),
+    ][i.clamp(0, 2)];
 
 /// A rare right answer adds this much injury time.
 const injuryPerRare = 2;
@@ -146,7 +154,7 @@ class ComebackMatch extends ChangeNotifier {
   /// The most an attack can last before they win the ball back (as long as
   /// a Hat-Trick in the party game), then a corner or a save.
   static const attackSeconds = 45.0;
-  static const quickSeconds = 20.0;
+  static const quickSeconds = 12.0; // a penalty or a save
 
   /// An answer in this many seconds or fewer counts as quick (shown).
   static const quickAnswer = 5.0;
@@ -240,14 +248,14 @@ class ComebackMatch extends ChangeNotifier {
   /// What [carryOn] opens next is a save (the screen needs a question ready).
   bool get nextIsSave {
     if (_lastKick || phase != ComebackPhase.outcome) return false;
-    if (lastOutcome == Outcome.bigChance && headline.contains('CORNER')) return false;
+    if (_penalty) return false;
     if (lastOutcome == Outcome.counter && route != AttackRoute.buildUp && headline == 'COUNTER-ATTACK!') return true;
     return _savesLeft > 0;
   }
 
-  /// A corner's next (the screen needs its question ready).
-  bool get nextIsCorner =>
-      !_lastKick && phase == ComebackPhase.outcome && lastOutcome == Outcome.bigChance && headline.contains('CORNER');
+  /// A penalty's next (the screen needs its question ready).
+  bool get nextIsCorner => !_lastKick && phase == ComebackPhase.outcome && _penalty;
+  bool _penalty = false;
 
   /// A build-up move is under way: the next pass comes next.
   bool get midMove => route == AttackRoute.buildUp && passes > 0 && phase == ComebackPhase.outcome && !over;
@@ -290,7 +298,24 @@ class ComebackMatch extends ChangeNotifier {
     answerSeconds += seconds;
     secondsLeft = max(0, secondsLeft - seconds);
     time.value = minute;
+    if (over && !_lastKick) {
+      _blow();
+      return false;
+    }
     return secondsLeft == 0;
+  }
+
+  /// Time's up mid-question: the answer doesn't count.
+  void _blow() {
+    _spin = 0;
+    passes = 0;
+    _penalty = false;
+    _savesLeft = 0;
+    lastOutcome = Outcome.possession;
+    headline = 'THE REF’S BLOWN UP';
+    reasons = ['Out of time - ${injury > 0 ? '$injury minutes of injury time' : 'no injury time'} and it’s gone.'];
+    phase = ComebackPhase.outcome;
+    notifyListeners();
   }
 
   /// Any play minutes not yet raced through count when the question's done.
@@ -310,8 +335,7 @@ class ComebackMatch extends ChangeNotifier {
   /// The attack's answer, judged by the screen: [o] says whether it was right
   /// (goal/bigChance), half right (possession: one Hat-Trick club) or wrong
   /// (counter). [rare] / [perfect]: a rare right answer, or the best there is
-  /// - injury time added, and a level up (a Quick Attack goes straight in, a
-  /// pass counts double). The route decides what a right answer is worth.
+  /// - it adds injury time. The route decides what a right answer is worth.
   void attackResult(Outcome o, {bool rare = false, bool perfect = false, String? answer}) {
     _settle();
     if (_lastKick) return _keeperUpResult(o == Outcome.goal || o == Outcome.bigChance, answer);
@@ -327,15 +351,15 @@ class ComebackMatch extends ChangeNotifier {
     final r = route ?? AttackRoute.quick;
     if (r == AttackRoute.buildUp) {
       if (right) {
-        passes += special ? 2 : 1;
+        passes++;
         if (passes >= passesForGoal) {
           passes = 0;
           _goal(answer, 'GOAL!');
-          reasons.insert(0, 'The move’s finished - and it’s in!');
+          reasons.insert(0, 'In on goal - and it’s in!');
         } else {
           lastOutcome = Outcome.possession;
-          headline = 'PASS $passes OF $passesForGoal';
-          reasons.insert(0, special ? 'Rare - that counts as two passes.' : '${passesForGoal - passes} more right and you score.');
+          headline = buildUpStage(passes - 1).$2;
+          reasons.insert(0, 'Next: ${buildUpStage(passes).$1.toLowerCase()}.');
         }
       } else {
         passes = 0;
@@ -343,14 +367,14 @@ class ComebackMatch extends ChangeNotifier {
         headline = 'MOVE BROKEN DOWN';
         reasons.insert(0, 'Build-up play: they couldn’t hurt you on the break. Start again.');
       }
-    } else if (right && (r == AttackRoute.routeOne || special)) {
+    } else if (right && r == AttackRoute.routeOne) {
       _goal(answer, 'GOAL!');
-      if (r == AttackRoute.quick) reasons.insert(0, 'Rare - straight in, no corner needed.');
     } else if (right) {
       lastOutcome = Outcome.bigChance;
-      headline = 'WHAT A SAVE! CORNER';
-      moments.add(MatchMoment(_minute, '🚩', 'Corner'));
-      reasons.insert(0, 'One quick question from the corner to score.');
+      _penalty = true;
+      headline = 'PENALTY!';
+      moments.add(MatchMoment(_minute, '🎯', 'Penalty'));
+      reasons.insert(0, 'One more correct answer from the spot and it’s a goal.');
     } else if (o == Outcome.possession) {
       lastOutcome = Outcome.possession;
       headline = 'KEPT THE BALL';
@@ -358,7 +382,9 @@ class ComebackMatch extends ChangeNotifier {
     } else {
       lastOutcome = Outcome.counter;
       headline = 'COUNTER-ATTACK!';
-      reasons.insert(0, 'Make the save to stop them scoring.');
+      reasons.insert(0, r == AttackRoute.routeOne
+          ? 'You’re wide open - a hard save to stop them scoring.'
+          : 'Make the save to stop them scoring.');
     }
     phase = ComebackPhase.outcome;
     notifyListeners();
@@ -390,7 +416,8 @@ class ComebackMatch extends ChangeNotifier {
       return _next();
     }
     final o = lastOutcome;
-    if (o == Outcome.bigChance && phase == ComebackPhase.outcome && headline.contains('CORNER')) {
+    if (_penalty && phase == ComebackPhase.outcome) {
+      _penalty = false;
       _open(ComebackPhase.corner, quickSeconds, cornerMinutes);
       return;
     }
@@ -412,11 +439,11 @@ class ComebackMatch extends ChangeNotifier {
     reasons = [];
     if (scored) {
       us++;
-      headline = 'GOAL FROM THE CORNER!';
-      moments.add(MatchMoment(_minute, '⚽', answer ?? 'Goal from a corner', score: '$us–$them'));
+      headline = 'PENALTY SCORED!';
+      moments.add(MatchMoment(_minute, '⚽', answer == null ? 'Penalty' : '$answer (pen)', score: '$us–$them'));
     } else {
-      headline = 'CLEARED';
-      moments.add(MatchMoment(_minute, '❌', 'Corner cleared'));
+      headline = 'PENALTY SAVED';
+      moments.add(MatchMoment(_minute, '❌', 'Penalty saved'));
     }
     lastOutcome = scored ? Outcome.goal : Outcome.possession;
     phase = ComebackPhase.outcome;
