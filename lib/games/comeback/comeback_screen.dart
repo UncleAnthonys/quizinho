@@ -559,8 +559,8 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       const SizedBox(height: 16),
       for (final rule in const [
         'BUILD-UP PLAY: easy questions. Three correct in a row is a goal - but the clock flies.',
-        'QUICK ATTACK: medium. A correct answer wins a penalty - one more question to score.',
-        'ROUTE ONE: hard. A correct answer is a goal.',
+        'QUICK ATTACK: medium questions. A correct answer wins a penalty - one more question to score.',
+        'ROUTE ONE: hard questions. A correct answer is a goal.',
         'Miss on a Quick Attack or Route One and they counter - make the save or they score.',
         'The clock runs while you answer: quick answers mean more attacks before 90.',
         'A rare correct answer adds 2 minutes of injury time.',

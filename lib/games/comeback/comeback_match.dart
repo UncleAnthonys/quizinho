@@ -14,9 +14,9 @@ import '../../data/models.dart';
 /// time, and you can never come back on easy questions alone (see
 /// test/comeback_test.dart's balance table).
 enum AttackRoute {
-  buildUp('BUILD-UP PLAY', 'Easy. Three correct in a row = GOAL. Safe, but the clock flies.', Difficulty.easy, 3, 1.5),
-  quick('QUICK ATTACK', 'Medium. A correct answer wins a PENALTY. Miss and they counter.', Difficulty.medium, 3, 1.0),
-  routeOne('ROUTE ONE', 'Hard. A correct answer = GOAL. Miss and you face a hard save.', Difficulty.hard, 2, 2 / 3),
+  buildUp('BUILD-UP PLAY', 'Easy questions. Three correct in a row = GOAL. Safe, but the clock flies.', Difficulty.easy, 3, 1.5),
+  quick('QUICK ATTACK', 'Medium questions. A correct answer wins a PENALTY. Miss and they counter.', Difficulty.medium, 3, 1.0),
+  routeOne('ROUTE ONE', 'Hard questions. A correct answer = GOAL. Miss and you face a hard save.', Difficulty.hard, 2, 2 / 3),
 
   /// The last throw of the dice, after 90 when you're not winning.
   keeperUp('KEEPER UP FOR THE CORNER', 'One very hard question. Get it: GOAL. Miss: they score in the empty net.',
