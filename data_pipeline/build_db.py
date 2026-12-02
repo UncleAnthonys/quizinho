@@ -618,12 +618,18 @@ def hat_trick_rosters(hat_tricks, players) -> dict:
         by_qid = {s["wikidata"]: s["id"] for s in seed
                   if s.get("wikidata") and s["id"] in players and not players[s["id"]].get("women")}
         fetched = json.load(gzip.open(path, "rt", encoding="utf-8"))["clubs"]
+        # Players whose Wikipedia infobox we have: their senior clubs are in
+        # their career, so the category (which also lists youth players -
+        # Beckham is in Tottenham's, from their school of excellence) adds
+        # nothing true. Without an infobox it's the best we've got (Cantona
+        # at Marseille).
+        ib_path = RAW / "infobox.json.gz"
+        checked = set(json.load(gzip.open(ib_path, "rt", encoding="utf-8"))) if ib_path.exists() else set()
         for club in want:
             for title, qid in fetched.get(club, []):
                 if qid and qid in by_qid:
-                    # A player we have a career for: his career decides. The
-                    # category also lists youth and trialists (Beckham is in
-                    # Tottenham's - he was only at their school of excellence).
+                    if qid not in checked:
+                        ids[club].add(by_qid[qid])
                     continue
                 xid = f"x:{qid or title}"
                 names.setdefault(xid, re.sub(r"\s*\(.*?\)\s*$", "", title).strip())
