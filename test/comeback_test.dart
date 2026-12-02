@@ -94,4 +94,29 @@ void main() {
       expect((await repo.pickClubConnection(seed: 42))!.id, a!.id);
     }
   });
+
+  test('every scenario starts behind, or level and down to ten', () {
+    for (final sc in Scenario.all) {
+      expect(sc.us < sc.them || (sc.us == sc.them && sc.tenMen), isTrue, reason: sc.name);
+    }
+  });
+
+  test('ten men: the saves come first, then your attacks', () {
+    final m = ComebackMatch(day: 1, scenario: Scenario.all.firstWhere((s) => s.tenMen))..kickOff();
+    expect(m.phase, ComebackPhase.defend);
+    m.defendResult(true);
+    expect(m.nextIsSave, isTrue);
+    m.carryOn();
+    expect(m.phase, ComebackPhase.defend);
+    m.defendResult(false);
+    expect(m.nextIsSave, isFalse);
+    m.carryOn();
+    expect(m.phase, ComebackPhase.choose);
+  });
+
+  test('the clock reads like a match clock', () {
+    final m = match()..attackWith(AttackRoute.quick);
+    m.tick(6); // 90 match seconds
+    expect(m.clock, '61:30');
+  });
 }

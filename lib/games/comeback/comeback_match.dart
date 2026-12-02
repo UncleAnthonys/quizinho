@@ -49,20 +49,27 @@ enum Outcome { goal, bigChance, possession, counter }
 
 /// Where the match starts. One a day, the same for everyone.
 class Scenario {
-  const Scenario(this.name, this.tagline, this.minute, this.us, this.them);
+  const Scenario(this.name, this.tagline, this.minute, this.us, this.them, {this.saves = 0});
   final String name;
   final String tagline;
   final int minute;
   final int us;
   final int them;
 
+  /// Down to ten men: saves to make before your first attack.
+  final int saves;
+  bool get tenMen => saves > 0;
+
+  /// Always behind - or level and down to ten. Never comfortable.
   static const all = [
     Scenario('THE MIRACLE', '3-0 down. Thirty minutes. Four goals to win it.', 60, 0, 3),
     Scenario('THE GREAT ESCAPE', 'A goal down with ten minutes left.', 80, 0, 1),
-    Scenario('THE CUP FINAL', 'Level going into the last fifteen. Find a winner.', 75, 2, 2),
     Scenario('THE IMPOSSIBLE JOB', '4-0 down after 55. Nobody’s ever done it.', 55, 0, 4),
-    Scenario('THE LAST STAND', '2-1 up. Hold on - or put it out of reach.', 75, 2, 1),
-    Scenario('THE DERBY', '3-3 with ten to go. Bragging rights on the line.', 80, 3, 3),
+    Scenario('THE HAMMERING', '5-1 down at half-time. Even a draw would be a miracle.', 45, 1, 5),
+    Scenario('TEN MEN', 'Down to ten at 1-1. Survive their next two attacks, then go and win it.', 70, 1, 1, saves: 2),
+    Scenario('THE RED CARD', 'A goal down and a man sent off. Weather the storm first.', 65, 0, 1, saves: 2),
+    Scenario('THE CUP FINAL', 'Behind in the final with fifteen to go.', 75, 1, 2),
+    Scenario('THE DERBY', 'Losing the derby with ten to go. Not an option.', 80, 2, 3),
   ];
 
   /// Today's (UK date): "THE MIRACLE" most often - it's the headline.
@@ -165,8 +172,20 @@ class ComebackMatch extends ChangeNotifier {
   bool get over => minute >= 90;
 
   /// "72'", or "90+2'" in added time.
+  /// The match clock, ticking: 61:23.
   String get clock {
-    return minuteLabel(minute.floor());
+    final s = (minute * 60).floor();
+    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+  }
+
+  /// The clock as it ticks - listen to this, not the match, for the clock
+  /// (the match itself only notifies when something happens).
+  final ValueNotifier<double> time = ValueNotifier(0);
+
+  @override
+  void dispose() {
+    time.dispose();
+    super.dispose();
   }
 
   int get _minute => minute.floor();
@@ -183,9 +202,26 @@ class ComebackMatch extends ChangeNotifier {
   /// 67' - or 90+3' in stoppage time.
   static String minuteLabel(int m) => m <= 90 ? "$m'" : "90+${m - 90}'";
 
+  /// Ten men: saves still to make before you get the ball.
+  int _savesLeft = 0;
+
   void kickOff() {
+    _savesLeft = scenario.saves;
+    if (_savesLeft > 0) {
+      _savesLeft--;
+      _open(ComebackPhase.defend, quickSeconds);
+      return;
+    }
     phase = ComebackPhase.choose;
     notifyListeners();
+  }
+
+  /// What [carryOn] opens next is a save (the screen needs a question ready).
+  bool get nextIsSave {
+    if (_lastKick || phase != ComebackPhase.outcome) return false;
+    if (lastOutcome == Outcome.bigChance && headline.contains('CORNER')) return false;
+    if (lastOutcome == Outcome.counter && route != AttackRoute.buildUp && headline == 'COUNTER-ATTACK!') return true;
+    return _savesLeft > 0;
   }
 
   /// The route's picked: the question opens and the clock starts.
@@ -221,7 +257,7 @@ class ComebackMatch extends ChangeNotifier {
     minute += seconds * matchSecondsPerSecond * rate / 60;
     answerSeconds += seconds;
     secondsLeft = max(0, secondsLeft - seconds);
-    notifyListeners();
+    time.value = minute;
     return secondsLeft == 0;
   }
 
@@ -302,6 +338,11 @@ class ComebackMatch extends ChangeNotifier {
       return;
     }
     if (o == Outcome.counter && route != AttackRoute.buildUp && headline == 'COUNTER-ATTACK!') {
+      _open(ComebackPhase.defend, quickSeconds);
+      return;
+    }
+    if (_savesLeft > 0 && !over) {
+      _savesLeft--;
       _open(ComebackPhase.defend, quickSeconds);
       return;
     }

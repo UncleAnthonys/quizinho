@@ -1,8 +1,8 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
@@ -66,13 +66,16 @@ class ComebackScreen extends StatefulWidget {
   State<ComebackScreen> createState() => _ComebackScreenState();
 }
 
-class _ComebackScreenState extends State<ComebackScreen> {
+class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProviderStateMixin {
   late final AppServices s = AppScope.read(context);
   late final ComebackMatch m = widget.match ?? ComebackMatch(day: comebackDay(DateTime.now()));
-  Timer? _timer;
+  late final Ticker _ticker = createTicker(_onFrame);
+  final _watch = Stopwatch();
+  Duration _last = Duration.zero;
   _Question? _q;
   ClubConnection? _save;
   Player? _first; // the attack's answer (a corner wants someone else)
+  final Set<String> _revealed = {}; // missing men named so far
   bool _loading = false;
   final _rng = Random();
   final Map<AttackKind, Set<String>> _used = {};
@@ -83,10 +86,22 @@ class _ComebackScreenState extends State<ComebackScreen> {
   void initState() {
     super.initState();
     m.addListener(_changed);
-    _timer = Timer.periodic(const Duration(milliseconds: 100), (_) {
-      if (m.tick(0.1)) _timeUp();
-    });
+    _watch.start();
+    _ticker.start();
   }
+
+  /// Every frame: the clock moves smoothly (only the clock redraws - see
+  /// [_Ticking]). Real time, so leaving the tab doesn't stop it.
+  void _onFrame(Duration _) {
+    final now = _watch.elapsed;
+    final dt = (now - _last).inMicroseconds / 1e6;
+    _last = now;
+    if (dt > 0 && m.tick(dt)) _timeUp();
+  }
+
+  /// Rebuilds [build] as the clock ticks - and nothing else.
+  Widget _ticking(Widget Function() build) =>
+      ValueListenableBuilder<double>(valueListenable: m.time, builder: (_, __, ___) => build());
 
   void _changed() {
     if (mounted) setState(() {});
@@ -94,7 +109,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _ticker.dispose();
     m.removeListener(_changed);
     m.dispose();
     super.dispose();
@@ -256,7 +271,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
           id: match.id,
           ask: 'NAME A MISSING PLAYER',
           scoring: 'RIGHT = CORNER · A RARER NAME = GOAL',
-          view: (_, compact) => _MissingXi(match: match, hidden: hidden, compact: compact),
+          view: (_, compact) => _MissingXi(match: match, hidden: hidden, revealed: _revealed, compact: compact),
           index: base,
           judge: (p, _) {
             final right = hidden.contains(p.id);
@@ -284,6 +299,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
       _loading = false;
       _q = q;
       _first = null;
+      _revealed.clear();
       _line = '';
     });
     if (q != null) m.attackWith(route);
@@ -302,24 +318,25 @@ class _ComebackScreenState extends State<ComebackScreen> {
 
   void _answered(Player p) {
     final q = _q;
-    if (q == null) return;
+    if (q == null && m.phase != ComebackPhase.defend) return;
     switch (m.phase) {
       case ComebackPhase.attack:
         _first = p;
-        final (o, rare, perfect) = q.judge(p, m.answerSeconds);
+        _revealed.add(p.id); // a missing man you named fills his slot for the corner
+        final (o, rare, perfect) = q!.judge(p, m.answerSeconds);
         final keeper = m.lastKick;
         m.attackResult(o, rare: rare, perfect: perfect, answer: p.name);
-        if (keeper) _logKeeperUp(q, m.lastOutcome == Outcome.goal);
+        if (keeper) _logKeeperUp(q!, m.lastOutcome == Outcome.goal);
         _line = _pick(switch (m.lastOutcome!) {
-          Outcome.goal => _goalLines,
+          Outcome.goal => _goalLines(),
           Outcome.bigChance => _cornerLines,
           Outcome.possession => _possessionLines,
           Outcome.counter => m.route == AttackRoute.buildUp ? _lostLines : _counterLines,
         });
       case ComebackPhase.corner:
-        final scored = q.cornerRight?.call(p) ?? false;
+        final scored = q!.cornerRight?.call(p) ?? false;
         m.cornerResult(scored, answer: p.name);
-        _line = _pick(scored ? _goalLines : _clearedLines);
+        _line = _pick(scored ? _goalLines() : _clearedLines);
       case ComebackPhase.defend:
         final saved = _save?.answerIds.contains(p.id) ?? false;
         m.defendResult(saved);
@@ -346,16 +363,23 @@ class _ComebackScreenState extends State<ComebackScreen> {
     }
   }
 
+  /// A save to make: a pair at the route's level (medium for ten men).
+  Future<bool> _loadSave() async {
+    final level = m.route == AttackRoute.routeOne || m.route == null ? Difficulty.medium : Difficulty.easy;
+    _save = await _daily(level, _seed(2), (l, sd) => s.repo.pickClubConnection(levels: l, exclude: _usedSaves, seed: sd));
+    if (_save != null) _usedSaves.add(_save!.id);
+    return _save != null;
+  }
+
+  Future<void> _kickOff() async {
+    if (m.scenario.tenMen && !await _loadSave()) return;
+    if (mounted) m.kickOff();
+  }
+
   Future<void> _carryOn() async {
-    if (m.lastOutcome == Outcome.counter && m.route != AttackRoute.buildUp && m.headline == 'COUNTER-ATTACK!') {
-      // The save to make: a pair at the route's level.
-      final level = m.route == AttackRoute.routeOne ? Difficulty.medium : Difficulty.easy;
-      _save = await _daily(level, _seed(2), (l, sd) => s.repo.pickClubConnection(levels: l, exclude: _usedSaves, seed: sd));
-      if (_save != null) _usedSaves.add(_save!.id);
-      if (_save == null) {
-        m.defendResult(true);
-        return;
-      }
+    if (m.nextIsSave && !await _loadSave()) {
+      m.defendResult(true);
+      return;
     }
     m.carryOn();
     if (m.phase == ComebackPhase.fullTime) {
@@ -389,7 +413,15 @@ class _ComebackScreenState extends State<ComebackScreen> {
   // ---- commentary -----------------------------------------------------------
 
   String _pick(List<String> l) => l[_rng.nextInt(l.length)];
-  static const _goalLines = ['GET IN!', 'Back of the net!', 'They’ve got one back!', 'What a finish!', 'The comeback is ON!'];
+  /// After a goal - by where it's left you.
+  List<String> _goalLines() {
+    final d = m.us - m.them;
+    if (d < -1) return const ['They’ve got one back!', 'The comeback is ON!', 'Game on!', 'Get the ball - back to the middle!'];
+    if (d == -1) return const ['One more and it’s level!', 'They’re rattled now!', 'The comeback is ON!'];
+    if (d == 0) return const ['LEVEL!', 'All square!', 'From nowhere - it’s level!'];
+    if (d == 1) return const ['IN FRONT!', 'What a turnaround!', 'They’re ahead!'];
+    return const ['Rubbing it in!', 'Another one!', 'This is a rout!', 'Cruising now.'];
+  }
   static const _cornerLines = ['Tipped round the post!', 'So close - corner!', 'Great save - but it’s a corner.'];
   static const _possessionLines = ['Patient. Too patient?', 'Keeping it - but the clock’s ticking.', 'Sideways and backwards.'];
   static const _counterLines = ['Caught on the break!', 'Lost it - they’re away!', 'Big trouble at the back!'];
@@ -479,6 +511,11 @@ class _ComebackScreenState extends State<ComebackScreen> {
           Text("${m.scenario.minute}'", style: AppText.headline(26)),
           Text('YOU ${m.scenario.us} – ${m.scenario.them} OPP', style: AppText.headline(44, color: Palette.yellow)),
           const SizedBox(height: 6),
+          if (m.scenario.tenMen)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text('🟥 DOWN TO TEN MEN', style: AppText.label(14, color: Palette.danger)),
+            ),
           Text(m.scenario.tagline, textAlign: TextAlign.center, style: AppText.label(15, color: Palette.text)),
         ]),
       ),
@@ -506,7 +543,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
           child: Text('Today’s result: ${r['score']} · this one’s for practice - it won’t count',
               textAlign: TextAlign.center, style: AppText.label(14, color: Palette.gold)),
         ),
-      BigButton(label: _playedToday ? 'Play again' : 'Kick off', icon: Icons.sports_soccer, onPressed: m.kickOff),
+      BigButton(label: _playedToday ? 'Play again' : 'Kick off', icon: Icons.sports_soccer, onPressed: _kickOff),
       if ((season['p'] as num?) != null) ...[
         const SizedBox(height: 14),
         _seasonLine(season),
@@ -633,14 +670,23 @@ class _ComebackScreenState extends State<ComebackScreen> {
 
   Widget _questionView(bool typing) {
     final q = _q;
-    if (q == null) return const SizedBox.shrink();
     final save = _save;
+    if (q == null && (m.phase != ComebackPhase.defend || save == null)) return const SizedBox.shrink();
     final (label, ask, scoring) = switch (m.phase) {
-      ComebackPhase.corner => ('🚩 CORNER', (q.cornerAsk ?? '').toUpperCase(), 'SCORE IT = GOAL'),
-      ComebackPhase.defend => ('🧤 MAKE THE SAVE', 'NAME A PLAYER WHO PLAYED FOR BOTH', 'MISS IT AND THEY SCORE'),
+      // The same question again - one more right answer, not the one you gave.
+      ComebackPhase.corner => (
+          '🚩 CORNER · SAME QUESTION',
+          q!.ask,
+          '${(q.cornerAsk ?? 'Name another').toUpperCase()}${_first == null ? '' : ' · NOT ${_first!.name.toUpperCase()}'}',
+        ),
+      ComebackPhase.defend => (
+          m.scenario.tenMen && m.attackNo == 0 ? '🟥 TEN MEN · MAKE THE SAVE' : '🧤 MAKE THE SAVE',
+          'NAME A PLAYER WHO PLAYED FOR BOTH',
+          'MISS IT AND THEY SCORE',
+        ),
       _ when m.route == AttackRoute.keeperUp =>
-        ('🧤 KEEPER UP · LAST CHANCE', q.ask, 'ANY RIGHT NAME = GOAL · MISS = EMPTY NET'),
-      _ => ('${m.route?.label ?? ''} · ${q.kind.label}', q.ask, q.scoring),
+        ('🧤 KEEPER UP · LAST CHANCE', q!.ask, 'ANY RIGHT NAME = GOAL · MISS = EMPTY NET'),
+      _ => ('${m.route?.label ?? ''} · ${q!.kind.label}', q.ask, q.scoring),
     };
     final attack = m.phase == ComebackPhase.attack;
     return Column(children: [
@@ -662,29 +708,32 @@ class _ComebackScreenState extends State<ComebackScreen> {
           const SizedBox(height: 6),
           if (m.phase == ComebackPhase.defend && save != null)
             ClubsCard(a: save.clubA.name, b: save.clubB.name, compact: typing)
-          else
+          else if (q != null && q.kind == AttackKind.career)
+            _ticking(() => q.view(m.answerSeconds, typing)) // a club every 3 seconds
+          else if (q != null)
             q.view(m.answerSeconds, typing),
           // No countdown bar on an attack - the match clock is the cost. Only
           // near the end: they're about to win it back.
-          if (!attack)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-              child: TimerBar(fraction: m.secondsLeft / ComebackMatch.quickSeconds, seconds: m.secondsLeft),
-            )
-          else if (m.secondsLeft <= 10)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text('THEY’LL WIN IT BACK IN ${m.secondsLeft.ceil()}',
-                  textAlign: TextAlign.center, style: AppText.label(14, color: Palette.danger)),
-            ),
+          _ticking(() => !attack
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                  child: TimerBar(fraction: m.secondsLeft / ComebackMatch.quickSeconds, seconds: m.secondsLeft),
+                )
+              : m.secondsLeft <= 10
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text('THEY’LL WIN IT BACK IN ${m.secondsLeft.ceil()}',
+                          textAlign: TextAlign.center, style: AppText.label(14, color: Palette.danger)),
+                    )
+                  : const SizedBox.shrink()),
           const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: PlayerPicker(
-              key: ValueKey('cb-${m.phase.name}-${m.moments.length}-${q.hashCode}'),
-              gateFor: (m.phase, m.moments.length, q), // read it first; ANSWER to type or speak
+              key: ValueKey('cb-${m.phase.name}-${m.moments.length}-${q.hashCode}-${save.hashCode}'),
+              gateFor: (m.phase, m.moments.length, q, save), // read it first; ANSWER to type or speak
               autofocus: false,
-              index: m.phase == ComebackPhase.defend ? s.repo.players : q.index,
+              index: m.phase == ComebackPhase.defend || q == null ? s.repo.players : q.index,
               voice: s.voice,
               onPick: _answered,
               canPick: (p) {
@@ -718,9 +767,16 @@ class _ComebackScreenState extends State<ComebackScreen> {
           Text('YOU ${m.us}–${m.them} OPP', style: AppText.headline(22, color: Palette.yellow)),
           const Spacer(),
           if (m.momentumNow) Text('🔥 ', style: AppText.label(14)),
-          Icon(Icons.timer_outlined, color: m.late ? Palette.danger : Palette.yellow, size: 22),
-          const SizedBox(width: 4),
-          _Pulse(on: m.late, child: Text(m.clock, style: AppText.headline(30, color: m.late ? Palette.danger : Palette.yellow))),
+          _ticking(() => Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.timer_outlined, color: m.late ? Palette.danger : Palette.yellow, size: 22),
+                const SizedBox(width: 4),
+                _Pulse(
+                  on: m.late,
+                  child: Text(m.clock,
+                      style: AppText.headline(30, color: m.late ? Palette.danger : Palette.yellow)
+                          .copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+                ),
+              ])),
         ]),
       );
 
@@ -752,7 +808,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
         child: BigButton(
           label: switch ((o, m.headline)) {
             (Outcome.bigChance, final h) when h.contains('CORNER') => 'Take the corner',
-            (Outcome.counter, 'COUNTER-ATTACK!') => 'Make the save',
+            _ when m.nextIsSave => 'Make the save',
             _ => m.over || m.lastKick ? 'Full time' : 'Next attack',
           },
           onPressed: _carryOn,
@@ -838,9 +894,12 @@ class _Card extends StatelessWidget {
 /// A starting XI with some names missing: name one of them. Drawn as the
 /// XI Bomb pitch - attack at the top.
 class _MissingXi extends StatelessWidget {
-  const _MissingXi({required this.match, required this.hidden, this.compact = false});
+  const _MissingXi({required this.match, required this.hidden, this.revealed = const {}, this.compact = false});
   final HistoricMatch match;
   final Set<String> hidden;
+
+  /// Named already: shown, in mint.
+  final Set<String> revealed;
   final bool compact;
 
   @override
@@ -856,9 +915,12 @@ class _MissingXi extends StatelessWidget {
             height: compact ? 104 : 250,
             child: XiFormation(
               lineup: match.lineup,
-              named: {for (final l in match.lineup) if (!hidden.contains(l.playerId)) l.playerId: 0},
+              named: {
+                for (final l in match.lineup)
+                  if (!hidden.contains(l.playerId)) l.playerId: 1 else if (revealed.contains(l.playerId)) l.playerId: 0,
+              },
               revealAll: false,
-              colours: const [],
+              colours: const [4], // mint: one you named
               compact: compact,
             ),
           ),
