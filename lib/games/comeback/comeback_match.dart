@@ -9,28 +9,45 @@ import '../../data/models.dart';
 /// style of a Quizinho game. The match clock runs while you think, and how
 /// good the answer is decides what happens on the pitch.
 
-/// How you go forward. Riskier routes mean harder questions, but less of the
-/// clock - and a failed one leaves you open to a counter-attack.
+/// How you go forward. Every question also takes a set amount of play off
+/// the clock (on top of your thinking time) - so easy goals cost the most
+/// time, and you can never come back on easy questions alone (see
+/// test/comeback_test.dart's balance table).
 enum AttackRoute {
-  buildUp('BUILD-UP PLAY', 'Easier questions. The clock runs faster. No counter if it breaks down.', Difficulty.easy, 1.5),
-  quick('QUICK ATTACK', 'Balanced questions. Lose it and they break - make the save.', Difficulty.medium, 1.0),
-  routeOne('ROUTE ONE', 'Hard questions. The clock runs slow. Lose it and you’re wide open.', Difficulty.hard, 0.7),
+  buildUp('BUILD-UP PLAY', 'Easy. Three right in a row = GOAL. Safe, but the clock flies.', Difficulty.easy, 3, 1.5),
+  quick('QUICK ATTACK', 'Medium. Right = a CORNER. Miss and they counter.', Difficulty.medium, 3, 1.0),
+  routeOne('ROUTE ONE', 'Hard. Right = GOAL. The clock slows. Miss and they counter.', Difficulty.hard, 2, 2 / 3),
 
   /// The last throw of the dice, after 90 when you're not winning.
   keeperUp('KEEPER UP FOR THE CORNER', 'One very hard question. Get it: GOAL. Miss: they score in the empty net.',
-      Difficulty.hard, 1.0);
+      Difficulty.hard, 0, 1.0);
 
   /// The three you choose from every attack (Keeper Up is offered on its own).
   static const normal = [buildUp, quick, routeOne];
 
-  const AttackRoute(this.label, this.blurb, this.difficulty, this.clockRate);
+  const AttackRoute(this.label, this.blurb, this.difficulty, this.playMinutes, this.clockRate);
   final String label;
   final String blurb;
   final Difficulty difficulty;
 
-  /// How fast the match clock runs while you answer (x the normal rate).
+  /// Match minutes each question's passage of play takes - the clock races
+  /// through them as the question opens - on top of the thinking time.
+  final double playMinutes;
+
+  /// How fast the clock ticks while you think (x the normal rate): easy
+  /// questions burn more of it.
   final double clockRate;
 }
+
+/// Build-up play: passes in a row for a goal.
+const passesForGoal = 3;
+
+/// Play minutes for a corner and for a save.
+const cornerMinutes = 1.0;
+const saveMinutes = 1.0;
+
+/// A rare right answer adds this much injury time.
+const injuryPerRare = 2;
 
 /// The kind of question an attack is - shown before you pick your route.
 enum AttackKind {
@@ -49,20 +66,29 @@ enum Outcome { goal, bigChance, possession, counter }
 
 /// Where the match starts. One a day, the same for everyone.
 class Scenario {
-  const Scenario(this.name, this.tagline, this.minute, this.us, this.them);
+  const Scenario(this.name, this.tagline, this.minute, this.us, this.them, {this.saves = 0});
   final String name;
   final String tagline;
   final int minute;
   final int us;
   final int them;
 
+  /// Down to ten men: saves to make before your first attack.
+  final int saves;
+  bool get tenMen => saves > 0;
+
+  /// Always behind - or level and down to ten. Never comfortable.
   static const all = [
+    // Kick-off times are balanced: all easy loses, easy and medium draws at
+    // best, all medium (every one right) just wins.
     Scenario('THE MIRACLE', '3-0 down. Thirty minutes. Four goals to win it.', 60, 0, 3),
-    Scenario('THE GREAT ESCAPE', 'A goal down with ten minutes left.', 80, 0, 1),
-    Scenario('THE CUP FINAL', 'Level going into the last fifteen. Find a winner.', 75, 2, 2),
+    Scenario('THE GREAT ESCAPE', 'A goal down with eight minutes left.', 82, 0, 1),
     Scenario('THE IMPOSSIBLE JOB', '4-0 down after 55. Nobody’s ever done it.', 55, 0, 4),
-    Scenario('THE LAST STAND', '2-1 up. Hold on - or put it out of reach.', 75, 2, 1),
-    Scenario('THE DERBY', '3-3 with ten to go. Bragging rights on the line.', 80, 3, 3),
+    Scenario('THE HAMMERING', '5-1 down after 55. Even a draw would be a miracle.', 55, 1, 5),
+    Scenario('TEN MEN', 'Down to ten at 1-1. Survive their next two attacks, then go and win it.', 80, 1, 1, saves: 2),
+    Scenario('THE RED CARD', 'A goal down and a man sent off. Weather the storm first.', 76, 0, 1, saves: 2),
+    Scenario('THE CUP FINAL', 'Behind in the final with eight minutes to go.', 82, 1, 2),
+    Scenario('THE DERBY', 'Losing the derby with eight to go. Not an option.', 82, 2, 3),
   ];
 
   /// Today's (UK date): "THE MIRACLE" most often - it's the headline.
@@ -131,12 +157,14 @@ class ComebackMatch extends ChangeNotifier {
   late int them;
   AttackRoute? route;
 
-  /// A perfect or rare answer: the next attack's clock runs at half speed.
-  bool momentum = false;
-  bool _momentumNow = false;
+  /// Injury time added by rare answers: full time is 90 + this.
+  int injury = 0;
 
-  /// This attack's clock is running at half speed.
-  bool get momentumNow => _momentumNow;
+  /// Build-up play: passes completed in this move.
+  int passes = 0;
+
+  /// Play minutes the clock still has to race through as a question opens.
+  double _spin = 0;
 
   /// One substitution a match: swap the question for another.
   bool subUsed = false;
@@ -162,11 +190,23 @@ class ComebackMatch extends ChangeNotifier {
   /// Keeper Up's been played: whatever happens, that's full time.
   bool _lastKick = false;
   bool get lastKick => _lastKick;
-  bool get over => minute >= 90;
+  bool get over => minute >= 90 + injury;
 
   /// "72'", or "90+2'" in added time.
+  /// The match clock, ticking: 61:23.
   String get clock {
-    return minuteLabel(minute.floor());
+    final s = (minute * 60).floor();
+    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+  }
+
+  /// The clock as it ticks - listen to this, not the match, for the clock
+  /// (the match itself only notifies when something happens).
+  final ValueNotifier<double> time = ValueNotifier(0);
+
+  @override
+  void dispose() {
+    time.dispose();
+    super.dispose();
   }
 
   int get _minute => minute.floor();
@@ -183,22 +223,46 @@ class ComebackMatch extends ChangeNotifier {
   /// 67' - or 90+3' in stoppage time.
   static String minuteLabel(int m) => m <= 90 ? "$m'" : "90+${m - 90}'";
 
+  /// Ten men: saves still to make before you get the ball.
+  int _savesLeft = 0;
+
   void kickOff() {
+    _savesLeft = scenario.saves;
+    if (_savesLeft > 0) {
+      _savesLeft--;
+      _open(ComebackPhase.defend, quickSeconds, saveMinutes);
+      return;
+    }
     phase = ComebackPhase.choose;
     notifyListeners();
   }
+
+  /// What [carryOn] opens next is a save (the screen needs a question ready).
+  bool get nextIsSave {
+    if (_lastKick || phase != ComebackPhase.outcome) return false;
+    if (lastOutcome == Outcome.bigChance && headline.contains('CORNER')) return false;
+    if (lastOutcome == Outcome.counter && route != AttackRoute.buildUp && headline == 'COUNTER-ATTACK!') return true;
+    return _savesLeft > 0;
+  }
+
+  /// A corner's next (the screen needs its question ready).
+  bool get nextIsCorner =>
+      !_lastKick && phase == ComebackPhase.outcome && lastOutcome == Outcome.bigChance && headline.contains('CORNER');
+
+  /// A build-up move is under way: the next pass comes next.
+  bool get midMove => route == AttackRoute.buildUp && passes > 0 && phase == ComebackPhase.outcome && !over;
 
   /// The route's picked: the question opens and the clock starts.
   void attackWith(AttackRoute r) {
     route = r;
     _lastKick = r == AttackRoute.keeperUp;
-    _momentumNow = momentum;
-    momentum = false;
-    _open(ComebackPhase.attack, attackSeconds);
+    if (r != AttackRoute.buildUp) passes = 0;
+    _open(ComebackPhase.attack, attackSeconds, r.playMinutes);
   }
 
-  void _open(ComebackPhase p, double limit) {
+  void _open(ComebackPhase p, double limit, double play) {
     phase = p;
+    _spin = play;
     _limit = limit;
     secondsLeft = limit;
     answerSeconds = 0;
@@ -217,57 +281,86 @@ class ComebackMatch extends ChangeNotifier {
   /// Real time passing. Returns true when the question's timer has run out.
   bool tick(double seconds) {
     if (phase != ComebackPhase.attack && phase != ComebackPhase.corner && phase != ComebackPhase.defend) return false;
-    final rate = (route?.clockRate ?? 1) * (_momentumNow ? 0.5 : 1);
-    minute += seconds * matchSecondsPerSecond * rate / 60;
+    final rate = phase == ComebackPhase.attack ? (route?.clockRate ?? 1) : 1;
+    // The passage of play races by first (4 match minutes a second), then
+    // the clock ticks at the route's speed while you think.
+    final race = min(_spin, seconds * 4);
+    _spin -= race;
+    minute += race + (seconds - race / 4) * matchSecondsPerSecond * rate / 60;
     answerSeconds += seconds;
     secondsLeft = max(0, secondsLeft - seconds);
-    notifyListeners();
+    time.value = minute;
     return secondsLeft == 0;
   }
 
-  /// The attack's answer, judged by the screen. [rare]: a rarer right answer
-  /// - it goes up a level and builds momentum. [perfect]: the best there is
-  /// (a hat-trick, a first-clue career, a top-3 name) - momentum too.
+  /// Any play minutes not yet raced through count when the question's done.
+  void _settle() {
+    minute += _spin;
+    _spin = 0;
+    time.value = minute;
+  }
+
+  void _goal(String? answer, String line) {
+    us++;
+    lastOutcome = Outcome.goal;
+    headline = line;
+    moments.add(MatchMoment(_minute, '⚽', answer ?? 'Goal', score: '$us–$them'));
+  }
+
+  /// The attack's answer, judged by the screen: [o] says whether it was right
+  /// (goal/bigChance), half right (possession: one Hat-Trick club) or wrong
+  /// (counter). [rare] / [perfect]: a rare right answer, or the best there is
+  /// - injury time added, and a level up (a Quick Attack goes straight in, a
+  /// pass counts double). The route decides what a right answer is worth.
   void attackResult(Outcome o, {bool rare = false, bool perfect = false, String? answer}) {
-    if (_lastKick) return _keeperUpResult(o == Outcome.goal || o == Outcome.bigChance || (rare && o == Outcome.possession), answer);
-    final quick = answerSeconds <= quickAnswer;
-    var outcome = o;
+    _settle();
+    if (_lastKick) return _keeperUpResult(o == Outcome.goal || o == Outcome.bigChance, answer);
+    final right = o == Outcome.goal || o == Outcome.bigChance;
+    final special = right && (rare || perfect);
     reasons = [];
-    if (rare && o != Outcome.counter && o != Outcome.goal) {
-      outcome = Outcome.values[o.index - 1];
-      reasons.add('💎 Rare answer: upgraded to ${_name(outcome)}');
+    if (special) {
+      injury += injuryPerRare;
+      reasons.add('💎 Rare answer: +$injuryPerRare minutes injury time');
     }
-    if (quick && o != Outcome.counter) reasons.add('⚡ Quick answer: ${_used(answerSeconds)}');
-    if ((rare || perfect) && outcome != Outcome.counter) {
-      momentum = true;
-      reasons.add('🔥 Momentum: the clock slows for your next attack');
-    }
+    if (right && answerSeconds <= quickAnswer) reasons.add('⚡ Quick answer: ${_used(answerSeconds)}');
     _attack++;
-    lastOutcome = outcome;
-    switch (outcome) {
-      case Outcome.goal:
-        us++;
-        headline = 'GOAL!';
-        moments.add(MatchMoment(_minute, '⚽', answer ?? 'Goal', score: '$us–$them'));
-        phase = ComebackPhase.outcome;
-      case Outcome.bigChance:
-        headline = 'WHAT A SAVE! CORNER';
-        moments.add(MatchMoment(_minute, '🚩', 'Corner'));
-        phase = ComebackPhase.outcome;
-      case Outcome.possession:
-        headline = 'KEPT THE BALL';
-        reasons.insert(0, 'No shot - but no danger. The clock’s still running.');
-        phase = ComebackPhase.outcome;
-      case Outcome.counter:
-        if (route == AttackRoute.buildUp) {
-          headline = 'BALL LOST';
-          reasons.insert(0, 'Build-up play: they couldn’t hurt you on the break.');
+    final r = route ?? AttackRoute.quick;
+    if (r == AttackRoute.buildUp) {
+      if (right) {
+        passes += special ? 2 : 1;
+        if (passes >= passesForGoal) {
+          passes = 0;
+          _goal(answer, 'GOAL!');
+          reasons.insert(0, 'The move’s finished - and it’s in!');
         } else {
-          headline = 'COUNTER-ATTACK!';
-          reasons.insert(0, 'Make the save to stop them scoring.');
+          lastOutcome = Outcome.possession;
+          headline = 'PASS $passes OF $passesForGoal';
+          reasons.insert(0, special ? 'Rare - that counts as two passes.' : '${passesForGoal - passes} more right and you score.');
         }
-        phase = ComebackPhase.outcome;
+      } else {
+        passes = 0;
+        lastOutcome = Outcome.counter;
+        headline = 'MOVE BROKEN DOWN';
+        reasons.insert(0, 'Build-up play: they couldn’t hurt you on the break. Start again.');
+      }
+    } else if (right && (r == AttackRoute.routeOne || special)) {
+      _goal(answer, 'GOAL!');
+      if (r == AttackRoute.quick) reasons.insert(0, 'Rare - straight in, no corner needed.');
+    } else if (right) {
+      lastOutcome = Outcome.bigChance;
+      headline = 'WHAT A SAVE! CORNER';
+      moments.add(MatchMoment(_minute, '🚩', 'Corner'));
+      reasons.insert(0, 'One quick question from the corner to score.');
+    } else if (o == Outcome.possession) {
+      lastOutcome = Outcome.possession;
+      headline = 'KEPT THE BALL';
+      reasons.insert(0, 'Not enough for a shot - but no danger.');
+    } else {
+      lastOutcome = Outcome.counter;
+      headline = 'COUNTER-ATTACK!';
+      reasons.insert(0, 'Make the save to stop them scoring.');
     }
+    phase = ComebackPhase.outcome;
     notifyListeners();
   }
 
@@ -298,17 +391,24 @@ class ComebackMatch extends ChangeNotifier {
     }
     final o = lastOutcome;
     if (o == Outcome.bigChance && phase == ComebackPhase.outcome && headline.contains('CORNER')) {
-      _open(ComebackPhase.corner, quickSeconds);
+      _open(ComebackPhase.corner, quickSeconds, cornerMinutes);
       return;
     }
     if (o == Outcome.counter && route != AttackRoute.buildUp && headline == 'COUNTER-ATTACK!') {
-      _open(ComebackPhase.defend, quickSeconds);
+      _open(ComebackPhase.defend, quickSeconds, saveMinutes);
       return;
     }
+    if (_savesLeft > 0 && !over) {
+      _savesLeft--;
+      _open(ComebackPhase.defend, quickSeconds, saveMinutes);
+      return;
+    }
+    passes = 0; // a move still going at full time is over
     _next();
   }
 
   void cornerResult(bool scored, {String? answer}) {
+    _settle();
     reasons = [];
     if (scored) {
       us++;
@@ -324,6 +424,7 @@ class ComebackMatch extends ChangeNotifier {
   }
 
   void defendResult(bool saved) {
+    _settle();
     reasons = [];
     if (saved) {
       headline = 'SAVED!';
@@ -364,13 +465,6 @@ class ComebackMatch extends ChangeNotifier {
 
   /// W, D or L.
   String get result => us > them ? 'W' : (us == them ? 'D' : 'L');
-
-  static String _name(Outcome o) => switch (o) {
-        Outcome.goal => 'a GOAL',
-        Outcome.bigChance => 'a BIG CHANCE',
-        Outcome.possession => 'possession',
-        Outcome.counter => 'a counter',
-      };
 
   /// The share card: the match as it happened.
   String shareText() {

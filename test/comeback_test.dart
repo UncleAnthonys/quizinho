@@ -8,80 +8,139 @@ import 'fixtures.dart';
 void main() {
   ComebackMatch match() => ComebackMatch(day: 1, scenario: Scenario.all.first)..kickOff();
 
-  test('the clock runs while you think - and a slower route runs it slower', () {
-    final m = match()..attackWith(AttackRoute.quick);
+  /// Opens a question and lets its passage of play race by.
+  void open(ComebackMatch m, AttackRoute r) {
+    m.attackWith(r);
+    m.tick(r.playMinutes / 4);
+  }
+
+  test('each question takes its play minutes off the clock, then ticks at the route’s speed', () {
+    final m = match();
+    open(m, AttackRoute.quick);
+    expect(m.minute, closeTo(63, 0.05));
     m.tick(4); // 4 s at 15 match-seconds a second = 1 minute
-    expect(m.minute, closeTo(61, 0.01));
-    final slow = match()..attackWith(AttackRoute.routeOne);
-    slow.tick(4);
-    expect(slow.minute, lessThan(61));
+    expect(m.minute, closeTo(64, 0.05));
+    final easy = match();
+    open(easy, AttackRoute.buildUp);
+    easy.tick(4);
+    expect(easy.minute, closeTo(64.5, 0.05), reason: 'easy questions burn the clock faster');
   });
 
-  test('a rare answer goes up a level and builds momentum, which slows the next clock', () {
-    final m = match()..attackWith(AttackRoute.quick);
-    m.attackResult(Outcome.bigChance, rare: true);
-    expect(m.lastOutcome, Outcome.goal);
-    expect(m.us, 1);
-    expect(m.momentum, isTrue);
-    m.carryOn();
-    m.attackWith(AttackRoute.quick);
-    m.tick(4);
-    expect(m.minute, closeTo(60.5, 0.01), reason: 'half speed with momentum');
-  });
-
-  test('a big chance is a corner; scoring it is a goal', () {
-    final m = match()..attackWith(AttackRoute.quick);
+  test('build-up: three passes in a row is a goal; a miss breaks the move down safely', () {
+    final m = match();
+    for (var i = 0; i < 2; i++) {
+      open(m, AttackRoute.buildUp);
+      m.attackResult(Outcome.bigChance);
+      expect(m.headline, 'PASS ${i + 1} OF 3');
+      expect(m.midMove, isTrue);
+    }
+    open(m, AttackRoute.buildUp);
     m.attackResult(Outcome.bigChance);
+    expect(m.us, 1);
+    open(m, AttackRoute.buildUp);
+    m.attackResult(Outcome.counter);
+    expect(m.headline, 'MOVE BROKEN DOWN');
+    expect(m.nextIsSave, isFalse);
+    expect(m.them, 3);
+  });
+
+  test('a rare answer adds injury time and goes up a level', () {
+    final m = match();
+    open(m, AttackRoute.quick);
+    m.attackResult(Outcome.bigChance, rare: true);
+    expect(m.us, 1, reason: 'a rare Quick Attack answer goes straight in');
+    expect(m.injury, injuryPerRare);
+  });
+
+  test('quick attack: right wins a corner, its own question; a miss means a save', () {
+    final m = match();
+    open(m, AttackRoute.quick);
+    m.attackResult(Outcome.bigChance);
+    expect(m.nextIsCorner, isTrue);
     m.carryOn();
     expect(m.phase, ComebackPhase.corner);
     m.cornerResult(true);
     expect(m.us, 1);
-  });
-
-  test('losing the ball on a quick attack means a save to make; build-up play is safe', () {
-    final m = match()..attackWith(AttackRoute.quick);
-    m.attackResult(Outcome.counter);
     m.carryOn();
-    expect(m.phase, ComebackPhase.defend);
+    open(m, AttackRoute.routeOne);
+    m.attackResult(Outcome.counter);
+    expect(m.nextIsSave, isTrue);
+    m.carryOn();
     m.defendResult(false);
     expect(m.them, 4);
-    final safe = match()..attackWith(AttackRoute.buildUp);
-    safe.attackResult(Outcome.counter);
-    safe.carryOn();
-    expect(safe.phase, ComebackPhase.choose);
-    expect(safe.them, 3);
-  });
-
-  test('full time at 90, and the share card tells the story', () {
-    final m = match()..attackWith(AttackRoute.quick);
-    m.tick(130); // past 90
-    m.attackResult(Outcome.goal);
-    m.carryOn();
-    expect(m.phase, ComebackPhase.lastChance); // 1-3 down at the death
-    m.takeResult();
-    expect(m.shareText(), contains('FULL TIME: LOST 1–3'));
   });
 
   test('past 90 and not winning: take the result, or keeper up - a goal or an empty net', () {
-    final m = match()..attackWith(AttackRoute.quick);
+    final m = match();
+    open(m, AttackRoute.quick);
     m.tick(130); // past 90
     m.attackResult(Outcome.possession);
     m.carryOn();
     expect(m.phase, ComebackPhase.lastChance);
     m.attackWith(AttackRoute.keeperUp);
     m.attackResult(Outcome.counter);
-    expect(m.them, 4);
     expect(m.headline, 'EMPTY NET');
     m.carryOn();
     expect(m.phase, ComebackPhase.fullTime);
+    expect(m.shareText(), contains('FULL TIME: LOST 0–4'));
+  });
 
-    final settle = match()..attackWith(AttackRoute.quick);
-    settle.tick(130);
-    settle.attackResult(Outcome.possession);
-    settle.carryOn();
-    settle.takeResult();
-    expect(settle.phase, ComebackPhase.fullTime);
-    expect(settle.them, 3);
+  test('every scenario starts behind, or level and down to ten', () {
+    for (final sc in Scenario.all) {
+      expect(sc.us < sc.them || (sc.us == sc.them && sc.tenMen), isTrue, reason: sc.name);
+    }
+  });
+
+  test('ten men: the saves come first, then your attacks', () {
+    final m = ComebackMatch(day: 1, scenario: Scenario.all.firstWhere((s) => s.tenMen))..kickOff();
+    expect(m.phase, ComebackPhase.defend);
+    m.defendResult(true);
+    expect(m.nextIsSave, isTrue);
+    m.carryOn();
+    m.defendResult(false);
+    m.carryOn();
+    expect(m.phase, ComebackPhase.choose);
+  });
+
+  /// The balance: every answer right, at realistic thinking times (easy 6 s,
+  /// medium 9 s, hard 12 s, corners and saves 6 s). All easy never gets a
+  /// point; all medium only just wins.
+  (int, int) simulate(Scenario sc, List<AttackRoute> plan) {
+    final m = ComebackMatch(day: 1, scenario: sc)..kickOff();
+    while (m.phase == ComebackPhase.defend) {
+      m.tick(6);
+      m.defendResult(true);
+      m.carryOn();
+    }
+    var i = 0;
+    while (m.phase == ComebackPhase.choose) {
+      final r = plan[i++ % plan.length];
+      do {
+        m.attackWith(r);
+        m.tick(r.playMinutes / 4 + 0.001);
+        m.tick(switch (r) { AttackRoute.buildUp => 6, AttackRoute.quick => 9, _ => 12 });
+        m.attackResult(Outcome.bigChance);
+        if (m.nextIsCorner) {
+          m.carryOn();
+          m.tick(cornerMinutes / 4 + 0.001);
+          m.tick(6);
+          m.cornerResult(true);
+        }
+      } while (m.midMove);
+      m.carryOn();
+    }
+    return (m.us, m.them);
+  }
+
+  test('balance: easy alone never comes back; all medium only just wins', () {
+    for (final sc in Scenario.all) {
+      final (eu, et) = simulate(sc, [AttackRoute.buildUp]);
+      expect(sc.us < sc.them ? eu < et : eu <= et, isTrue, reason: '${sc.name}: all easy got $eu-$et');
+      final (mu, mt) = simulate(sc, [AttackRoute.buildUp, AttackRoute.quick]);
+      expect(mu <= mt, isTrue, reason: '${sc.name}: easy + medium got $mu-$mt');
+      final (qu, qt) = simulate(sc, [AttackRoute.quick]);
+      expect(qu - qt, 1, reason: '${sc.name}: all medium got $qu-$qt');
+    }
   });
 
   test('a seed picks the same question every time', () async {
