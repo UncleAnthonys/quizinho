@@ -1,0 +1,68 @@
+# The rooms database's security rules, and The Comeback's Keeper Up stats.
+#   show:   print the live rules
+#   apply:  add the keeperUp node (write-once, validated, unreadable to the public)
+#   report: how often Keeper Up is got, by question type and question
+name: Database rules & Keeper Up stats
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: show, apply or report
+        default: show
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run
+        env:
+          SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ -z "$SECRET" ]; then echo "::error::Add the FIREBASE_DB_SECRET repository secret first"; exit 1; fi
+          python3 - <<'PY'
+          import collections, json, os, urllib.parse, urllib.request
+          U = "https://quizinho-8022c-default-rtdb.europe-west1.firebasedatabase.app"
+          AUTH = urllib.parse.quote(os.environ["SECRET"])
+          mode = os.environ["MODE"]
+          def call(path, method="GET", body=None):
+              req = urllib.request.Request(f"{U}/{path}.json?auth={AUTH}", method=method,
+                                           data=None if body is None else body.encode())
+              with urllib.request.urlopen(req) as r:
+                  return r.read().decode()
+          raw = call(".settings/rules")
+          if mode == "show":
+              print(raw)
+          elif mode == "apply":
+              rules = json.loads(raw)  # fails loudly if the live rules have comments
+              rules["rules"]["keeperUp"] = {
+                  ".read": False,
+                  "$id": {
+                      ".write": "!data.exists()",
+                      ".validate": "newData.hasChildren(['k', 'q', 'ok', 't'])",
+                      "k": {".validate": "newData.isString() && newData.val().length <= 20"},
+                      "q": {".validate": "newData.isString() && newData.val().length <= 80"},
+                      "ok": {".validate": "newData.isBoolean()"},
+                      "t": {".validate": "newData.isNumber()"},
+                      "d": {".validate": "newData.isNumber()"},
+                      "$other": {".validate": False},
+                  },
+              }
+              call(".settings/rules", "PUT", json.dumps(rules, indent=2))
+              print(call(".settings/rules"))
+          elif mode == "report":
+              data = json.loads(call("keeperUp")) or {}
+              rows = list(data.values())
+              def rate(rs):
+                  return f"{sum(r['ok'] for r in rs)}/{len(rs)} = {100 * sum(r['ok'] for r in rs) / max(1, len(rs)):.0f}%"
+              print("ALL", rate(rows))
+              by = collections.defaultdict(list)
+              for r in rows: by[r["k"]].append(r)
+              for k, rs in sorted(by.items()): print(k, rate(rs))
+              byq = collections.defaultdict(list)
+              for r in rows: byq[(r["k"], r["q"])].append(r)
+              print("\nBy question (3+ tries):")
+              for (k, q), rs in sorted(byq.items(), key=lambda x: sum(r['ok'] for r in x[1]) / len(x[1])):
+                  if len(rs) >= 3: print(f"  {k:12} {q:40} {rate(rs)}")
+          PY
