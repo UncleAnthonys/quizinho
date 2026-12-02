@@ -206,9 +206,9 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         return _Question(
           kind: kind,
           id: set0.id,
-          ask: 'NAME A PLAYER WHO PLAYED FOR AT LEAST 2 OF THESE CLUBS',
-          scoring: '⭐ ALL 3',
-          view: (_, compact) => HatTrickCard(clubs: names, compact: compact),
+          ask: 'NAME A PLAYER WHO PLAYED FOR ALL 3 CLUBS',
+          scoring: 'ALL 3 = ⭐ TOP ANSWER, +2 MIN INJURY TIME · 2 OF THE 3 STILL COUNTS',
+          view: (_, compact) => HatTrickCard(clubs: names, compact: compact, points: false),
           answers: () {
             final names = [for (final id in set.heroes) (index.byId(id)?.name ?? id)]..sort();
             return names.isNotEmpty

@@ -426,10 +426,14 @@ class HatTrickPickView {
 /// (the answer box is up, or table mode): smaller, no instructions. [compact] (the answer box is up, or table mode): the clubs
 /// in one row.
 class HatTrickCard extends StatelessWidget {
-  const HatTrickCard({super.key, required this.clubs, this.picks = const [], this.compact = false});
+  const HatTrickCard({super.key, required this.clubs, this.picks = const [], this.compact = false, this.points = true});
   final List<String> clubs;
   final List<HatTrickPickView> picks;
   final bool compact;
+
+  /// The party game's scoring line (1 point a club, 4 for all three) - The
+  /// Comeback has its own rules, so it leaves it off.
+  final bool points;
 
   @override
   Widget build(BuildContext context) {
@@ -445,7 +449,7 @@ class HatTrickCard extends StatelessWidget {
           border: Border.all(color: Palette.line),
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (!compact) ...[
+          if (!compact && points) ...[
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text('1 POINT FOR EACH CLUB HE PLAYED FOR',
