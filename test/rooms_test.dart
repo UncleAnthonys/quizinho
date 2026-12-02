@@ -27,6 +27,30 @@ void main() {
     });
   });
 
+  test('the main phone plays as the name picked on it - or the one left - and phones can’t take it', () async {
+    final link = MemoryRoomLink();
+    final teams = [
+      TeamSetup(name: 'Home', colorIndex: 0, players: ['Alex', 'Pete']),
+      TeamSetup(name: 'Away', colorIndex: 1, players: ['Ann', 'Bob']),
+    ];
+    final host = await HostRoom.open(link, teams);
+    final ann = GuestRoom(link, host.code, 'phone-ann')..start();
+    await settle();
+    expect(host.thisPhone, isNull, reason: 'four names, nobody joined: can’t tell');
+    await host.setMe((0, 'Alex'));
+    await settle();
+    expect(host.thisPhone, (0, 'Alex'));
+    expect(ann.taken(0, 'Alex'), isTrue);
+    await host.setMe(null);
+    await ann.claim(1, 'Ann');
+    await GuestRoom(link, host.code, 'phone-bob').claim(1, 'Bob');
+    await GuestRoom(link, host.code, 'phone-pete').claim(0, 'Pete');
+    await settle();
+    expect(host.thisPhone, (0, 'Alex'), reason: 'everyone else joined: the one name left');
+    ann.dispose();
+    host.dispose();
+  });
+
   test('a joined phone lets go of the room at full time', () async {
     final link = MemoryRoomLink();
     final teams = [TeamSetup(name: 'Home', colorIndex: 0, players: ['Ann'])];
