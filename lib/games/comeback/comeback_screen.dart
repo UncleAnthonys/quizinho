@@ -165,10 +165,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
     final base = s.repo.players;
     switch (kind) {
       case AttackKind.hatTrick:
-        final set0 = (keeper
-                ? await _keeperPick({3}, seed, _usedFor(kind), (l, ex, sd) => repo.pickHatTrick(levels: l, exclude: ex, seed: sd),
-                    (h) => h.id, (h) => h.heroes.length >= 2)
-                : null) ??
+        final set0 =
             await _daily(d, seed, (l, sd) => repo.pickHatTrick(levels: _three(l), exclude: _usedFor(kind), seed: sd));
         if (set0 == null) return null;
         _usedFor(kind).add(set0.id);
@@ -233,8 +230,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
           cornerRight: (p) => p.id != _first?.id && list.indexOf(p.id) != null,
         );
       case AttackKind.career:
-        final cp = await _daily(keeper ? Difficulty.hard : d, seed,
-            (l, sd) => repo.pickCareerPath(levels: keeper ? {3} : l, exclude: _usedFor(kind), seed: sd));
+        final cp = await _daily(d, seed, (l, sd) => repo.pickCareerPath(levels: l, exclude: _usedFor(kind), seed: sd));
         if (cp == null) return null;
         _usedFor(kind).add(cp.id);
         history.add('career', cp.id);
@@ -249,8 +245,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
           judge: (p, t) => p.id == cp.player.id ? (Outcome.goal, false, shown(t) == 1) : (Outcome.counter, false, false),
         );
       case AttackKind.xi:
-        final match = await _daily(
-            d, seed, (l, sd) => repo.pickMatch(levels: keeper && l != null ? {3, 4} : l, exclude: _usedFor(kind), seed: sd));
+        final match = await _daily(d, seed, (l, sd) => repo.pickMatch(levels: l, exclude: _usedFor(kind), seed: sd));
         if (match == null) return null;
         _usedFor(kind).add(match.id);
         history.add('match', match.id);
@@ -277,7 +272,9 @@ class _ComebackScreenState extends State<ComebackScreen> {
     if (_loading) return;
     setState(() => _loading = true);
     final keeper = route == AttackRoute.keeperUp;
-    var q = await _make(m.nextKind, route.difficulty, _seed(0), keeper: keeper);
+    // Keeper Up is always Club Connections: one name, right or wrong - no
+    // "two out of three" half-answers.
+    var q = await _make(keeper ? AttackKind.connections : m.nextKind, route.difficulty, _seed(0), keeper: keeper);
     for (final k in AttackKind.values) {
       if (q != null) break;
       q = await _make(k, route.difficulty, _seed(0), keeper: keeper);
@@ -309,10 +306,8 @@ class _ComebackScreenState extends State<ComebackScreen> {
     switch (m.phase) {
       case ComebackPhase.attack:
         _first = p;
-        var (o, rare, perfect) = q.judge(p, m.answerSeconds);
+        final (o, rare, perfect) = q.judge(p, m.answerSeconds);
         final keeper = m.lastKick;
-        // Keeper Up's Hat-Trick wants all three.
-        if (keeper && q.kind == AttackKind.hatTrick && o != Outcome.goal) (o, rare) = (Outcome.counter, false);
         m.attackResult(o, rare: rare, perfect: perfect, answer: p.name);
         if (keeper) _logKeeperUp(q, m.lastOutcome == Outcome.goal);
         _line = _pick(switch (m.lastOutcome!) {
@@ -644,7 +639,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
       ComebackPhase.corner => ('🚩 CORNER', (q.cornerAsk ?? '').toUpperCase(), 'SCORE IT = GOAL'),
       ComebackPhase.defend => ('🧤 MAKE THE SAVE', 'NAME A PLAYER WHO PLAYED FOR BOTH', 'MISS IT AND THEY SCORE'),
       _ when m.route == AttackRoute.keeperUp =>
-        ('🧤 KEEPER UP · LAST CHANCE', q.ask, 'GET IT = GOAL · MISS = EMPTY NET · THEN FULL TIME'),
+        ('🧤 KEEPER UP · LAST CHANCE', q.ask, 'ANY RIGHT NAME = GOAL · MISS = EMPTY NET'),
       _ => ('${m.route?.label ?? ''} · ${q.kind.label}', q.ask, q.scoring),
     };
     final attack = m.phase == ComebackPhase.attack;
