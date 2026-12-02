@@ -51,6 +51,9 @@ class _Question {
   /// (outcome, rare, perfect).
   final (Outcome, bool, bool) Function(Player p, double answered) judge;
 
+  /// The right answers (best first), shown when you miss - (title, names).
+  final (String, List<String>) Function() answers;
+
 }
 
 /// THE COMEBACK - the free daily game (see [ComebackMatch]).
@@ -73,7 +76,6 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
   _Question? _q;
   ClubConnection? _save;
   ClubConnection? _corner; // a corner: its own quick question
-  Player? _first; // the attack's answer (a corner wants someone else)
 
   /// The right answers, after a miss: (title, names).
   (String, List<String>)? _reveal;
@@ -317,7 +319,6 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
     setState(() {
       _loading = false;
       _q = q;
-      _first = null;
       _reveal = null;
       _line = '';
     });
@@ -340,7 +341,6 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
     if (q == null && m.phase != ComebackPhase.defend) return;
     switch (m.phase) {
       case ComebackPhase.attack:
-        _first = p;
         final (o, rare, perfect) = q!.judge(p, m.answerSeconds);
         final keeper = m.lastKick;
         m.attackResult(o, rare: rare, perfect: perfect, answer: p.name);

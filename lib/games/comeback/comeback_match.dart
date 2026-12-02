@@ -466,13 +466,6 @@ class ComebackMatch extends ChangeNotifier {
   /// W, D or L.
   String get result => us > them ? 'W' : (us == them ? 'D' : 'L');
 
-  static String _name(Outcome o) => switch (o) {
-        Outcome.goal => 'a GOAL',
-        Outcome.bigChance => 'a BIG CHANCE',
-        Outcome.possession => 'possession',
-        Outcome.counter => 'a counter',
-      };
-
   /// The share card: the match as it happened.
   String shareText() {
     final b = StringBuffer('⚽ Quizinho: The Comeback #${day + 1}\n${scenario.name}\n');
