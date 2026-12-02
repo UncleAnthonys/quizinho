@@ -84,6 +84,33 @@ class HostRoom extends ChangeNotifier {
   /// Phones that have picked a name, by device.
   Map<String, RoomMember> members = const {};
 
+  /// The name this (main) phone plays as, if picked here: (team, name). The
+  /// joined phones can't pick it.
+  (int, String)? me;
+  List<TeamSetup> _teams = const [];
+
+  /// Who's playing on this phone: the name picked here - or, when everyone
+  /// else has joined on their own phones, the one name left.
+  (int, String)? get thisPhone {
+    if (me != null) return me;
+    (int, String)? left;
+    for (final (i, t) in _teams.indexed) {
+      for (final n in t.players) {
+        if (memberFor(i, n) != null) continue;
+        if (left != null) return null; // more than one: can't tell
+        left = (i, n);
+      }
+    }
+    return left;
+  }
+
+  /// Picks (or with null, clears) the name this phone plays as.
+  Future<void> setMe((int, String)? who) {
+    me = who;
+    notifyListeners();
+    return setTeams(_teams);
+  }
+
   /// The database's clock, as this phone reckons it (for fair buzzes).
   final ServerClock serverClock = ServerClock();
   Timer? _tick;
@@ -130,12 +157,19 @@ class HostRoom extends ChangeNotifier {
       HostRoom._(link, code, history).._listen();
 
   /// Names to pick from on the phones (call again if the team sheet changes).
-  Future<void> setTeams(List<TeamSetup> teams) => serverClock.stamp(() => link.putRead('$_root/host', {
-        'teams': [
-          for (final t in teams) {'name': t.name, 'color': t.colorIndex, 'players': t.players},
-        ],
-        'at': serverTime,
-      }));
+  Future<void> setTeams(List<TeamSetup> teams) {
+    _teams = teams;
+    final who = me;
+    // A picked name that's gone from the sheet isn't this phone's any more.
+    if (who != null && (who.$1 >= teams.length || !teams[who.$1].players.contains(who.$2))) me = null;
+    return serverClock.stamp(() => link.putRead('$_root/host', {
+          'teams': [
+            for (final t in teams) {'name': t.name, 'color': t.colorIndex, 'players': t.players},
+          ],
+          if (me case (final team, final name)) 'me': {'team': team, 'name': name},
+          'at': serverTime,
+        }));
+  }
 
   void _listen() {
     // Keeps this phone's clock lined up with the database's (and phones see
@@ -401,6 +435,8 @@ class GuestRoom extends ChangeNotifier {
         if (teams != null) _stop();
       } else {
         missing = false;
+        final me = asMap(m['me']);
+        hostMe = me['name'] is String && me['team'] is num ? ((me['team']! as num).toInt(), me['name']! as String) : null;
         teams = [
           for (final t in asList(m['teams']))
             if (asMap(t) case final tm)
@@ -445,9 +481,12 @@ class GuestRoom extends ChangeNotifier {
     });
   }
 
-  /// Taken by another phone.
+  /// The name the main phone plays as, if it picked one.
+  (int, String)? hostMe;
+
+  /// Taken by another phone (or by the main phone).
   bool taken(int team, String name) =>
-      members.values.any((m) => m.team == team && m.name == name && m.device != device);
+      hostMe == (team, name) || members.values.any((m) => m.team == team && m.name == name && m.device != device);
 
   /// Also lines this phone's clock up with the database's ([serverClock]):
   /// every check-in is a timed save.

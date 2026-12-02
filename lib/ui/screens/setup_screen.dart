@@ -146,7 +146,10 @@ class _SetupScreenState extends State<SetupScreen> {
         onPressed: _openingRoom ? null : _openPhones,
         icon: const Icon(Icons.qr_code_2_rounded, color: Palette.yellow),
         label: Text(
-          room == null ? 'PLAY ON YOUR OWN PHONES' : 'OWN PHONES · ${room.code} · ${room.members.length} JOINED',
+          room == null
+              ? 'PLAY ON YOUR OWN PHONES'
+              : 'OWN PHONES · ${room.code} · ${room.members.length} JOINED'
+                  '${room.thisPhone == null ? '' : ' · THIS PHONE: ${room.thisPhone!.$2.toUpperCase()}'}',
           style: AppText.headline(18),
         ),
       ),
