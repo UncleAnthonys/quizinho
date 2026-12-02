@@ -32,6 +32,7 @@ class _Question {
     required this.view,
     required this.index,
     required this.judge,
+    required this.answers,
     this.cornerAsk,
     this.cornerRight,
   });
@@ -52,6 +53,9 @@ class _Question {
   /// (outcome, rare, perfect).
   final (Outcome, bool, bool) Function(Player p, double answered) judge;
   final String? cornerAsk;
+
+  /// The right answers (best first), shown when you miss - (title, names).
+  final (String, List<String>) Function() answers;
   final bool Function(Player p)? cornerRight;
 }
 
@@ -76,6 +80,17 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
   ClubConnection? _save;
   Player? _first; // the attack's answer (a corner wants someone else)
   final Set<String> _revealed = {}; // missing men named so far
+
+  /// The right answers, after a miss: (title, names).
+  (String, List<String>)? _reveal;
+
+  (String, List<String>) _saveAnswers() {
+    final c = _save!;
+    return (
+      c.answerIds.length == 1 ? 'THE ONLY ANSWER' : '${c.answerIds.length} RIGHT ANSWERS',
+      [for (final id in c.answerIds) s.repo.players.byId(id)?.name ?? id]..sort(),
+    );
+  }
   bool _loading = false;
   final _rng = Random();
   final Map<AttackKind, Set<String>> _used = {};
@@ -187,13 +202,20 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         history.add('hattrick', set0.id);
         final (set, extras) = (await s.hatTrickRosters).fill(set0);
         final names = [for (final c in set.clubs) c.name];
+        final index = extras.isEmpty ? base : PlayerIndex.extended(base, extras);
         return _Question(
           kind: kind,
           id: set0.id,
           ask: 'NAME A PLAYER WHO PLAYED FOR ALL 3',
           scoring: 'ALL 3 = GOAL · 2 = CORNER · 1 = KEEP THE BALL',
           view: (_, compact) => HatTrickCard(clubs: names, compact: compact),
-          index: extras.isEmpty ? base : PlayerIndex.extended(base, extras),
+          answers: () {
+            final names = [for (final id in set.heroes) (index.byId(id)?.name ?? id)]..sort();
+            return names.isNotEmpty
+                ? (names.length == 1 ? 'THE HAT-TRICK ANSWER' : 'THE HAT-TRICK ANSWERS', names)
+                : ('PLAYED FOR TWO OF THEM', [for (final id in set.twos) index.byId(id)?.name ?? id]..sort());
+          },
+          index: index,
           judge: (p, _) {
             final hits = set.hits(p.id);
             final o = [Outcome.counter, Outcome.possession, Outcome.bigChance, Outcome.goal][hits];
@@ -217,6 +239,10 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           ask: 'NAME A PLAYER WHO PLAYED FOR BOTH',
           scoring: 'RIGHT = CORNER · A RARER NAME = GOAL',
           view: (_, compact) => ClubsCard(a: c.clubA.name, b: c.clubB.name, compact: compact),
+          answers: () => (
+                c.answerIds.length == 1 ? 'THE ONLY ANSWER' : '${c.answerIds.length} RIGHT ANSWERS',
+                [for (final id in c.answerIds) base.byId(id)?.name ?? id]..sort(),
+              ),
           index: base,
           judge: (p, _) {
             final right = c.answerIds.contains(p.id);
@@ -235,6 +261,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           ask: list.prompt.toUpperCase(),
           scoring: 'NAME ONE · TOP 3 = GOAL · 4-10 = CORNER',
           view: (_, __) => const SizedBox.shrink(), // the ask is the question
+          answers: () => ('THE TEN', [for (final e in list.entries) '${e.rank}. ${e.name}']),
           index: base,
           judge: (p, _) {
             final i = list.indexOf(p.id);
@@ -256,6 +283,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           ask: 'WHO’S THIS?',
           scoring: 'A NEW CLUB EVERY 3 SECONDS · RIGHT = GOAL',
           view: (t, compact) => CareerTrail(spells: cp.spells, shown: shown(t), highlight: shown(t) - 1, maxHeight: compact ? 90 : 220),
+          answers: () => ('IT WAS', [cp.player.name]),
           index: base,
           judge: (p, t) => p.id == cp.player.id ? (Outcome.goal, false, shown(t) == 1) : (Outcome.counter, false, false),
         );
@@ -272,6 +300,10 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           ask: 'NAME A MISSING PLAYER',
           scoring: 'RIGHT = CORNER · A RARER NAME = GOAL',
           view: (_, compact) => _MissingXi(match: match, hidden: hidden, revealed: _revealed, compact: compact),
+          answers: () => (
+                'THE MISSING MEN',
+                [for (final l in match.lineup) if (hidden.contains(l.playerId)) l.playerName],
+              ),
           index: base,
           judge: (p, _) {
             final right = hidden.contains(p.id);
@@ -300,6 +332,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       _q = q;
       _first = null;
       _revealed.clear();
+      _reveal = null;
       _line = '';
     });
     if (q != null) m.attackWith(route);
@@ -326,7 +359,9 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         final (o, rare, perfect) = q!.judge(p, m.answerSeconds);
         final keeper = m.lastKick;
         m.attackResult(o, rare: rare, perfect: perfect, answer: p.name);
-        if (keeper) _logKeeperUp(q!, m.lastOutcome == Outcome.goal);
+        if (keeper) _logKeeperUp(q, m.lastOutcome == Outcome.goal);
+        final missed = m.lastOutcome == Outcome.counter || m.lastOutcome == Outcome.possession;
+        _reveal = missed ? q.answers() : null;
         _line = _pick(switch (m.lastOutcome!) {
           Outcome.goal => _goalLines(),
           Outcome.bigChance => _cornerLines,
@@ -336,9 +371,11 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       case ComebackPhase.corner:
         final scored = q!.cornerRight?.call(p) ?? false;
         m.cornerResult(scored, answer: p.name);
+        _reveal = scored ? null : q.answers();
         _line = _pick(scored ? _goalLines() : _clearedLines);
       case ComebackPhase.defend:
         final saved = _save?.answerIds.contains(p.id) ?? false;
+        _reveal = saved || _save == null ? null : _saveAnswers();
         m.defendResult(saved);
         _line = _pick(saved ? _saveLines : _concededLines);
       default:
@@ -349,13 +386,16 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
   void _timeUp() {
     switch (m.phase) {
       case ComebackPhase.attack:
+        _reveal = _q?.answers();
         if (m.lastKick && _q != null) _logKeeperUp(_q!, false);
         m.attackResult(Outcome.counter);
         _line = 'Too long on the ball!';
       case ComebackPhase.corner:
+        _reveal = _q?.answers();
         m.cornerResult(false);
         _line = 'Wasted the corner.';
       case ComebackPhase.defend:
+        _reveal = _save == null ? null : _saveAnswers();
         m.defendResult(false);
         _line = _pick(_concededLines);
       default:
@@ -377,6 +417,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
   }
 
   Future<void> _carryOn() async {
+    _reveal = null;
     if (m.nextIsSave && !await _loadSave()) {
       m.defendResult(true);
       return;
@@ -802,6 +843,18 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 3),
           child: Text(r, textAlign: TextAlign.center, style: AppText.label(15, color: Palette.text)),
         ),
+      if (_reveal case (final title, final names) when names.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        Text(title, textAlign: TextAlign.center, style: AppText.label(13, color: Palette.gold)),
+        const SizedBox(height: 6),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: [
+            for (final n in names.take(10)) Chip(label: Text(n), backgroundColor: Palette.card),
+            if (names.length > 10) Chip(label: Text('+${names.length - 10} more'), backgroundColor: Colors.transparent),
+          ]),
+        ),
+      ],
       const SizedBox(height: 24),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
