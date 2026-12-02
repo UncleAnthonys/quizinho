@@ -58,7 +58,10 @@ class _Question {
 
 /// THE COMEBACK - the free daily game (see [ComebackMatch]).
 class ComebackScreen extends StatefulWidget {
-  const ComebackScreen({super.key, this.match});
+  const ComebackScreen({super.key, this.match, this.practice = false});
+
+  /// Another day's match, for practice: never saved to the season.
+  final bool practice;
 
   /// Today's match unless given (the screenshots give one).
   final ComebackMatch? match;
@@ -141,7 +144,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
 
   void _saveResult() {
     final r = _record;
-    if (r['day'] == m.day) return; // a replay doesn't count
+    if (widget.practice || r['day'] == m.day) return; // a replay or practice doesn't count
     final season = Map<String, Object?>.from((r['season'] as Map?) ?? const {});
     int n(String k) => (season[k] as num?)?.toInt() ?? 0;
     season['p'] = n('p') + 1;
@@ -345,7 +348,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         final keeper = m.lastKick;
         m.attackResult(o, rare: rare, perfect: perfect, answer: p.name);
         if (keeper) _logKeeperUp(q, m.lastOutcome == Outcome.goal);
-        final missed = m.lastOutcome == Outcome.counter || m.lastOutcome == Outcome.possession;
+        final missed = o == Outcome.counter || o == Outcome.possession;
         _reveal = missed ? q.answers() : null;
         _line = _pick(switch (m.lastOutcome!) {
           Outcome.goal => _goalLines(),
@@ -378,7 +381,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       case ComebackPhase.corner:
         _reveal = _corner == null ? null : _pairAnswers(_corner!);
         m.cornerResult(false);
-        _line = 'Wasted the corner.';
+        _line = 'Took too long - saved.';
       case ComebackPhase.defend:
         _reveal = _save == null ? null : _saveAnswers();
         m.defendResult(false);
@@ -390,7 +393,10 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
 
   /// A save to make: a pair at the route's level (medium for ten men).
   Future<bool> _loadSave() async {
-    final level = m.route == AttackRoute.routeOne || m.route == null ? Difficulty.medium : Difficulty.easy;
+    final level = switch (m.route) {
+      AttackRoute.routeOne => Difficulty.hard, // lost it going long: you're wide open
+      _ => Difficulty.medium,
+    };
     _save = await _daily(level, _seed(2), (l, sd) => s.repo.pickClubConnection(levels: l, exclude: _usedSaves, seed: sd));
     if (_save != null) _usedSaves.add(_save!.id);
     return _save != null;
@@ -425,7 +431,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
   /// "Database rules & Keeper Up stats" workflow reports it). Only the
   /// question and whether it was got - nothing about who.
   void _logKeeperUp(_Question q, bool ok) {
-    if (widget.match != null || !roomsEnabled) return; // not from tests/screenshots
+    if (widget.match != null || widget.practice || !roomsEnabled) return; // not tests or practice
     http
         .post(
           Uri.parse('$roomsDatabaseUrl/keeperUp.json'),
@@ -455,12 +461,12 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
     if (d == 1) return const ['IN FRONT!', 'What a turnaround!', 'They’re ahead!'];
     return const ['Rubbing it in!', 'Another one!', 'This is a rout!', 'Cruising now.'];
   }
-  static const _cornerLines = ['Tipped round the post!', 'So close - corner!', 'Great save - but it’s a corner.'];
+  static const _cornerLines = ['PENALTY!', 'He’s brought him down!', 'Straight to the spot!', 'Clumsy - penalty!'];
   static const _passLines = ['Lovely ball.', 'Keep it moving!', 'Patient. Probing.', 'Tiki-taka!'];
   static const _possessionLines = ['Patient. Too patient?', 'Keeping it - but the clock’s ticking.', 'Sideways and backwards.'];
   static const _counterLines = ['Caught on the break!', 'Lost it - they’re away!', 'Big trouble at the back!'];
   static const _lostLines = ['Gave it away - but they couldn’t punish it.', 'Breakdown in midfield.'];
-  static const _clearedLines = ['Headed clear.', 'Wasted the corner.', 'Nobody attacked it!'];
+  static const _clearedLines = ['Saved!', 'Off the post!', 'Over the bar!', 'The keeper guessed right.'];
   static const _saveLines = ['WHAT A SAVE!', 'Kept out - brilliant!', 'Off the line!'];
   static const _concededLines = ['They’ve scored. Disaster.', 'Punished on the break.', 'Sloppy - and they’ve made you pay.'];
 
@@ -536,7 +542,8 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
     return ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
       _back(),
       Text('THE COMEBACK', textAlign: TextAlign.center, style: AppText.headline(46, color: Palette.yellow)),
-      Text('MATCH #${m.day + 1} · A NEW ONE EVERY DAY', textAlign: TextAlign.center, style: AppText.label(14)),
+      Text(widget.practice ? 'PRACTICE MATCH · WON’T COUNT' : 'MATCH #${m.day + 1} · A NEW ONE EVERY DAY',
+          textAlign: TextAlign.center, style: AppText.label(14)),
       const SizedBox(height: 18),
       _Card(
         child: Column(children: [
@@ -555,10 +562,12 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       ),
       const SizedBox(height: 16),
       for (final rule in const [
-        'BUILD-UP PLAY: easy questions - three right in a row is a goal. But the clock flies.',
-        'QUICK ATTACK: medium - right wins a corner, one more question to score. ROUTE ONE: hard - right is a goal.',
-        'The clock runs while you answer. Quick answers = more attacks before 90. Easy alone won’t get you back in it.',
-        'A rare right answer adds injury time - and goes up a level. Miss on the attack and you’ll have to make a save.',
+        'BUILD-UP PLAY: easy questions. Three correct in a row is a goal - but the clock flies.',
+        'QUICK ATTACK: medium questions. A correct answer wins a penalty - one more question to score.',
+        'ROUTE ONE: hard questions. A correct answer is a goal.',
+        'Miss on a Quick Attack or Route One and they counter - make the save or they score.',
+        'The clock runs while you answer: quick answers mean more attacks before 90.',
+        'A rare correct answer adds 2 minutes of injury time.',
         'Not winning at 90? Take the result - or send the KEEPER UP for one last, very hard question.',
         'Everyone gets the same questions today - compare with your mates.',
       ])
@@ -577,7 +586,25 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           child: Text('Today’s result: ${r['score']} · this one’s for practice - it won’t count',
               textAlign: TextAlign.center, style: AppText.label(14, color: Palette.gold)),
         ),
-      BigButton(label: _playedToday ? 'Play again' : 'Kick off', icon: Icons.sports_soccer, onPressed: _kickOff),
+      BigButton(
+        label: widget.practice ? 'Kick off (practice)' : (_playedToday ? 'Play again' : 'Kick off'),
+        icon: Icons.sports_soccer,
+        onPressed: _kickOff,
+      ),
+      if (_playedToday || widget.practice)
+        Center(
+          child: TextButton.icon(
+            // Another day's set of questions and scenario - for practice.
+            onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+              builder: (_) => ComebackScreen(
+                practice: true,
+                match: ComebackMatch(day: 1000 + Random().nextInt(100000)),
+              ),
+            )),
+            icon: const Icon(Icons.shuffle_rounded, color: Palette.gold, size: 18),
+            label: Text('PRACTICE: A DIFFERENT MATCH', style: AppText.label(14, color: Palette.gold)),
+          ),
+        ),
       if ((season['p'] as num?) != null) ...[
         const SizedBox(height: 14),
         _seasonLine(season),
@@ -714,7 +741,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
     };
     if (q == null && pair == null) return const SizedBox.shrink();
     final (label, ask, scoring) = switch (m.phase) {
-      ComebackPhase.corner => ('🚩 CORNER', 'NAME A PLAYER WHO PLAYED FOR BOTH', 'RIGHT = GOAL'),
+      ComebackPhase.corner => ('🎯 PENALTY', 'NAME A PLAYER WHO PLAYED FOR BOTH', 'A CORRECT ANSWER = GOAL'),
       ComebackPhase.defend => (
           m.scenario.tenMen && m.attackNo == 0 ? '🟥 TEN MEN · MAKE THE SAVE' : '🧤 MAKE THE SAVE',
           'NAME A PLAYER WHO PLAYED FOR BOTH',
@@ -726,9 +753,9 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           '${m.route?.label ?? ''} · ${q!.kind.label}',
           q.ask,
           '${switch (m.route) {
-            AttackRoute.buildUp => 'PASS ${m.passes + 1} OF $passesForGoal',
-            AttackRoute.routeOne => 'RIGHT = GOAL',
-            _ => 'RIGHT = CORNER',
+            AttackRoute.buildUp => '${buildUpStage(m.passes).$1} · ${m.passes + 1} OF $passesForGoal',
+            AttackRoute.routeOne => 'CORRECT = GOAL',
+            _ => 'CORRECT = PENALTY',
           }} · ${q.scoring}',
         ),
     };
@@ -856,7 +883,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: BigButton(
           label: switch ((o, m.headline)) {
-            (Outcome.bigChance, final h) when h.contains('CORNER') => 'Take the corner',
+            _ when m.nextIsCorner => 'Take the penalty',
             _ when m.midMove => 'Next pass',
             _ when m.nextIsSave => 'Make the save',
             _ => m.over || m.lastKick ? 'Full time' : 'Next attack',
@@ -878,7 +905,8 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       const SizedBox(height: 12),
       _Card(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${m.scenario.name} · MATCH #${m.day + 1}', style: AppText.label(13, color: Palette.gold)),
+          Text('${m.scenario.name} · ${widget.practice ? 'PRACTICE' : 'MATCH #${m.day + 1}'}',
+              style: AppText.label(13, color: Palette.gold)),
           const SizedBox(height: 6),
           for (final mo in m.moments)
             Padding(
