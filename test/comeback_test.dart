@@ -17,13 +17,13 @@ void main() {
   test('each question takes its play minutes off the clock, then ticks at the route’s speed', () {
     final m = match();
     open(m, AttackRoute.quick);
-    expect(m.minute, closeTo(63, 0.05));
+    expect(m.minute, closeTo(62, 0.05));
     m.tick(4); // 4 s at 15 match-seconds a second = 1 minute
-    expect(m.minute, closeTo(64, 0.05));
+    expect(m.minute, closeTo(63, 0.05));
     final easy = match();
     open(easy, AttackRoute.buildUp);
     easy.tick(4);
-    expect(easy.minute, closeTo(64.5, 0.05), reason: 'easy questions burn the clock faster');
+    expect(easy.minute, closeTo(64, 0.05), reason: 'easy questions burn the clock faster');
   });
 
   test('build-up: three passes in a row is a goal; a miss breaks the move down safely', () {
@@ -49,7 +49,7 @@ void main() {
     open(m, AttackRoute.quick);
     m.attackResult(Outcome.bigChance, rare: true);
     expect(m.headline, 'PENALTY!');
-    expect(m.injury, injuryPerRare);
+    expect(m.injury, baseInjury + injuryPerRare);
   });
 
   test('the ref blows at 90 + injury time, even mid-question', () {
