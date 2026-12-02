@@ -78,7 +78,7 @@ enum Outcome { goal, bigChance, possession, counter }
 
 /// Where the match starts. One a day, the same for everyone.
 class Scenario {
-  const Scenario(this.name, this.tagline, this.minute, this.us, this.them, {this.saves = 0});
+  const Scenario(this.name, this.tagline, this.minute, this.us, this.them, {this.saves = 0, this.siegeMinutes = 2.5});
   final String name;
   final String tagline;
   final int minute;
@@ -89,6 +89,11 @@ class Scenario {
   final int saves;
   bool get tenMen => saves > 0;
 
+  /// Match minutes each of those opening attacks takes - fixed, however fast
+  /// you answer (the clock's stopped while you do), so the siege can't be
+  /// rushed and the balance holds.
+  final double siegeMinutes;
+
   /// Always behind - or level and down to ten. Never comfortable.
   static const all = [
     // Kick-off times are balanced: all easy loses, easy and medium draws at
@@ -98,7 +103,10 @@ class Scenario {
     Scenario('THE IMPOSSIBLE JOB', '4-0 down after 55. Nobody’s ever done it.', 55, 0, 4),
     Scenario('THE HAMMERING', '5-1 down after 55. Even a draw would be a miracle.', 55, 1, 5),
     Scenario('TEN MEN', 'Down to ten at 1-1. Survive their next two attacks, then go and win it.', 78, 1, 1, saves: 2),
-    Scenario('THE RED CARD', 'A goal down and a man sent off. Weather the storm first.', 73, 0, 1, saves: 2),
+    // Ten men under the cosh: five attacks to survive (3.6' each) before you
+    // get the ball at 78 - then the same balance as any one-down finish.
+    Scenario('THE RED CARD', '2-1 down and a man sent off. They’re all over you - survive the storm, then find a way back.', 60, 1, 2,
+        saves: 5, siegeMinutes: 3.6),
     Scenario('THE CUP FINAL', 'Behind in the final with twelve minutes to go.', 78, 1, 2),
     Scenario('THE DERBY', 'Losing the derby with twelve to go. Not an option.', 78, 2, 3),
   ];
@@ -243,11 +251,18 @@ class ComebackMatch extends ChangeNotifier {
   /// Ten men: saves still to make before you get the ball.
   int _savesLeft = 0;
 
+  /// One of the ten men's opening saves: a set time off the clock.
+  bool _siege = false;
+
+  /// Opening saves still to make (ten men).
+  int get savesLeft => _savesLeft;
+
   void kickOff() {
     _savesLeft = scenario.saves;
     if (_savesLeft > 0) {
       _savesLeft--;
-      _open(ComebackPhase.defend, quickSeconds, saveMinutes);
+      _siege = true;
+      _open(ComebackPhase.defend, quickSeconds, scenario.siegeMinutes);
       return;
     }
     phase = ComebackPhase.choose;
@@ -299,7 +314,9 @@ class ComebackMatch extends ChangeNotifier {
   /// Real time passing. Returns true when the question's timer has run out.
   bool tick(double seconds) {
     if (phase != ComebackPhase.attack && phase != ComebackPhase.corner && phase != ComebackPhase.defend) return false;
-    final rate = _lastKick ? 0.0 : (phase == ComebackPhase.attack ? (route?.clockRate ?? 1) : 1);
+    final rate = _lastKick || (_siege && phase == ComebackPhase.defend)
+        ? 0.0
+        : (phase == ComebackPhase.attack ? (route?.clockRate ?? 1) : 1);
     // The passage of play races by first (4 match minutes a second), then
     // the clock ticks at the route's speed while you think.
     final race = min(_spin, seconds * 4);
@@ -438,9 +455,11 @@ class ComebackMatch extends ChangeNotifier {
     }
     if (_savesLeft > 0 && !over) {
       _savesLeft--;
-      _open(ComebackPhase.defend, quickSeconds, saveMinutes);
+      _siege = true;
+      _open(ComebackPhase.defend, quickSeconds, scenario.siegeMinutes);
       return;
     }
+    _siege = false;
     passes = 0; // a move still going at full time is over
     _next();
   }

@@ -726,7 +726,9 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
     final (label, ask, scoring) = switch (m.phase) {
       ComebackPhase.corner => ('🎯 PENALTY', 'NAME A PLAYER WHO PLAYED FOR BOTH CLUBS', 'A CORRECT ANSWER = GOAL'),
       ComebackPhase.defend => (
-          m.scenario.tenMen && m.attackNo == 0 ? '🟥 TEN MEN · MAKE THE SAVE' : '🧤 MAKE THE SAVE',
+          m.scenario.tenMen && m.attackNo == 0
+              ? '🟥 TEN MEN · SURVIVE THE STORM · ${m.scenario.saves - m.savesLeft} OF ${m.scenario.saves}'
+              : '🧤 MAKE THE SAVE',
           'NAME A PLAYER WHO PLAYED FOR BOTH CLUBS',
           'MISS IT AND THEY SCORE',
         ),
