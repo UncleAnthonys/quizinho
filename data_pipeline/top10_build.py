@@ -741,6 +741,29 @@ def family(lid: str) -> str | None:
     return next((f for pat, f in FAMILIES if re.match(pat, lid)), None)
 
 
+# A list with no season, era or other cut-off is all-time: say so ("Most
+# Premier League assists" reads like this season's).
+_TIME_WORDS = re.compile(
+    r"\b(19|20)\d\d|season|since|in a |single|this |current|era\b|decade|all[- ]time|\bever\b|\bunder\b"
+    r"|career|history|\b(19|20)\d0s|90th minute|first|consecutive|youngest|oldest|longest",
+    re.I,
+)
+
+
+def all_time(q: str) -> str:
+    if _TIME_WORDS.search(q):
+        return q
+    m = re.match(r"^(.+?'s?) top (.+)$", q)  # "Arsenal's top Premier League scorers"
+    if m:
+        return f"{m.group(1)} all-time top {m.group(2)}"
+    if q.startswith("Most ") or re.search(r"most expensive|biggest", q):
+        # "Most Premier League assists of all time" - but with a qualifier,
+        # "Most Premier League goals as a teenager (all time)".
+        qualified = re.search(r"\b(by|as|without|against|for|in|aged|after|off|from|scored|by)\b", q[5:])
+        return f"{q} (all time)" if qualified else f"{q} of all time"
+    return q
+
+
 def main() -> int:
     pages, qids, by_qid = load()
     qids.update(TITLE_QID)
@@ -800,6 +823,8 @@ def main() -> int:
         l["d"] = list_level(mean, l["c"])
         kept.append(l)
     out = kept
+    for l in out:
+        l["q"] = all_time(l["q"])
     note = f"Top 10 lists from Wikipedia record tables: {len(out)} lists, {len(dropped)} dropped. Built {dt.date.today()}."
     OUT.write_text(json.dumps({"_note": note, "dropped": dropped, "lists": out}, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
     print(note)

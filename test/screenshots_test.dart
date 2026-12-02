@@ -270,10 +270,12 @@ void main() {
     m.carryOn();
     await snap('5b_late');
     m.attackWith(AttackRoute.quick);
-    m.tick(30); // past 90, still 2-3: the ref's looking at his watch
-    m.attackResult(Outcome.possession);
+    while (m.minute < 90.2 && m.phase == ComebackPhase.attack) {
+      m.tick(0.25); // into injury time, still 2-3
+    }
+    if (m.phase == ComebackPhase.attack) m.attackResult(Outcome.possession);
     m.carryOn();
-    await snap('5c_last_chance');
+    await snap('5c_keeper_up');
     m.attackWith(AttackRoute.keeperUp);
     m.attackResult(Outcome.goal, answer: 'Dennis Bergkamp');
     m.carryOn();

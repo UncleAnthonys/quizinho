@@ -14,8 +14,8 @@ import '../../data/models.dart';
 /// time, and you can never come back on easy questions alone (see
 /// test/comeback_test.dart's balance table).
 enum AttackRoute {
-  buildUp('BUILD-UP PLAY', 'Easy questions. Three correct in a row = GOAL. Safe, but the clock flies.', Difficulty.easy, 3, 1.5),
-  quick('QUICK ATTACK', 'Medium questions. A correct answer wins a PENALTY. Miss and they counter.', Difficulty.medium, 3, 1.0),
+  buildUp('BUILD-UP PLAY', 'Easy questions. Three correct in a row = GOAL. Safe, but the clock flies.', Difficulty.easy, 2.5, 1.5),
+  quick('QUICK ATTACK', 'Medium questions. A correct answer wins a PENALTY. Miss and they counter.', Difficulty.medium, 2, 1.0),
   routeOne('ROUTE ONE', 'Hard questions. A correct answer = GOAL. Miss and you face a hard save.', Difficulty.hard, 2, 2 / 3),
 
   /// The last throw of the dice, after 90 when you're not winning.
@@ -54,6 +54,9 @@ const saveMinutes = 1.0;
       ('IN ON GOAL', 'GOAL!'),
     ][i.clamp(0, 2)];
 
+/// Injury time every match has (rare answers add more).
+const baseInjury = 2;
+
 /// A rare right answer adds this much injury time.
 const injuryPerRare = 2;
 
@@ -90,13 +93,13 @@ class Scenario {
     // Kick-off times are balanced: all easy loses, easy and medium draws at
     // best, all medium (every one right) just wins.
     Scenario('THE MIRACLE', '3-0 down. Thirty minutes. Four goals to win it.', 60, 0, 3),
-    Scenario('THE GREAT ESCAPE', 'A goal down with eight minutes left.', 82, 0, 1),
+    Scenario('THE GREAT ESCAPE', 'A goal down with twelve minutes left.', 78, 0, 1),
     Scenario('THE IMPOSSIBLE JOB', '4-0 down after 55. Nobody’s ever done it.', 55, 0, 4),
     Scenario('THE HAMMERING', '5-1 down after 55. Even a draw would be a miracle.', 55, 1, 5),
-    Scenario('TEN MEN', 'Down to ten at 1-1. Survive their next two attacks, then go and win it.', 80, 1, 1, saves: 2),
-    Scenario('THE RED CARD', 'A goal down and a man sent off. Weather the storm first.', 76, 0, 1, saves: 2),
-    Scenario('THE CUP FINAL', 'Behind in the final with eight minutes to go.', 82, 1, 2),
-    Scenario('THE DERBY', 'Losing the derby with eight to go. Not an option.', 82, 2, 3),
+    Scenario('TEN MEN', 'Down to ten at 1-1. Survive their next two attacks, then go and win it.', 78, 1, 1, saves: 2),
+    Scenario('THE RED CARD', 'A goal down and a man sent off. Weather the storm first.', 73, 0, 1, saves: 2),
+    Scenario('THE CUP FINAL', 'Behind in the final with twelve minutes to go.', 78, 1, 2),
+    Scenario('THE DERBY', 'Losing the derby with twelve to go. Not an option.', 78, 2, 3),
   ];
 
   /// Today's (UK date): "THE MIRACLE" most often - it's the headline.
@@ -123,9 +126,7 @@ int comebackDay(DateTime now) {
   return DateTime.utc(uk.year, uk.month, uk.day).difference(DateTime.utc(2026, 1, 1)).inDays;
 }
 
-/// [lastChance]: past 90 and not winning - take the result, or send the
-/// keeper up for one last question.
-enum ComebackPhase { intro, choose, attack, outcome, corner, defend, lastChance, fullTime }
+enum ComebackPhase { intro, choose, attack, outcome, corner, defend, fullTime }
 
 /// The match: score, clock, phase, and the rules. Questions themselves are
 /// the screen's; it tells the match how each one went.
@@ -166,7 +167,10 @@ class ComebackMatch extends ChangeNotifier {
   AttackRoute? route;
 
   /// Injury time added by rare answers: full time is 90 + this.
-  int injury = 0;
+  int injury = baseInjury;
+
+  /// Keeper Up is offered: in injury time and not winning.
+  bool get keeperUpOffered => minute >= 90 && !over && us <= them;
 
   /// Build-up play: passes completed in this move.
   int passes = 0;
@@ -411,10 +415,7 @@ class ComebackMatch extends ChangeNotifier {
 
   /// After the outcome screen: a corner, a save to make, or the next attack.
   void carryOn() {
-    if (_lastKick) {
-      minute = max(minute, 90);
-      return _next();
-    }
+    if (_lastKick) return _whistle(); // Keeper Up was the last kick
     final o = lastOutcome;
     if (_penalty && phase == ComebackPhase.outcome) {
       _penalty = false;
@@ -468,20 +469,9 @@ class ComebackMatch extends ChangeNotifier {
 
   void _next() {
     route = null;
-    if (over && us <= them && !_lastKick) {
-      phase = ComebackPhase.lastChance; // the ref's looking at his watch
-    } else if (over) {
-      _whistle();
-      return;
-    } else {
-      phase = ComebackPhase.choose;
-    }
+    if (over) return _whistle();
+    phase = ComebackPhase.choose;
     notifyListeners();
-  }
-
-  /// Past 90, not winning, and you'll take it: full time.
-  void takeResult() {
-    if (phase == ComebackPhase.lastChance) _whistle();
   }
 
   void _whistle() {

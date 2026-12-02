@@ -255,7 +255,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           kind: kind,
           id: list.id,
           ask: list.prompt.toUpperCase(),
-          scoring: 'ANY OF THE TEN · TOP 3 IS RARE',
+          scoring: 'NAME ANY OF THE TOP 10 · TOP 3 IS RARE',
           view: (_, __) => const SizedBox.shrink(), // the ask is the question
           answers: () => ('THE TEN', [for (final e in list.entries) '${e.rank}. ${e.name}']),
           index: base,
@@ -492,7 +492,6 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
               ComebackPhase.choose => _choose(),
               ComebackPhase.attack || ComebackPhase.corner || ComebackPhase.defend => _question(),
               ComebackPhase.outcome => _outcome(),
-              ComebackPhase.lastChance => _lastChance(),
               ComebackPhase.fullTime => _fullTime(),
             },
           ),
@@ -525,7 +524,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           const SizedBox(width: 6),
           Text(m.clock, style: AppText.headline(28, color: m.late ? Palette.danger : Palette.yellow)),
           const Spacer(),
-          if (m.injury > 0) Text("+${m.injury}' INJURY TIME", style: AppText.label(14, color: Palette.gold)),
+          if (m.late || m.injury > baseInjury) Text("+${m.injury}' INJURY TIME", style: AppText.label(14, color: Palette.gold)),
         ]),
       );
 
@@ -568,7 +567,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         'Miss on a Quick Attack or Route One and they counter - make the save or they score.',
         'The clock runs while you answer: quick answers mean more attacks before 90.',
         'A rare correct answer adds 2 minutes of injury time.',
-        'Not winning at 90? Take the result - or send the KEEPER UP for one last, very hard question.',
+        'Not winning in injury time? Send the KEEPER UP for one last, very hard question.',
         'Everyone gets the same questions today - compare with your mates.',
       ])
         Padding(
@@ -637,12 +636,14 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
             on: m.late,
             child: Text(m.clock, style: AppText.headline(72, color: clockColour)),
           ),
-          if (m.injury > 0) Text("+${m.injury}' INJURY TIME", style: AppText.label(14, color: Palette.gold)),
+          if (m.late || m.injury > baseInjury) Text("+${m.injury}' INJURY TIME", style: AppText.label(14, color: Palette.gold)),
         ]),
       ),
       const SizedBox(height: 14),
       Text('NEXT ATTACK: ${m.nextKind.label}', textAlign: TextAlign.center, style: AppText.headline(26, color: Palette.gold)),
       const SizedBox(height: 6),
+      // Injury time and not winning: one last throw of the dice.
+      if (m.keeperUpOffered) _routeCard(AttackRoute.keeperUp, Palette.gold, filled: true),
       for (final r in AttackRoute.normal) _routeCard(r, r == AttackRoute.routeOne ? Palette.danger : Palette.yellow),
       const SizedBox(height: 6),
       _tip(),
@@ -673,53 +674,6 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           ),
         ),
       );
-
-  /// Past 90 and not winning: the ref's looking at his watch.
-  Widget _lastChance() => ListView(padding: const EdgeInsets.fromLTRB(0, 0, 0, 20), children: [
-        _back(),
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16),
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(18)),
-          child: Column(children: [
-            Text('YOU ${m.us} – ${m.them} OPP', style: AppText.headline(30, color: Palette.text)),
-            _Pulse(on: true, child: Text(m.clock, style: AppText.headline(72, color: Palette.danger))),
-          ]),
-        ),
-        const SizedBox(height: 18),
-        Text('THE REF’S CHECKING HIS WATCH', textAlign: TextAlign.center, style: AppText.headline(30, color: Palette.gold)),
-        const SizedBox(height: 4),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Text(
-            'Time’s up. Take the ${m.us == m.them ? 'draw' : 'defeat'} - or send the keeper up for one very hard question. '
-            'Get it: ${m.us + 1}–${m.them}. Miss: ${m.us}–${m.them + 1}.',
-            textAlign: TextAlign.center,
-            style: AppText.label(14, color: Palette.text),
-          ),
-        ),
-        const SizedBox(height: 18),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: BigButton(
-            label: 'Keeper up!',
-            icon: Icons.sports_handball_rounded,
-            onPressed: _loading ? null : () => _attack(AttackRoute.keeperUp),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Center(
-          child: TextButton(
-            onPressed: () {
-              m.takeResult();
-              _saveResult();
-              _line = _fullTimeLine();
-            },
-            child: Text('TAKE THE ${m.us == m.them ? 'DRAW' : 'DEFEAT'} · ${m.us}–${m.them}',
-                style: AppText.label(16, color: Palette.text)),
-          ),
-        ),
-      ]);
 
   /// The question: score and clock in one slim bar, then the instruction
   /// big and the question itself. It opens with ANSWER (so you can read it
@@ -830,7 +784,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         child: Row(children: [
           Text('YOU ${m.us}–${m.them} OPP', style: AppText.headline(22, color: Palette.yellow)),
           const Spacer(),
-          if (m.injury > 0) Text("+${m.injury}'  ", style: AppText.label(14, color: Palette.gold)),
+          if (m.late || m.injury > baseInjury) Text("+${m.injury}'  ", style: AppText.label(14, color: Palette.gold)),
           _ticking(() => Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.timer_outlined, color: m.late ? Palette.danger : Palette.yellow, size: 22),
                 const SizedBox(width: 4),

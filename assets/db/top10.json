@@ -28,7 +28,7 @@
 "lists": [
 {
 "id": "pl-own-goals",
-"q": "Most Premier League own goals",
+"q": "Most Premier League own goals of all time",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -98,7 +98,7 @@
 },
 {
 "id": "pl-yellow-cards",
-"q": "Most Premier League yellow cards",
+"q": "Most Premier League yellow cards of all time",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -690,7 +690,7 @@
 },
 {
 "id": "pl-goals-no-title",
-"q": "Most Premier League goals without winning the title",
+"q": "Most Premier League goals without winning the title (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -760,7 +760,7 @@
 },
 {
 "id": "pl-goals-br",
-"q": "Most Premier League goals by a Brazilian player",
+"q": "Most Premier League goals by a Brazilian player (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -831,7 +831,7 @@
 },
 {
 "id": "pl-goals-fr",
-"q": "Most Premier League goals by a French player",
+"q": "Most Premier League goals by a French player (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -902,7 +902,7 @@
 },
 {
 "id": "pl-goals-es",
-"q": "Most Premier League goals by a Spanish player",
+"q": "Most Premier League goals by a Spanish player (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -973,7 +973,7 @@
 },
 {
 "id": "pl-goals-nl",
-"q": "Most Premier League goals by a Dutch player",
+"q": "Most Premier League goals by a Dutch player (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -1054,7 +1054,7 @@
 },
 {
 "id": "pl-goals-ar",
-"q": "Most Premier League goals by an Argentine player",
+"q": "Most Premier League goals by an Argentine player (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -1131,7 +1131,7 @@
 },
 {
 "id": "pl-goals-pt",
-"q": "Most Premier League goals by a Portuguese player",
+"q": "Most Premier League goals by a Portuguese player (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -1202,7 +1202,7 @@
 },
 {
 "id": "pl-goals-de",
-"q": "Most Premier League goals by a German player",
+"q": "Most Premier League goals by a German player (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -1273,7 +1273,7 @@
 },
 {
 "id": "pl-goals-be",
-"q": "Most Premier League goals by a Belgian player",
+"q": "Most Premier League goals by a Belgian player (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -1344,7 +1344,7 @@
 },
 {
 "id": "pl-goals-no",
-"q": "Most Premier League goals by a Norwegian player",
+"q": "Most Premier League goals by a Norwegian player (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -1415,7 +1415,7 @@
 },
 {
 "id": "pl-goals-gb-wls",
-"q": "Most Premier League goals by a Welsh player",
+"q": "Most Premier League goals by a Welsh player (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -1486,7 +1486,7 @@
 },
 {
 "id": "pl-goals-ie",
-"q": "Most Premier League goals by an Irish player",
+"q": "Most Premier League goals by an Irish player (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -1557,7 +1557,7 @@
 },
 {
 "id": "pl-goals-gb-nir",
-"q": "Most Premier League goals by a Northern Irish player",
+"q": "Most Premier League goals by a Northern Irish player (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -1634,7 +1634,7 @@
 },
 {
 "id": "pl-goals-us",
-"q": "Most Premier League goals by an American player",
+"q": "Most Premier League goals by an American player (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -1711,7 +1711,7 @@
 },
 {
 "id": "pl-goals-ci",
-"q": "Most Premier League goals by an Ivorian player",
+"q": "Most Premier League goals by an Ivorian player (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -1782,7 +1782,7 @@
 },
 {
 "id": "pl-goals-africa",
-"q": "Most Premier League goals by an African player",
+"q": "Most Premier League goals by an African player (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com stats",
@@ -2871,7 +2871,7 @@
 },
 {
 "id": "pl-sub-goals",
-"q": "Most Premier League goals off the bench",
+"q": "Most Premier League goals off the bench (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -2971,7 +2971,7 @@
 },
 {
 "id": "pl-sub-apps",
-"q": "Most Premier League appearances off the bench",
+"q": "Most Premier League appearances off the bench (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -3121,7 +3121,7 @@
 },
 {
 "id": "pl-teen-goals",
-"q": "Most Premier League goals as a teenager",
+"q": "Most Premier League goals as a teenager (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -3191,7 +3191,7 @@
 },
 {
 "id": "pl-veteran-goals",
-"q": "Most Premier League goals aged 35 or over",
+"q": "Most Premier League goals aged 35 or over (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -3267,7 +3267,7 @@
 },
 {
 "id": "pl-defender-goals",
-"q": "Most Premier League goals by a defender (playing in defence)",
+"q": "Most Premier League goals by a defender (playing in defence) (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -3337,7 +3337,7 @@
 },
 {
 "id": "pl-no-goals",
-"q": "Most Premier League appearances without scoring",
+"q": "Most Premier League appearances without scoring (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -3407,7 +3407,7 @@
 },
 {
 "id": "pl-clubs-scored",
-"q": "Most Premier League clubs scored for",
+"q": "Most Premier League clubs scored for (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -3571,7 +3571,7 @@
 },
 {
 "id": "pl-big6-goals",
-"q": "Most Premier League goals against the Big Six",
+"q": "Most Premier League goals against the Big Six (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -3641,7 +3641,7 @@
 },
 {
 "id": "pl-merseyside-goals",
-"q": "Most Premier League goals in the Merseyside derby",
+"q": "Most Premier League goals in the Merseyside derby (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -3718,7 +3718,7 @@
 },
 {
 "id": "pl-manchester-goals",
-"q": "Most Premier League goals in the Manchester derby",
+"q": "Most Premier League goals in the Manchester derby (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -3803,7 +3803,7 @@
 },
 {
 "id": "pl-tynewear-goals",
-"q": "Most Premier League goals in the Tyne–Wear derby",
+"q": "Most Premier League goals in the Tyne–Wear derby (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -3884,7 +3884,7 @@
 },
 {
 "id": "pl-london-derby-goals",
-"q": "Most Premier League goals in London derbies",
+"q": "Most Premier League goals in London derbies (all time)",
 "d": 1,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -4047,7 +4047,7 @@
 },
 {
 "id": "pl-winning-goals",
-"q": "Most Premier League winning goals",
+"q": "Most Premier League winning goals of all time",
 "d": 1,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -4117,7 +4117,7 @@
 },
 {
 "id": "pl-goals-over-30",
-"q": "Most Premier League goals after turning 30",
+"q": "Most Premier League goals after turning 30 (all time)",
 "d": 2,
 "src": "premierleague.com match data",
 "e": [
@@ -4262,7 +4262,7 @@
 },
 {
 "id": "pl-vs-former-club",
-"q": "Most Premier League goals against a former club",
+"q": "Most Premier League goals against a former club (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -4636,7 +4636,7 @@
 },
 {
 "id": "pl-goals-no-big6",
-"q": "Most Premier League goals by a player who never played for a Big Six club",
+"q": "Most Premier League goals by a player who never played for a Big Six club (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -4706,7 +4706,7 @@
 },
 {
 "id": "pl-apps-no-red",
-"q": "Most Premier League appearances without a red card",
+"q": "Most Premier League appearances without a red card (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -4776,7 +4776,7 @@
 },
 {
 "id": "pl-apps-non-english",
-"q": "Most Premier League appearances by a non-English player",
+"q": "Most Premier League appearances by a non-English player (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -4846,7 +4846,7 @@
 },
 {
 "id": "pl-goals-outside-europe",
-"q": "Most Premier League goals by a player from outside Europe",
+"q": "Most Premier League goals by a player from outside Europe (all time)",
 "d": 1,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -4916,7 +4916,7 @@
 },
 {
 "id": "pl-apps-africa",
-"q": "Most Premier League appearances by an African player",
+"q": "Most Premier League appearances by an African player (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -4986,7 +4986,7 @@
 },
 {
 "id": "pl-goals-scandi",
-"q": "Most Premier League goals by a Scandinavian player",
+"q": "Most Premier League goals by a Scandinavian player (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -5066,7 +5066,7 @@
 },
 {
 "id": "pl-apps-irish",
-"q": "Most Premier League appearances by an Irish player",
+"q": "Most Premier League appearances by an Irish player (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -7884,7 +7884,7 @@
 },
 {
 "id": "pl-apps-no-title",
-"q": "Most Premier League appearances without winning the title",
+"q": "Most Premier League appearances without winning the title (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -8238,7 +8238,7 @@
 },
 {
 "id": "pl-club-goals-arsenal",
-"q": "Arsenal's top Premier League scorers",
+"q": "Arsenal's all-time top Premier League scorers",
 "d": 1,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -8309,7 +8309,7 @@
 },
 {
 "id": "pl-club-apps-arsenal",
-"q": "Most Premier League appearances for Arsenal",
+"q": "Most Premier League appearances for Arsenal (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -8380,7 +8380,7 @@
 },
 {
 "id": "pl-club-goals-aston-villa",
-"q": "Aston Villa's top Premier League scorers",
+"q": "Aston Villa's all-time top Premier League scorers",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -8451,7 +8451,7 @@
 },
 {
 "id": "pl-club-apps-aston-villa",
-"q": "Most Premier League appearances for Aston Villa",
+"q": "Most Premier League appearances for Aston Villa (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -8522,7 +8522,7 @@
 },
 {
 "id": "pl-club-goals-blackburn-rovers",
-"q": "Blackburn's top Premier League scorers",
+"q": "Blackburn's all-time top Premier League scorers",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -8593,7 +8593,7 @@
 },
 {
 "id": "pl-club-apps-blackburn-rovers",
-"q": "Most Premier League appearances for Blackburn",
+"q": "Most Premier League appearances for Blackburn (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -8664,7 +8664,7 @@
 },
 {
 "id": "pl-club-goals-chelsea",
-"q": "Chelsea's top Premier League scorers",
+"q": "Chelsea's all-time top Premier League scorers",
 "d": 1,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -8735,7 +8735,7 @@
 },
 {
 "id": "pl-club-apps-chelsea",
-"q": "Most Premier League appearances for Chelsea",
+"q": "Most Premier League appearances for Chelsea (all time)",
 "d": 1,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -8806,7 +8806,7 @@
 },
 {
 "id": "pl-club-goals-crystal-palace",
-"q": "Crystal Palace's top Premier League scorers",
+"q": "Crystal Palace's all-time top Premier League scorers",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -8877,7 +8877,7 @@
 },
 {
 "id": "pl-club-apps-crystal-palace",
-"q": "Most Premier League appearances for Crystal Palace",
+"q": "Most Premier League appearances for Crystal Palace (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -8948,7 +8948,7 @@
 },
 {
 "id": "pl-club-goals-everton",
-"q": "Everton's top Premier League scorers",
+"q": "Everton's all-time top Premier League scorers",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -9025,7 +9025,7 @@
 },
 {
 "id": "pl-club-apps-everton",
-"q": "Most Premier League appearances for Everton",
+"q": "Most Premier League appearances for Everton (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -9102,7 +9102,7 @@
 },
 {
 "id": "pl-club-goals-fulham",
-"q": "Fulham's top Premier League scorers",
+"q": "Fulham's all-time top Premier League scorers",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -9179,7 +9179,7 @@
 },
 {
 "id": "pl-club-apps-fulham",
-"q": "Most Premier League appearances for Fulham",
+"q": "Most Premier League appearances for Fulham (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -9250,7 +9250,7 @@
 },
 {
 "id": "pl-club-goals-leeds-united",
-"q": "Leeds United's top Premier League scorers",
+"q": "Leeds United's all-time top Premier League scorers",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -9327,7 +9327,7 @@
 },
 {
 "id": "pl-club-apps-leeds-united",
-"q": "Most Premier League appearances for Leeds United",
+"q": "Most Premier League appearances for Leeds United (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -9398,7 +9398,7 @@
 },
 {
 "id": "pl-club-goals-leicester-city",
-"q": "Leicester City's top Premier League scorers",
+"q": "Leicester City's all-time top Premier League scorers",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -9469,7 +9469,7 @@
 },
 {
 "id": "pl-club-apps-leicester-city",
-"q": "Most Premier League appearances for Leicester City",
+"q": "Most Premier League appearances for Leicester City (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -9540,7 +9540,7 @@
 },
 {
 "id": "pl-club-goals-liverpool",
-"q": "Liverpool's top Premier League scorers",
+"q": "Liverpool's all-time top Premier League scorers",
 "d": 1,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -9611,7 +9611,7 @@
 },
 {
 "id": "pl-club-apps-liverpool",
-"q": "Most Premier League appearances for Liverpool",
+"q": "Most Premier League appearances for Liverpool (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -9682,7 +9682,7 @@
 },
 {
 "id": "pl-club-goals-manchester-city",
-"q": "Man City's top Premier League scorers",
+"q": "Man City's all-time top Premier League scorers",
 "d": 1,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -9753,7 +9753,7 @@
 },
 {
 "id": "pl-club-apps-manchester-city",
-"q": "Most Premier League appearances for Man City",
+"q": "Most Premier League appearances for Man City (all time)",
 "d": 1,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -9824,7 +9824,7 @@
 },
 {
 "id": "pl-club-goals-manchester-united",
-"q": "Man United's top Premier League scorers",
+"q": "Man United's all-time top Premier League scorers",
 "d": 1,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -9895,7 +9895,7 @@
 },
 {
 "id": "pl-club-apps-manchester-united",
-"q": "Most Premier League appearances for Man United",
+"q": "Most Premier League appearances for Man United (all time)",
 "d": 1,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -9966,7 +9966,7 @@
 },
 {
 "id": "pl-club-goals-middlesbrough",
-"q": "Middlesbrough's top Premier League scorers",
+"q": "Middlesbrough's all-time top Premier League scorers",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -10037,7 +10037,7 @@
 },
 {
 "id": "pl-club-goals-newcastle-united",
-"q": "Newcastle's top Premier League scorers",
+"q": "Newcastle's all-time top Premier League scorers",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -10108,7 +10108,7 @@
 },
 {
 "id": "pl-club-apps-newcastle-united",
-"q": "Most Premier League appearances for Newcastle",
+"q": "Most Premier League appearances for Newcastle (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -10179,7 +10179,7 @@
 },
 {
 "id": "pl-club-goals-southampton",
-"q": "Southampton's top Premier League scorers",
+"q": "Southampton's all-time top Premier League scorers",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -10250,7 +10250,7 @@
 },
 {
 "id": "pl-club-apps-southampton",
-"q": "Most Premier League appearances for Southampton",
+"q": "Most Premier League appearances for Southampton (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -10327,7 +10327,7 @@
 },
 {
 "id": "pl-club-goals-sunderland",
-"q": "Sunderland's top Premier League scorers",
+"q": "Sunderland's all-time top Premier League scorers",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -10398,7 +10398,7 @@
 },
 {
 "id": "pl-club-apps-sunderland",
-"q": "Most Premier League appearances for Sunderland",
+"q": "Most Premier League appearances for Sunderland (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -10469,7 +10469,7 @@
 },
 {
 "id": "pl-club-goals-tottenham-hotspur",
-"q": "Tottenham's top Premier League scorers",
+"q": "Tottenham's all-time top Premier League scorers",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -10540,7 +10540,7 @@
 },
 {
 "id": "pl-club-apps-tottenham-hotspur",
-"q": "Most Premier League appearances for Tottenham",
+"q": "Most Premier League appearances for Tottenham (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -10611,7 +10611,7 @@
 },
 {
 "id": "pl-club-goals-west-ham-united",
-"q": "West Ham's top Premier League scorers",
+"q": "West Ham's all-time top Premier League scorers",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -10682,7 +10682,7 @@
 },
 {
 "id": "pl-club-apps-west-ham-united",
-"q": "Most Premier League appearances for West Ham",
+"q": "Most Premier League appearances for West Ham (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -10753,7 +10753,7 @@
 },
 {
 "id": "pl-club-goals-wolverhampton-wanderers",
-"q": "Wolves' top Premier League scorers",
+"q": "Wolves' all-time top Premier League scorers",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -10824,7 +10824,7 @@
 },
 {
 "id": "pl-club-apps-wolverhampton-wanderers",
-"q": "Most Premier League appearances for Wolves",
+"q": "Most Premier League appearances for Wolves (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -10895,7 +10895,7 @@
 },
 {
 "id": "pl-club-goals-stoke-city",
-"q": "Stoke City's top Premier League scorers",
+"q": "Stoke City's all-time top Premier League scorers",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -10976,7 +10976,7 @@
 },
 {
 "id": "pl-club-apps-stoke-city",
-"q": "Most Premier League appearances for Stoke City",
+"q": "Most Premier League appearances for Stoke City (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -11047,7 +11047,7 @@
 },
 {
 "id": "pl-club-goals-brighton-hove-albion",
-"q": "Brighton's top Premier League scorers",
+"q": "Brighton's all-time top Premier League scorers",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -11118,7 +11118,7 @@
 },
 {
 "id": "pl-club-apps-brighton-hove-albion",
-"q": "Most Premier League appearances for Brighton",
+"q": "Most Premier League appearances for Brighton (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -11189,7 +11189,7 @@
 },
 {
 "id": "pl-club-goals-burnley",
-"q": "Burnley's top Premier League scorers",
+"q": "Burnley's all-time top Premier League scorers",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -11266,7 +11266,7 @@
 },
 {
 "id": "pl-club-apps-burnley",
-"q": "Most Premier League appearances for Burnley",
+"q": "Most Premier League appearances for Burnley (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -11337,7 +11337,7 @@
 },
 {
 "id": "pl-club-goals-nottingham-forest",
-"q": "Nottingham Forest's top Premier League scorers",
+"q": "Nottingham Forest's all-time top Premier League scorers",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -11408,7 +11408,7 @@
 },
 {
 "id": "pl-club-goals-bournemouth",
-"q": "Bournemouth's top Premier League scorers",
+"q": "Bournemouth's all-time top Premier League scorers",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -11479,7 +11479,7 @@
 },
 {
 "id": "pl-club-apps-bournemouth",
-"q": "Most Premier League appearances for Bournemouth",
+"q": "Most Premier League appearances for Bournemouth (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -11550,7 +11550,7 @@
 },
 {
 "id": "pl-vs-arsenal",
-"q": "Most Premier League goals against Arsenal",
+"q": "Most Premier League goals against Arsenal (all time)",
 "d": 1,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -11639,7 +11639,7 @@
 },
 {
 "id": "pl-vs-chelsea",
-"q": "Most Premier League goals against Chelsea",
+"q": "Most Premier League goals against Chelsea (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -11720,7 +11720,7 @@
 },
 {
 "id": "pl-vs-liverpool",
-"q": "Most Premier League goals against Liverpool",
+"q": "Most Premier League goals against Liverpool (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -11805,7 +11805,7 @@
 },
 {
 "id": "pl-vs-manchester-city",
-"q": "Most Premier League goals against Man City",
+"q": "Most Premier League goals against Man City (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -11890,7 +11890,7 @@
 },
 {
 "id": "pl-vs-manchester-united",
-"q": "Most Premier League goals against Man United",
+"q": "Most Premier League goals against Man United (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -11967,7 +11967,7 @@
 },
 {
 "id": "pl-vs-tottenham-hotspur",
-"q": "Most Premier League goals against Tottenham",
+"q": "Most Premier League goals against Tottenham (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -12048,7 +12048,7 @@
 },
 {
 "id": "pl-vs-everton",
-"q": "Most Premier League goals against Everton",
+"q": "Most Premier League goals against Everton (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -12137,7 +12137,7 @@
 },
 {
 "id": "pl-vs-newcastle-united",
-"q": "Most Premier League goals against Newcastle",
+"q": "Most Premier League goals against Newcastle (all time)",
 "d": 1,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -12214,7 +12214,7 @@
 },
 {
 "id": "pl-vs-aston-villa",
-"q": "Most Premier League goals against Aston Villa",
+"q": "Most Premier League goals against Aston Villa (all time)",
 "d": 1,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -12291,7 +12291,7 @@
 },
 {
 "id": "pl-vs-west-ham-united",
-"q": "Most Premier League goals against West Ham",
+"q": "Most Premier League goals against West Ham (all time)",
 "d": 1,
 "asof": "Nov 2026",
 "src": "premierleague.com match data",
@@ -12576,7 +12576,7 @@
 },
 {
 "id": "pl-apps",
-"q": "Most Premier League appearances",
+"q": "Most Premier League appearances of all time",
 "d": 2,
 "asof": "Nov 2026",
 "src": "Premier League records and statistics",
@@ -12646,7 +12646,7 @@
 },
 {
 "id": "pl-assists",
-"q": "Most Premier League assists",
+"q": "Most Premier League assists of all time",
 "d": 1,
 "asof": "Nov 2026",
 "src": "Premier League records and statistics",
@@ -12716,7 +12716,7 @@
 },
 {
 "id": "pl-clean-sheets",
-"q": "Most Premier League clean sheets",
+"q": "Most Premier League clean sheets of all time",
 "d": 2,
 "asof": "Nov 2026",
 "src": "Premier League records and statistics",
@@ -12786,7 +12786,7 @@
 },
 {
 "id": "pl-penalties",
-"q": "Most Premier League penalties scored",
+"q": "Most Premier League penalties scored (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "Premier League records and statistics",
@@ -12926,7 +12926,7 @@
 },
 {
 "id": "eng-caps",
-"q": "Most England caps",
+"q": "Most England caps of all time",
 "d": 1,
 "asof": "Nov 2026",
 "src": "England national football team records and statistics",
@@ -13074,7 +13074,7 @@
 },
 {
 "id": "eng-clean-sheets",
-"q": "Most England clean sheets",
+"q": "Most England clean sheets of all time",
 "d": 2,
 "asof": "Nov 2026",
 "src": "England national football team records and statistics",
@@ -13144,7 +13144,7 @@
 },
 {
 "id": "intl-caps",
-"q": "Most international caps (men)",
+"q": "Most international caps (men) of all time",
 "d": 3,
 "asof": "Nov 2026",
 "src": "List of men's footballers with 100 or more international caps",
@@ -13214,7 +13214,7 @@
 },
 {
 "id": "mufc-apps",
-"q": "Most appearances for Manchester United",
+"q": "Most appearances for Manchester United (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "Manchester United F.C. records and statistics",
@@ -13334,7 +13334,7 @@
 },
 {
 "id": "mufc-assists",
-"q": "Most assists for Manchester United",
+"q": "Most assists for Manchester United (all time)",
 "d": 1,
 "asof": "Nov 2026",
 "src": "Manchester United F.C. records and statistics",
@@ -13394,7 +13394,7 @@
 },
 {
 "id": "cfc-apps",
-"q": "Most appearances for Chelsea",
+"q": "Most appearances for Chelsea (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "List of Chelsea F.C. records and statistics",
@@ -13454,7 +13454,7 @@
 },
 {
 "id": "cfc-signings",
-"q": "Chelsea's most expensive signings",
+"q": "Chelsea's most expensive signings of all time",
 "d": 2,
 "asof": "Nov 2026",
 "src": "List of Chelsea F.C. records and statistics",
@@ -13514,7 +13514,7 @@
 },
 {
 "id": "thfc-sales",
-"q": "Tottenham's biggest sales",
+"q": "Tottenham's biggest sales of all time",
 "d": 2,
 "asof": "Nov 2026",
 "src": "List of Tottenham Hotspur F.C. records and statistics",
@@ -13574,7 +13574,7 @@
 },
 {
 "id": "mcfc-assists",
-"q": "Most assists for Manchester City",
+"q": "Most assists for Manchester City (all time)",
 "d": 1,
 "asof": "Nov 2026",
 "src": "List of Manchester City F.C. records and statistics",
@@ -13650,7 +13650,7 @@
 },
 {
 "id": "mcfc-signings",
-"q": "Manchester City's most expensive signings",
+"q": "Manchester City's most expensive signings of all time",
 "d": 2,
 "asof": "Nov 2026",
 "src": "List of Manchester City F.C. records and statistics",
@@ -13710,7 +13710,7 @@
 },
 {
 "id": "efc-sales",
-"q": "Everton's biggest sales",
+"q": "Everton's biggest sales of all time",
 "d": 2,
 "asof": "Nov 2026",
 "src": "List of Everton F.C. records and statistics",
@@ -13770,7 +13770,7 @@
 },
 {
 "id": "nufc-sales",
-"q": "Newcastle's biggest sales",
+"q": "Newcastle's biggest sales of all time",
 "d": 2,
 "asof": "Nov 2026",
 "src": "List of Newcastle United F.C. records and statistics",
@@ -13830,7 +13830,7 @@
 },
 {
 "id": "rmcf-apps",
-"q": "Most appearances for Real Madrid",
+"q": "Most appearances for Real Madrid (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "List of Real Madrid CF records and statistics",
@@ -13950,7 +13950,7 @@
 },
 {
 "id": "rmcf-assists",
-"q": "Most assists for Real Madrid",
+"q": "Most assists for Real Madrid (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "List of Real Madrid CF records and statistics",
@@ -14080,7 +14080,7 @@
 },
 {
 "id": "juve-apps",
-"q": "Most appearances for Juventus",
+"q": "Most appearances for Juventus (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "List of Juventus FC records and statistics",
@@ -14210,7 +14210,7 @@
 },
 {
 "id": "fcbayern-apps",
-"q": "Most appearances for Bayern Munich",
+"q": "Most appearances for Bayern Munich (all time)",
 "d": 1,
 "asof": "Nov 2026",
 "src": "List of FC Bayern Munich records and statistics",
@@ -14410,7 +14410,7 @@
 },
 {
 "id": "pl-hat-tricks",
-"q": "Most Premier League hat-tricks",
+"q": "Most Premier League hat-tricks of all time",
 "d": 1,
 "asof": "Nov 2026",
 "src": "List of Premier League hat-tricks",
@@ -14502,7 +14502,7 @@
 },
 {
 "id": "pl-free-kicks",
-"q": "Most Premier League free-kick goals",
+"q": "Most Premier League free-kick goals of all time",
 "d": 3,
 "asof": "Nov 2026",
 "src": "Premier League records and statistics",
@@ -14662,7 +14662,7 @@
 },
 {
 "id": "ucl-assists",
-"q": "Most Champions League assists",
+"q": "Most Champions League assists of all time",
 "d": 1,
 "asof": "Nov 2026",
 "src": "UEFA Champions League records and statistics",
@@ -14742,7 +14742,7 @@
 },
 {
 "id": "ucl-managers",
-"q": "Most Champions League games as a manager",
+"q": "Most Champions League games as a manager (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "UEFA Champions League records and statistics",
@@ -14802,7 +14802,7 @@
 },
 {
 "id": "pl-managers",
-"q": "Most Premier League games as a manager",
+"q": "Most Premier League games as a manager (all time)",
 "d": 3,
 "asof": "Nov 2026",
 "src": "List of Premier League managers",
@@ -14872,7 +14872,7 @@
 },
 {
 "id": "pl-titles",
-"q": "Most Premier League titles as a player",
+"q": "Most Premier League titles as a player (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "List of Premier League winning players",
@@ -14968,7 +14968,7 @@
 },
 {
 "id": "pl-potm",
-"q": "Most Premier League Player of the Month awards",
+"q": "Most Premier League Player of the Month awards of all time",
 "d": 1,
 "asof": "Nov 2026",
 "src": "Premier League Player of the Month",
@@ -15139,7 +15139,7 @@
 },
 {
 "id": "wal-caps",
-"q": "Most Wales caps",
+"q": "Most Wales caps of all time",
 "d": 2,
 "asof": "Nov 2026",
 "src": "Wales national football team records and statistics",
@@ -15293,7 +15293,7 @@
 },
 {
 "id": "nir-caps",
-"q": "Most Northern Ireland caps",
+"q": "Most Northern Ireland caps of all time",
 "d": 3,
 "asof": "Nov 2026",
 "src": "Northern Ireland national football team records and statistics",
@@ -15364,7 +15364,7 @@
 },
 {
 "id": "man-derby-goals",
-"q": "Most goals in the Manchester derby",
+"q": "Most goals in the Manchester derby (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "Manchester derby",
@@ -15513,7 +15513,7 @@
 },
 {
 "id": "clasico-goals",
-"q": "Most goals in El Clásico",
+"q": "Most goals in El Clásico (all time)",
 "d": 1,
 "asof": "Nov 2026",
 "src": "El Clásico",
@@ -15584,7 +15584,7 @@
 },
 {
 "id": "milan-derby-goals",
-"q": "Most goals in the Milan derby",
+"q": "Most goals in the Milan derby (all time)",
 "d": 2,
 "asof": "Nov 2026",
 "src": "Derby della Madonnina",

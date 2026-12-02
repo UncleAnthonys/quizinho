@@ -64,9 +64,9 @@ void main() {
       m.tick(1);
     }
     expect(m.headline, 'THE REF’S BLOWN UP');
-    expect(m.minute, lessThan(92.5));
+    expect(m.minute, lessThan(90 + baseInjury + injuryPerRare + 0.5));
     m.carryOn();
-    expect(m.phase, ComebackPhase.lastChance);
+    expect(m.phase, ComebackPhase.fullTime);
   });
 
   test('quick attack: right wins a corner, its own question; a miss means a save', () {
@@ -87,14 +87,21 @@ void main() {
     expect(m.them, 4);
   });
 
-  test('past 90 and not winning: take the result, or keeper up - a goal or an empty net', () {
+  test('keeper up: offered in injury time when not winning; a goal or an empty net, then full time', () {
     final m = match();
     open(m, AttackRoute.quick);
-    m.tick(130); // past 90
+    m.tick(110); // 60 + 2 + 27.5 = 89.5
     m.attackResult(Outcome.possession);
     m.carryOn();
-    expect(m.phase, ComebackPhase.lastChance);
+    expect(m.keeperUpOffered, isFalse, reason: 'not injury time yet');
+    open(m, AttackRoute.routeOne);
+    m.tick(1);
+    m.attackResult(Outcome.possession);
+    m.carryOn();
+    expect(m.minute, greaterThanOrEqualTo(90));
+    expect(m.keeperUpOffered, isTrue);
     m.attackWith(AttackRoute.keeperUp);
+    m.tick(60); // past 90 + injury: the keeper's question still gets played
     m.attackResult(Outcome.counter);
     expect(m.headline, 'EMPTY NET');
     m.carryOn();
@@ -134,13 +141,15 @@ void main() {
       final r = plan[i++ % plan.length];
       do {
         m.attackWith(r);
-        m.tick(r.playMinutes / 4 + 0.001);
-        m.tick(switch (r) { AttackRoute.buildUp => 6, AttackRoute.quick => 9, _ => 12 });
+        m.tick(r.playMinutes / 4);
+        if (m.phase == ComebackPhase.attack) m.tick(switch (r) { AttackRoute.buildUp => 6, AttackRoute.quick => 9, _ => 12 });
+        if (m.phase != ComebackPhase.attack) break; // the ref's blown
         m.attackResult(Outcome.bigChance);
         if (m.nextIsCorner) {
           m.carryOn();
-          m.tick(cornerMinutes / 4 + 0.001);
-          m.tick(6);
+          m.tick(cornerMinutes / 4);
+          if (m.phase == ComebackPhase.corner) m.tick(6);
+          if (m.phase != ComebackPhase.corner) break;
           m.cornerResult(true);
         }
       } while (m.midMove);
