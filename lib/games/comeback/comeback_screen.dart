@@ -58,7 +58,10 @@ class _Question {
 
 /// THE COMEBACK - the free daily game (see [ComebackMatch]).
 class ComebackScreen extends StatefulWidget {
-  const ComebackScreen({super.key, this.match});
+  const ComebackScreen({super.key, this.match, this.practice = false});
+
+  /// Another day's match, for practice: never saved to the season.
+  final bool practice;
 
   /// Today's match unless given (the screenshots give one).
   final ComebackMatch? match;
@@ -141,7 +144,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
 
   void _saveResult() {
     final r = _record;
-    if (r['day'] == m.day) return; // a replay doesn't count
+    if (widget.practice || r['day'] == m.day) return; // a replay or practice doesn't count
     final season = Map<String, Object?>.from((r['season'] as Map?) ?? const {});
     int n(String k) => (season[k] as num?)?.toInt() ?? 0;
     season['p'] = n('p') + 1;
@@ -428,7 +431,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
   /// "Database rules & Keeper Up stats" workflow reports it). Only the
   /// question and whether it was got - nothing about who.
   void _logKeeperUp(_Question q, bool ok) {
-    if (widget.match != null || !roomsEnabled) return; // not from tests/screenshots
+    if (widget.match != null || widget.practice || !roomsEnabled) return; // not tests or practice
     http
         .post(
           Uri.parse('$roomsDatabaseUrl/keeperUp.json'),
@@ -539,7 +542,8 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
     return ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
       _back(),
       Text('THE COMEBACK', textAlign: TextAlign.center, style: AppText.headline(46, color: Palette.yellow)),
-      Text('MATCH #${m.day + 1} · A NEW ONE EVERY DAY', textAlign: TextAlign.center, style: AppText.label(14)),
+      Text(widget.practice ? 'PRACTICE MATCH · WON’T COUNT' : 'MATCH #${m.day + 1} · A NEW ONE EVERY DAY',
+          textAlign: TextAlign.center, style: AppText.label(14)),
       const SizedBox(height: 18),
       _Card(
         child: Column(children: [
@@ -582,7 +586,25 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           child: Text('Today’s result: ${r['score']} · this one’s for practice - it won’t count',
               textAlign: TextAlign.center, style: AppText.label(14, color: Palette.gold)),
         ),
-      BigButton(label: _playedToday ? 'Play again' : 'Kick off', icon: Icons.sports_soccer, onPressed: _kickOff),
+      BigButton(
+        label: widget.practice ? 'Kick off (practice)' : (_playedToday ? 'Play again' : 'Kick off'),
+        icon: Icons.sports_soccer,
+        onPressed: _kickOff,
+      ),
+      if (_playedToday || widget.practice)
+        Center(
+          child: TextButton.icon(
+            // Another day's set of questions and scenario - for practice.
+            onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+              builder: (_) => ComebackScreen(
+                practice: true,
+                match: ComebackMatch(day: 1000 + Random().nextInt(100000)),
+              ),
+            )),
+            icon: const Icon(Icons.shuffle_rounded, color: Palette.gold, size: 18),
+            label: Text('PRACTICE: A DIFFERENT MATCH', style: AppText.label(14, color: Palette.gold)),
+          ),
+        ),
       if ((season['p'] as num?) != null) ...[
         const SizedBox(height: 14),
         _seasonLine(season),
@@ -883,7 +905,8 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       const SizedBox(height: 12),
       _Card(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${m.scenario.name} · MATCH #${m.day + 1}', style: AppText.label(13, color: Palette.gold)),
+          Text('${m.scenario.name} · ${widget.practice ? 'PRACTICE' : 'MATCH #${m.day + 1}'}',
+              style: AppText.label(13, color: Palette.gold)),
           const SizedBox(height: 6),
           for (final mo in m.moments)
             Padding(
