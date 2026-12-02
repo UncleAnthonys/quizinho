@@ -11,7 +11,7 @@ void main() {
   /// Opens a question and lets its passage of play race by.
   void open(ComebackMatch m, AttackRoute r) {
     m.attackWith(r);
-    m.tick(r.playMinutes / 4 + 0.001);
+    m.tick(r.playMinutes / 4);
   }
 
   test('each question takes its play minutes off the clock, then ticks at the route’s speed', () {

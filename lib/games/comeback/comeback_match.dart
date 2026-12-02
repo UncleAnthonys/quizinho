@@ -286,7 +286,7 @@ class ComebackMatch extends ChangeNotifier {
     // the clock ticks at the route's speed while you think.
     final race = min(_spin, seconds * 4);
     _spin -= race;
-    minute += race + seconds * matchSecondsPerSecond * rate / 60;
+    minute += race + (seconds - race / 4) * matchSecondsPerSecond * rate / 60;
     answerSeconds += seconds;
     secondsLeft = max(0, secondsLeft - seconds);
     time.value = minute;
