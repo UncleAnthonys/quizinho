@@ -17,13 +17,13 @@ void main() {
   test('each question takes its play minutes off the clock, then ticks at the route’s speed', () {
     final m = match();
     open(m, AttackRoute.quick);
-    expect(m.minute, closeTo(63, 0.05));
+    expect(m.minute, closeTo(62, 0.05));
     m.tick(4); // 4 s at 15 match-seconds a second = 1 minute
-    expect(m.minute, closeTo(64, 0.05));
+    expect(m.minute, closeTo(63, 0.05));
     final easy = match();
     open(easy, AttackRoute.buildUp);
     easy.tick(4);
-    expect(easy.minute, closeTo(64.5, 0.05), reason: 'easy questions burn the clock faster');
+    expect(easy.minute, closeTo(64, 0.05), reason: 'easy questions burn the clock faster');
   });
 
   test('build-up: three passes in a row is a goal; a miss breaks the move down safely', () {
@@ -49,7 +49,7 @@ void main() {
     open(m, AttackRoute.quick);
     m.attackResult(Outcome.bigChance, rare: true);
     expect(m.headline, 'PENALTY!');
-    expect(m.injury, injuryPerRare);
+    expect(m.injury, baseInjury + injuryPerRare);
   });
 
   test('the ref blows at 90 + injury time, even mid-question', () {
@@ -64,9 +64,9 @@ void main() {
       m.tick(1);
     }
     expect(m.headline, 'THE REF’S BLOWN UP');
-    expect(m.minute, lessThan(92.5));
+    expect(m.minute, lessThan(90 + baseInjury + injuryPerRare + 0.5));
     m.carryOn();
-    expect(m.phase, ComebackPhase.lastChance);
+    expect(m.phase, ComebackPhase.fullTime);
   });
 
   test('quick attack: right wins a corner, its own question; a miss means a save', () {
@@ -87,14 +87,21 @@ void main() {
     expect(m.them, 4);
   });
 
-  test('past 90 and not winning: take the result, or keeper up - a goal or an empty net', () {
+  test('keeper up: offered in injury time when not winning; a goal or an empty net, then full time', () {
     final m = match();
     open(m, AttackRoute.quick);
-    m.tick(130); // past 90
+    m.tick(110); // 60 + 2 + 27.5 = 89.5
     m.attackResult(Outcome.possession);
     m.carryOn();
-    expect(m.phase, ComebackPhase.lastChance);
+    expect(m.keeperUpOffered, isFalse, reason: 'not injury time yet');
+    open(m, AttackRoute.routeOne);
+    m.tick(1);
+    m.attackResult(Outcome.possession);
+    m.carryOn();
+    expect(m.minute, greaterThanOrEqualTo(90));
+    expect(m.keeperUpOffered, isTrue);
     m.attackWith(AttackRoute.keeperUp);
+    m.tick(60); // past 90 + injury: the keeper's question still gets played
     m.attackResult(Outcome.counter);
     expect(m.headline, 'EMPTY NET');
     m.carryOn();
@@ -134,13 +141,15 @@ void main() {
       final r = plan[i++ % plan.length];
       do {
         m.attackWith(r);
-        m.tick(r.playMinutes / 4 + 0.001);
-        m.tick(switch (r) { AttackRoute.buildUp => 6, AttackRoute.quick => 9, _ => 12 });
+        m.tick(r.playMinutes / 4);
+        if (m.phase == ComebackPhase.attack) m.tick(switch (r) { AttackRoute.buildUp => 6, AttackRoute.quick => 9, _ => 12 });
+        if (m.phase != ComebackPhase.attack) break; // the ref's blown
         m.attackResult(Outcome.bigChance);
         if (m.nextIsCorner) {
           m.carryOn();
-          m.tick(cornerMinutes / 4 + 0.001);
-          m.tick(6);
+          m.tick(cornerMinutes / 4);
+          if (m.phase == ComebackPhase.corner) m.tick(6);
+          if (m.phase != ComebackPhase.corner) break;
           m.cornerResult(true);
         }
       } while (m.midMove);
