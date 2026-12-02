@@ -258,14 +258,14 @@ void main() {
     m.attackResult(Outcome.bigChance, rare: true, answer: 'Thierry Henry');
     await snap('4_goal');
     m.carryOn();
-    m.attackWith(AttackRoute.routeOne);
+    m.attackWith(AttackRoute.quick);
     m.attackResult(Outcome.bigChance, answer: 'Robin van Persie');
     await snap('5_corner');
     m.carryOn();
     m.cornerResult(true, answer: 'Cesc Fàbregas');
     m.carryOn();
     m.attackWith(AttackRoute.quick);
-    m.tick(102); // into the last ten: the clock goes red, the keeper can go up
+    m.tick(60); // into the last ten: the clock goes red, the keeper can go up
     m.attackResult(Outcome.possession);
     m.carryOn();
     await snap('5b_late');
