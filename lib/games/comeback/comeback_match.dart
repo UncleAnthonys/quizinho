@@ -20,7 +20,7 @@ enum AttackRoute {
 
   /// The last throw of the dice, after 90 when you're not winning.
   keeperUp('KEEPER UP FOR THE CORNER',
-      'One very hard Club Connections question. Get it: GOAL. Miss: they score in the empty net.',
+      'The ref waits - no clock, 20 seconds. One very hard Club Connections question. Get it: GOAL. Miss: they score in the empty net.',
       Difficulty.hard, 0, 1.0);
 
   /// The three you choose from every attack (Keeper Up is offered on its own).
@@ -157,6 +157,7 @@ class ComebackMatch extends ChangeNotifier {
   /// a Hat-Trick in the party game), then a corner or a save.
   static const attackSeconds = 45.0;
   static const quickSeconds = 12.0; // a penalty or a save
+  static const keeperSeconds = 20.0; // Keeper Up: the clock's stopped
 
   /// An answer in this many seconds or fewer counts as quick (shown).
   static const quickAnswer = 5.0;
@@ -169,6 +170,9 @@ class ComebackMatch extends ChangeNotifier {
 
   /// Injury time added by rare answers: full time is 90 + this.
   int injury = baseInjury;
+
+  /// Injury time still to play, in match minutes (0 before 90 or after).
+  double get injuryLeft => minute < 90 ? 0 : max(0, 90 + injury - minute);
 
   /// Keeper Up is offered: in injury time and not winning.
   bool get keeperUpOffered => minute >= 90 && !over && us <= them;
@@ -270,7 +274,8 @@ class ComebackMatch extends ChangeNotifier {
     route = r;
     _lastKick = r == AttackRoute.keeperUp;
     if (r != AttackRoute.buildUp) passes = 0;
-    _open(ComebackPhase.attack, attackSeconds, r.playMinutes);
+    // Keeper Up: the ref waits for the corner - the clock stops, 20 seconds.
+    _open(ComebackPhase.attack, _lastKick ? keeperSeconds : attackSeconds, r.playMinutes);
   }
 
   void _open(ComebackPhase p, double limit, double play) {
@@ -294,7 +299,7 @@ class ComebackMatch extends ChangeNotifier {
   /// Real time passing. Returns true when the question's timer has run out.
   bool tick(double seconds) {
     if (phase != ComebackPhase.attack && phase != ComebackPhase.corner && phase != ComebackPhase.defend) return false;
-    final rate = phase == ComebackPhase.attack ? (route?.clockRate ?? 1) : 1;
+    final rate = _lastKick ? 0.0 : (phase == ComebackPhase.attack ? (route?.clockRate ?? 1) : 1);
     // The passage of play races by first (4 match minutes a second), then
     // the clock ticks at the route's speed while you think.
     final race = min(_spin, seconds * 4);

@@ -461,6 +461,12 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
     }, onError: (Object e) => debugPrint('Keeper Up not logged: $e'));
   }
 
+  /// 1:23 - match minutes as minutes and seconds.
+  static String _mmss(double minutes) {
+    final s = (minutes * 60).floor();
+    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+  }
+
   // ---- commentary -----------------------------------------------------------
 
   String _pick(List<String> l) => l[_rng.nextInt(l.length)];
@@ -579,7 +585,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         'Miss on a Quick Attack or Route One and they counter - make the save or they score.',
         'The clock runs while you answer: quick answers mean more attacks before 90.',
         '⭐ Rare/top answers - a rare name, a top 3 answer, all three clubs, a career named on the first club - add 2 minutes of injury time.',
-        'Not winning in injury time? Send the KEEPER UP for one last, very hard question.',
+        'Not winning in injury time? Send the KEEPER UP: the ref waits while you answer one last, very hard question.',
         'Everyone gets the same questions today - compare with your mates.',
       ])
         Padding(
@@ -648,7 +654,10 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
             on: m.late,
             child: Text(m.clock, style: AppText.headline(72, color: clockColour)),
           ),
-          if (m.late || m.injury > baseInjury) Text("+${m.injury}' INJURY TIME", style: AppText.label(14, color: Palette.gold)),
+          if (m.injuryLeft > 0)
+            Text('${_mmss(m.injuryLeft)} OF INJURY TIME LEFT', style: AppText.label(14, color: Palette.gold))
+          else if (m.late || m.injury > baseInjury)
+            Text("+${m.injury}' INJURY TIME", style: AppText.label(14, color: Palette.gold)),
         ]),
       ),
       const SizedBox(height: 14),
@@ -759,10 +768,13 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
             q.view(m.answerSeconds, typing),
           // No countdown bar on an attack - the match clock is the cost. Only
           // near the end: they're about to win it back.
-          _ticking(() => !attack
+          _ticking(() => !attack || m.lastKick
               ? Padding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-                  child: TimerBar(fraction: m.secondsLeft / ComebackMatch.quickSeconds, seconds: m.secondsLeft),
+                  child: TimerBar(
+                    fraction: m.secondsLeft / (m.lastKick ? ComebackMatch.keeperSeconds : ComebackMatch.quickSeconds),
+                    seconds: m.secondsLeft,
+                  ),
                 )
               : m.secondsLeft <= 10
                   ? Padding(
