@@ -570,10 +570,12 @@
 ],
 [
 "Q1026324",
-"S.S. Chieti Calcio",
+"Chieti",
 "ITA",
 1,
-[],
+[
+"S.S. Chieti Calcio"
+],
 13,
 "m"
 ],
@@ -592,10 +594,12 @@
 ],
 [
 "Q1028538",
-"Macaé Esporte Futebol Clube",
+"Macaé",
 "BRA",
 1,
-[],
+[
+"Macaé Esporte Futebol Clube"
+],
 18,
 "m"
 ],
@@ -610,21 +614,24 @@
 ],
 [
 "Q10286",
-"Club Atlético Osasuna",
+"Osasuna",
 "ESP",
 3,
 [
-"CA Osasuna"
+"CA Osasuna",
+"Club Atlético Osasuna"
 ],
 68,
 "m"
 ],
 [
 "Q1029032",
-"Luverdense Esporte Clube",
+"Luverdense",
 "BRA",
 1,
-[],
+[
+"Luverdense Esporte Clube"
+],
 15,
 "m"
 ],
@@ -641,10 +648,12 @@
 ],
 [
 "Q1029050",
-"Duque de Caxias Futebol Clube",
+"Duque de Caxias",
 "BRA",
 1,
-[],
+[
+"Duque de Caxias Futebol Clube"
+],
 15,
 "m"
 ],
@@ -830,10 +839,12 @@
 ],
 [
 "Q10372656",
-"Maringá Futebol Clube",
+"Maringá",
 "BRA",
 1,
-[],
+[
+"Maringá Futebol Clube"
+],
 11,
 "m"
 ],
@@ -1435,10 +1446,12 @@
 ],
 [
 "Q1056821",
-"U.S. Città di Pontedera S.S.D.",
+"Città di Pontedera S.S.D.",
 "ITA",
 1,
-[],
+[
+"U.S. Città di Pontedera S.S.D."
+],
 14,
 "m"
 ],
@@ -1687,10 +1700,12 @@
 ],
 [
 "Q1064102",
-"U.S. Sestri Levante",
+"Sestri Levante",
 "ITA",
 1,
-[],
+[
+"U.S. Sestri Levante"
+],
 10,
 "m"
 ],
@@ -2136,10 +2151,12 @@
 ],
 [
 "Q1100592",
-"A.S.D. Manfredonia Calcio 1932",
+"A.S.D. Manfredonia",
 "ITA",
 1,
-[],
+[
+"A.S.D. Manfredonia Calcio 1932"
+],
 10,
 "m"
 ],
@@ -2636,11 +2653,12 @@
 ],
 [
 "Q1130244",
-"Caracas Fútbol Club",
+"Caracas",
 "VEN",
 1,
 [
-"Caracas FC"
+"Caracas FC",
+"Caracas Fútbol Club"
 ],
 28,
 "m"
@@ -2788,11 +2806,12 @@
 ],
 [
 "Q1133475",
-"Guarani Futebol Clube",
+"Guarani",
 "BRA",
 3,
 [
-"Guarani F.C."
+"Guarani F.C.",
+"Guarani Futebol Clube"
 ],
 31,
 "m"
@@ -2850,11 +2869,12 @@
 ],
 [
 "Q1136016",
-"Cosenza Calcio",
+"Cosenza",
 "ITA",
 2,
 [
-"Cosenza Calcio Srl"
+"Cosenza Calcio Srl",
+"Cosenza Calcio"
 ],
 24,
 "m"
@@ -2915,10 +2935,12 @@
 ],
 [
 "Q1138634",
-"Tombense Futebol Clube",
+"Tombense",
 "BRA",
 1,
-[],
+[
+"Tombense Futebol Clube"
+],
 17,
 "m"
 ],
@@ -3239,10 +3261,12 @@
 ],
 [
 "Q1151202",
-"Audax Rio de Janeiro Esporte Clube",
+"Audax Rio de Janeiro",
 "BRA",
 1,
-[],
+[
+"Audax Rio de Janeiro Esporte Clube"
+],
 10,
 "m"
 ],
@@ -4218,11 +4242,12 @@
 ],
 [
 "Q12260",
-"Centre d'Esports Sabadell Futbol Club",
+"Centre d'Esports Sabadell",
 "ESP",
 2,
 [
-"Sabadell FC"
+"Sabadell FC",
+"Centre d'Esports Sabadell Futbol Club"
 ],
 35,
 "m"
@@ -4396,11 +4421,12 @@
 ],
 [
 "Q124310966",
-"Alianza Fútbol Club",
+"Alianza",
 "COL",
 1,
 [
-"Alianza FC"
+"Alianza FC",
+"Alianza Fútbol Club"
 ],
 10,
 "m"
@@ -4851,10 +4877,12 @@
 ],
 [
 "Q1274296",
-"Esporte Clube Santo André",
+"Santo André",
 "BRA",
 2,
-[],
+[
+"Esporte Clube Santo André"
+],
 21,
 "m"
 ],
@@ -5521,11 +5549,12 @@
 ],
 [
 "Q1328077",
-"U.S. Fiumana",
+"Fiumana",
 "ITA",
 1,
 [
-"Unione Sportiva Fiumana"
+"Unione Sportiva Fiumana",
+"U.S. Fiumana"
 ],
 10,
 "m"
@@ -5663,13 +5692,14 @@
 ],
 [
 "Q13381",
-"US Triestina",
+"Triestina",
 "ITA",
 2,
 [
 "Triestina",
 "U.S. Triestina",
-"Unione Sportiva Triestina"
+"Unione Sportiva Triestina",
+"US Triestina"
 ],
 36,
 "m"
@@ -5685,10 +5715,12 @@
 ],
 [
 "Q13385",
-"Ars et Labor Ferrara Calcio",
+"Ars et Labor Ferrara",
 "ITA",
 2,
-[],
+[
+"Ars et Labor Ferrara Calcio"
+],
 52,
 "m"
 ],
@@ -5716,7 +5748,7 @@
 ],
 [
 "Q13391",
-"US Lecce",
+"Lecce",
 "ITA",
 3,
 [
@@ -5725,7 +5757,8 @@
 "U.S. Lecce",
 "U.S.L.",
 "U.S.Lecce",
-"Unione Sportiva Lecce"
+"Unione Sportiva Lecce",
+"US Lecce"
 ],
 60,
 "m"
@@ -6341,14 +6374,15 @@
 ],
 [
 "Q1380971",
-"Viareggio Calcio",
+"Viareggio",
 "ITA",
 2,
 [
 "A.C. Viareggio",
 "A.S. Viareggio Calcio",
 "Esperia Viareggio",
-"F.C. Esperia Viareggio"
+"F.C. Esperia Viareggio",
+"Viareggio Calcio"
 ],
 13,
 "m"
@@ -6966,12 +7000,13 @@
 ],
 [
 "Q1387757",
-"Treze Futebol Clube",
+"Treze",
 "BRA",
 1,
 [
 "Galo da Borborema",
-"Treze FC"
+"Treze FC",
+"Treze Futebol Clube"
 ],
 23,
 "m"
@@ -7404,13 +7439,14 @@
 ],
 [
 "Q139399",
-"Calcio Foggia 1920",
+"Foggia 1920",
 "ITA",
 2,
 [
 "Foggia Calcio",
 "U.S. Foggia",
-"US Foggia"
+"US Foggia",
+"Calcio Foggia 1920"
 ],
 33,
 "m"
@@ -7719,10 +7755,12 @@
 ],
 [
 "Q1422177",
-"Paulista Futebol Clube",
+"Paulista",
 "BRA",
 2,
-[],
+[
+"Paulista Futebol Clube"
+],
 23,
 "m"
 ],
@@ -7837,10 +7875,12 @@
 ],
 [
 "Q1426377",
-"US Raon-l'Étape",
+"Raon-l'Étape",
 "FRA",
 1,
-[],
+[
+"US Raon-l'Étape"
+],
 10,
 "m"
 ],
@@ -7907,10 +7947,12 @@
 ],
 [
 "Q1435421",
-"Foligno Calcio",
+"Foligno",
 "ITA",
 1,
-[],
+[
+"Foligno Calcio"
+],
 13,
 "m"
 ],
@@ -8277,13 +8319,14 @@
 ],
 [
 "Q1465560",
-"US Quevilly",
+"Quevilly",
 "FRA",
 1,
 [
 "Union sportive quevillaise",
 "US Quevilly-Rouen",
-"US Quevilly-Rouen Métropole"
+"US Quevilly-Rouen Métropole",
+"US Quevilly"
 ],
 24,
 "m"
@@ -8467,11 +8510,12 @@
 ],
 [
 "Q1480985",
-"Club Atlético Morelia",
+"Morelia",
 "MEX",
 2,
 [
-"Club Deportivo Morelia"
+"Club Deportivo Morelia",
+"Club Atlético Morelia"
 ],
 28,
 "m"
@@ -8622,10 +8666,12 @@
 ],
 [
 "Q1508747",
-"Sorrento Calcio 1945",
+"Sorrento",
 "ITA",
 1,
-[],
+[
+"Sorrento Calcio 1945"
+],
 21,
 "m"
 ],
@@ -8651,10 +8697,12 @@
 ],
 [
 "Q1512790",
-"US Fiorenzuola 1922",
+"Fiorenzuola 1922",
 "ITA",
 1,
-[],
+[
+"US Fiorenzuola 1922"
+],
 13,
 "m"
 ],
@@ -8694,10 +8742,12 @@
 ],
 [
 "Q1513287",
-"Vila Nova Futebol Clube",
+"Vila Nova",
 "BRA",
 1,
-[],
+[
+"Vila Nova Futebol Clube"
+],
 22,
 "m"
 ],
@@ -9017,11 +9067,12 @@
 ],
 [
 "Q1534448",
-"Goiânia Esporte Clube",
+"Goiânia",
 "BRA",
 1,
 [
-"Goiania Esporte Clube"
+"Goiania Esporte Clube",
+"Goiânia Esporte Clube"
 ],
 11,
 "m"
@@ -9448,10 +9499,12 @@
 ],
 [
 "Q1570559",
-"L'Aquila Calcio 1927",
+"L'Aquila",
 "ITA",
 1,
-[],
+[
+"L'Aquila Calcio 1927"
+],
 13,
 "m"
 ],
@@ -9673,13 +9726,14 @@
 ],
 [
 "Q1581236",
-"Limón Fútbol Club",
+"Limón",
 "CRC",
 1,
 [
 "Limón FC",
 "Limonenses",
-"Tromba del Caribe"
+"Tromba del Caribe",
+"Limón Fútbol Club"
 ],
 10,
 "m"
@@ -9697,10 +9751,12 @@
 ],
 [
 "Q1581586",
-"Madureira Esporte Clube",
+"Madureira",
 "BRA",
 2,
-[],
+[
+"Madureira Esporte Clube"
+],
 16,
 "m"
 ],
@@ -9753,10 +9809,12 @@
 ],
 [
 "Q15849946",
-"TSG 1899 Hoffenheim Women",
+"Hoffenheim Women",
 "GER",
 3,
-[],
+[
+"TSG 1899 Hoffenheim Women"
+],
 17,
 "w"
 ],
@@ -9873,10 +9931,12 @@
 ],
 [
 "Q1597395",
-"US Bitam",
+"Bitam",
 "GAB",
 1,
-[],
+[
+"US Bitam"
+],
 14,
 "m"
 ],
@@ -10387,7 +10447,7 @@ null,
 ],
 [
 "Q16320",
-"Club Atlético Peñarol",
+"Peñarol",
 "URU",
 3,
 [
@@ -10395,7 +10455,8 @@ null,
 "CA Peñarol",
 "Club Atletico Peñarol",
 "Peñarol de Montevideo",
-"Peñarol Montevideo"
+"Peñarol Montevideo",
+"Club Atlético Peñarol"
 ],
 62,
 "m"
@@ -10494,10 +10555,12 @@ null,
 ],
 [
 "Q16344",
-"A.C. Perugia Calcio",
+"Perugia",
 "ITA",
 3,
-[],
+[
+"A.C. Perugia Calcio"
+],
 47,
 "m"
 ],
@@ -10512,12 +10575,13 @@ null,
 ],
 [
 "Q16348",
-"Alessandria Calcio",
+"Alessandria",
 "ITA",
 2,
 [
 "F.C. Alessandria",
-"FCAlessandria"
+"FCAlessandria",
+"Alessandria Calcio"
 ],
 32,
 "m"
@@ -10602,10 +10666,12 @@ null,
 ],
 [
 "Q1637277",
-"U.S.D. 1913 Seregno Calcio",
+"U.S.D. 1913 Seregno",
 "ITA",
 1,
-[],
+[
+"U.S.D. 1913 Seregno Calcio"
+],
 12,
 "m"
 ],
@@ -10878,10 +10944,12 @@ null,
 ],
 [
 "Q1675351",
-"Ituano Futebol Clube",
+"Ituano",
 "BRA",
 2,
-[],
+[
+"Ituano Futebol Clube"
+],
 20,
 "m"
 ],
@@ -11931,11 +11999,12 @@ null,
 ],
 [
 "Q1751591",
-"US Rumelange",
+"Rumelange",
 "LUX",
 1,
 [
-"Union Sportive Rumelange"
+"Union Sportive Rumelange",
+"US Rumelange"
 ],
 20,
 "m"
@@ -12179,12 +12248,13 @@ null,
 ],
 [
 "Q1773830",
-"Club Atlético Patronato",
+"Patronato",
 "ARG",
 1,
 [
 "Patronato de Parana",
-"Patronato de Paraná"
+"Patronato de Paraná",
+"Club Atlético Patronato"
 ],
 20,
 "m"
@@ -12324,11 +12394,12 @@ null,
 ],
 [
 "Q1785447",
-"Sambenedettese Calcio",
+"Sambenedettese",
 "ITA",
 2,
 [
-"S.S. Sambenedettese Calcio"
+"S.S. Sambenedettese Calcio",
+"Sambenedettese Calcio"
 ],
 15,
 "m"
@@ -13269,10 +13340,12 @@ null,
 ],
 [
 "Q18480811",
-"Globo Futebol Clube",
+"Globo",
 "BRA",
 1,
-[],
+[
+"Globo Futebol Clube"
+],
 10,
 "m"
 ],
@@ -13849,10 +13922,12 @@ null,
 ],
 [
 "Q1865284",
-"S.S. Monopoli 1966",
+"Monopoli 1966",
 "ITA",
 1,
-[],
+[
+"S.S. Monopoli 1966"
+],
 11,
 "m"
 ],
@@ -14405,11 +14480,12 @@ null,
 ],
 [
 "Q1886341",
-"A.S.D. Casertana Calcio",
+"A.S.D. Casertana",
 "ITA",
 1,
 [
-"Casertana F.C."
+"Casertana F.C.",
+"A.S.D. Casertana Calcio"
 ],
 14,
 "m"
@@ -14560,11 +14636,12 @@ null,
 ],
 [
 "Q1900",
-"Cagliari Calcio",
+"Cagliari",
 "ITA",
 4,
 [
-"Cagliari"
+"Cagliari",
+"Cagliari Calcio"
 ],
 78,
 "m"
@@ -16119,10 +16196,12 @@ null,
 ],
 [
 "Q1968070",
-"U.S. Pergolettese 1932",
+"Pergolettese 1932",
 "ITA",
 1,
-[],
+[
+"U.S. Pergolettese 1932"
+],
 20,
 "m"
 ],
@@ -16328,11 +16407,12 @@ null,
 ],
 [
 "Q198032",
-"Esporte Clube Bahia",
+"Bahia",
 "BRA",
 3,
 [
-"E.C. Bahia"
+"E.C. Bahia",
+"Esporte Clube Bahia"
 ],
 39,
 "m"
@@ -16614,10 +16694,12 @@ null,
 ],
 [
 "Q2004292",
-"US Ouagadougou",
+"Ouagadougou",
 "BFA",
 1,
-[],
+[
+"US Ouagadougou"
+],
 11,
 "m"
 ],
@@ -17209,10 +17291,12 @@ null,
 ],
 [
 "Q2038410",
-"US Biskra",
+"Biskra",
 "ALG",
 1,
-[],
+[
+"US Biskra"
+],
 10,
 "m"
 ],
@@ -18001,11 +18085,12 @@ null,
 ],
 [
 "Q2093350",
-"US Gorée",
+"Gorée",
 "SEN",
 1,
 [
-"US Goree"
+"US Goree",
+"US Gorée"
 ],
 11,
 "m"
@@ -18059,11 +18144,12 @@ null,
 ],
 [
 "Q2095117",
-"U.S. Fermana",
+"Fermana",
 "ITA",
 1,
 [
-"Fermana Football Club"
+"Fermana Football Club",
+"U.S. Fermana"
 ],
 13,
 "m"
@@ -18412,13 +18498,14 @@ null,
 ],
 [
 "Q2118510",
-"Latina Calcio 1932",
+"Latina",
 "ITA",
 2,
 [
 "Latina",
 "Latina Calcio",
-"Latina FC"
+"Latina FC",
+"Latina Calcio 1932"
 ],
 23,
 "m"
@@ -18663,10 +18750,12 @@ null,
 ],
 [
 "Q2134801",
-"Club Atlético 3 de Febrero",
+"3 de Febrero",
 "PAR",
 1,
-[],
+[
+"Club Atlético 3 de Febrero"
+],
 13,
 "m"
 ],
@@ -18698,10 +18787,12 @@ null,
 ],
 [
 "Q2145744",
-"US Monastir",
+"Monastir",
 "TUN",
 1,
-[],
+[
+"US Monastir"
+],
 18,
 "m"
 ],
@@ -18749,11 +18840,12 @@ null,
 ],
 [
 "Q215163",
-"Club Atlético Vélez Sarsfield",
+"Vélez Sarsfield",
 "ARG",
 3,
 [
-"Velez Sarsfield"
+"Velez Sarsfield",
+"Club Atlético Vélez Sarsfield"
 ],
 51,
 "m"
@@ -19086,11 +19178,12 @@ null,
 ],
 [
 "Q218334",
-"Figueirense Futebol Clube",
+"Figueirense",
 "BRA",
 3,
 [
-"Figueirense FC"
+"Figueirense FC",
+"Figueirense Futebol Clube"
 ],
 36,
 "m"
@@ -20083,14 +20176,15 @@ null,
 ],
 [
 "Q22707",
-"TSG 1899 Hoffenheim",
+"Hoffenheim",
 "GER",
 4,
 [
 "Hoffenheim",
 "Die Kraichgauer",
 "TSG Hoffenheim",
-"TSG Hoffenheim II"
+"TSG Hoffenheim II",
+"TSG 1899 Hoffenheim"
 ],
 75,
 "m"
@@ -20655,10 +20749,12 @@ null,
 ],
 [
 "Q2317584",
-"Club Atlético Los Andes",
+"Los Andes",
 "ARG",
 1,
-[],
+[
+"Club Atlético Los Andes"
+],
 15,
 "m"
 ],
@@ -20774,22 +20870,25 @@ null,
 ],
 [
 "Q2332493",
-"Botafogo Futebol Clube",
+"Botafogo",
 "BRA",
 2,
-[],
+[
+"Botafogo Futebol Clube"
+],
 20,
 "m"
 ],
 [
 "Q2333719",
-"Club Atlético Estudiantes",
+"Estudiantes",
 "ARG",
 1,
 [
 "Club Atletico Estudiantes",
 "Estudiantes de Caseros",
-"Estudiantes BA"
+"Estudiantes BA",
+"Club Atlético Estudiantes"
 ],
 16,
 "m"
@@ -21069,10 +21168,12 @@ null,
 ],
 [
 "Q2387441",
-"Americano Futebol Clube",
+"Americano",
 "BRA",
 1,
-[],
+[
+"Americano Futebol Clube"
+],
 17,
 "m"
 ],
@@ -21299,10 +21400,12 @@ null,
 ],
 [
 "Q2415539",
-"U.S. Olbia 1905",
+"Olbia 1905",
 "ITA",
 1,
-[],
+[
+"U.S. Olbia 1905"
+],
 18,
 "m"
 ],
@@ -21343,10 +21446,12 @@ null,
 ],
 [
 "Q2419887",
-"Mogi Mirim Esporte Clube",
+"Mogi Mirim",
 "BRA",
 2,
-[],
+[
+"Mogi Mirim Esporte Clube"
+],
 21,
 "m"
 ],
@@ -21786,7 +21891,7 @@ null,
 ],
 [
 "Q2457991",
-"Potenza Calcio",
+"Potenza",
 "ITA",
 1,
 [
@@ -21795,7 +21900,8 @@ null,
 "Potenza F.C.",
 "Potenza FC",
 "Potenza Football Club",
-"Rossoblù Potenza"
+"Rossoblù Potenza",
+"Potenza Calcio"
 ],
 14,
 "m"
@@ -22176,10 +22282,12 @@ null,
 ],
 [
 "Q2493830",
-"Águia de Marabá Futebol Clube",
+"Águia de Marabá",
 "BRA",
 1,
-[],
+[
+"Águia de Marabá Futebol Clube"
+],
 14,
 "m"
 ],
@@ -22303,11 +22411,12 @@ null,
 ],
 [
 "Q2501106",
-"Manta Fútbol Club",
+"Manta",
 "ECU",
 1,
 [
-"Manta Futbol Club"
+"Manta Futbol Club",
+"Manta Fútbol Club"
 ],
 13,
 "m"
@@ -22361,12 +22470,13 @@ null,
 ],
 [
 "Q2506413",
-"Esporte Clube Pelotas",
+"Pelotas",
 "BRA",
 1,
 [
 "Pelotas",
-"EC Pelotas"
+"EC Pelotas",
+"Esporte Clube Pelotas"
 ],
 11,
 "m"
@@ -22394,10 +22504,12 @@ null,
 ],
 [
 "Q2508225",
-"Esporte Clube São José",
+"São José",
 "BRA",
 1,
-[],
+[
+"Esporte Clube São José"
+],
 10,
 "m"
 ],
@@ -22547,10 +22659,12 @@ null,
 ],
 [
 "Q2524107",
-"S.S. Teramo Calcio",
+"Teramo",
 "ITA",
 1,
-[],
+[
+"S.S. Teramo Calcio"
+],
 16,
 "m"
 ],
@@ -22876,10 +22990,12 @@ null,
 ],
 [
 "Q2552673",
-"Mixto Esporte Clube",
+"Mixto",
 "BRA",
 1,
-[],
+[
+"Mixto Esporte Clube"
+],
 13,
 "m"
 ],
@@ -22903,10 +23019,12 @@ null,
 ],
 [
 "Q2552928",
-"US Ouakam",
+"Ouakam",
 "SEN",
 1,
-[],
+[
+"US Ouakam"
+],
 11,
 "m"
 ],
@@ -22923,10 +23041,12 @@ null,
 ],
 [
 "Q2553450",
-"Volta Redonda Futebol Clube",
+"Volta Redonda",
 "BRA",
 1,
-[],
+[
+"Volta Redonda Futebol Clube"
+],
 18,
 "m"
 ],
@@ -22990,11 +23110,12 @@ null,
 ],
 [
 "Q2565662",
-"Clube Atlético Metropolitano",
+"Atlético Metropolitano",
 "BRA",
 1,
 [
-"Clube Atletico Metropolitano"
+"Clube Atletico Metropolitano",
+"Clube Atlético Metropolitano"
 ],
 12,
 "m"
@@ -23114,10 +23235,12 @@ null,
 ],
 [
 "Q2580083",
-"Operário Ferroviário Esporte Clube",
+"Operário Ferroviário",
 "BRA",
 1,
-[],
+[
+"Operário Ferroviário Esporte Clube"
+],
 16,
 "m"
 ],
@@ -23603,11 +23726,12 @@ null,
 ],
 [
 "Q2621788",
-"Brasília Futebol Clube",
+"Brasília",
 "BRA",
 1,
 [
-"Brasilia Futebol Clube"
+"Brasilia Futebol Clube",
+"Brasília Futebol Clube"
 ],
 15,
 "m"
@@ -23632,10 +23756,12 @@ null,
 ],
 [
 "Q2622502",
-"São Raimundo Esporte Clube",
+"São Raimundo",
 "BRA",
 1,
-[],
+[
+"São Raimundo Esporte Clube"
+],
 11,
 "m"
 ],
@@ -23652,10 +23778,12 @@ null,
 ],
 [
 "Q2622870",
-"Mirassol Futebol Clube",
+"Mirassol",
 "BRA",
 1,
-[],
+[
+"Mirassol Futebol Clube"
+],
 23,
 "m"
 ],
@@ -23687,21 +23815,24 @@ null,
 ],
 [
 "Q2627402",
-"Esporte Clube Noroeste",
+"Noroeste",
 "BRA",
 1,
 [
-"EC Noroeste"
+"EC Noroeste",
+"Esporte Clube Noroeste"
 ],
 13,
 "m"
 ],
 [
 "Q2627475",
-"Rio Claro Futebol Clube",
+"Rio Claro",
 "BRA",
 1,
-[],
+[
+"Rio Claro Futebol Clube"
+],
 16,
 "m"
 ],
@@ -23760,11 +23891,12 @@ null,
 ],
 [
 "Q2631312",
-"Esporte Clube XV de Novembro",
+"XV de Novembro",
 "BRA",
 1,
 [
-"XV de Piracicaba"
+"XV de Piracicaba",
+"Esporte Clube XV de Novembro"
 ],
 14,
 "m"
@@ -24189,10 +24321,12 @@ null,
 ],
 [
 "Q2662402",
-"Alecrim Futebol Clube",
+"Alecrim",
 "BRA",
 1,
-[],
+[
+"Alecrim Futebol Clube"
+],
 11,
 "m"
 ],
@@ -24207,10 +24341,12 @@ null,
 ],
 [
 "Q2662724",
-"Goytacaz Futebol Clube",
+"Goytacaz",
 "BRA",
 1,
-[],
+[
+"Goytacaz Futebol Clube"
+],
 14,
 "m"
 ],
@@ -24250,11 +24386,12 @@ null,
 ],
 [
 "Q2663005",
-"Brusque Futebol Clube",
+"Brusque",
 "BRA",
 1,
 [
-"Brusque FC"
+"Brusque FC",
+"Brusque Futebol Clube"
 ],
 11,
 "m"
@@ -24292,19 +24429,23 @@ null,
 ],
 [
 "Q2667613",
-"Esporte Clube Democrata",
+"Democrata",
 "BRA",
 1,
-[],
+[
+"Esporte Clube Democrata"
+],
 12,
 "m"
 ],
 [
 "Q2667700",
-"Fluminense de Feira Futebol Clube",
+"Fluminense de Feira",
 "BRA",
 1,
-[],
+[
+"Fluminense de Feira Futebol Clube"
+],
 16,
 "m"
 ],
@@ -24482,7 +24623,7 @@ null,
 ],
 [
 "Q2693",
-"Parma Calcio 1913",
+"Parma",
 "ITA",
 4,
 [
@@ -24491,7 +24632,8 @@ null,
 "Crociati",
 "Parma A.C.",
 "Parma Associazione Calcio",
-"Parma Associazione Sportiva"
+"Parma Associazione Sportiva",
+"Parma Calcio 1913"
 ],
 84,
 "m"
@@ -24518,12 +24660,13 @@ null,
 ],
 [
 "Q270051",
-"A.C. Ajaccio",
+"Ajaccio",
 "FRA",
 2,
 [
 "AC Ajaccio",
-"Athletic Club Ajaccio"
+"Athletic Club Ajaccio",
+"A.C. Ajaccio"
 ],
 46,
 "m"
@@ -24659,7 +24802,7 @@ null,
 ],
 [
 "Q270995",
-"Clube Atlético Mineiro",
+"Atlético Mineiro",
 "BRA",
 4,
 [
@@ -24668,7 +24811,8 @@ null,
 "Atlético Mineiro",
 "Atletico-MG",
 "Atlético-MG",
-"CA Mineiro"
+"CA Mineiro",
+"Clube Atlético Mineiro"
 ],
 59,
 "m"
@@ -24805,12 +24949,13 @@ null,
 ],
 [
 "Q273417",
-"Écija Balompié",
+"Écija",
 "ESP",
 1,
 [
 "Ecija Balompie",
-"Ecija Balompié"
+"Ecija Balompié",
+"Écija Balompié"
 ],
 18,
 "m"
@@ -25148,11 +25293,12 @@ null,
 ],
 [
 "Q2778591",
-"Club Atlético Temperley",
+"Temperley",
 "ARG",
 1,
 [
-"Club Atletico Temperley"
+"Club Atletico Temperley",
+"Club Atlético Temperley"
 ],
 17,
 "m"
@@ -25266,13 +25412,14 @@ null,
 ],
 [
 "Q2798",
-"Udinese Calcio",
+"Udinese",
 "ITA",
 4,
 [
 "Udinese FC",
 "Udinese Football",
-"Udinese Football Club"
+"Udinese Football Club",
+"Udinese Calcio"
 ],
 80,
 "m"
@@ -25890,7 +26037,7 @@ null,
 ],
 [
 "Q2844832",
-"América Futebol Clube",
+"América",
 "BRA",
 2,
 [
@@ -25898,7 +26045,8 @@ null,
 "América",
 "America Futebol Clube",
 "America-SP",
-"América-SP"
+"América-SP",
+"América Futebol Clube"
 ],
 15,
 "m"
@@ -26279,11 +26427,12 @@ null,
 ],
 [
 "Q287129",
-"ABC Futebol Clube",
+"ABC",
 null,
 1,
 [
-"ABC FC"
+"ABC FC",
+"ABC Futebol Clube"
 ],
 24,
 "m"
@@ -26460,10 +26609,12 @@ null,
 ],
 [
 "Q289186",
-"A.C. Fanfulla 1874",
+"Fanfulla 1874",
 "ITA",
 1,
-[],
+[
+"A.C. Fanfulla 1874"
+],
 12,
 "m"
 ],
@@ -26481,7 +26632,7 @@ null,
 ],
 [
 "Q289289",
-"A.C. Legnano",
+"Legnano",
 "ITA",
 2,
 [
@@ -26489,34 +26640,37 @@ null,
 "AC Legnano",
 "Football Club Legnano",
 "Legnano Calcio",
-"Legnano Football"
+"Legnano Football",
+"A.C. Legnano"
 ],
 22,
 "m"
 ],
 [
 "Q289339",
-"A.C. Lumezzane",
+"Lumezzane",
 "ITA",
 2,
 [
 "A C Lumezzane",
 "A. C. Lumezzane",
 "AC Lumezzane",
-"Lumezzane Calcio"
+"Lumezzane Calcio",
+"A.C. Lumezzane"
 ],
 16,
 "m"
 ],
 [
 "Q289343",
-"A.C. Libertas",
+"Libertas",
 "SMR",
 1,
 [
 "A C Libertas",
 "A. C. Libertas",
-"AC Libertas"
+"AC Libertas",
+"A.C. Libertas"
 ],
 28,
 "m"
@@ -26618,42 +26772,45 @@ null,
 ],
 [
 "Q289656",
-"A.C. Prato",
+"Prato",
 "ITA",
 2,
 [
 "A C Prato",
 "A. C. Prato",
 "AC Prato",
-"Associazione Calcio Prato"
+"Associazione Calcio Prato",
+"A.C. Prato"
 ],
 21,
 "m"
 ],
 [
 "Q289668",
-"A.C. Renate",
+"Renate",
 "ITA",
 1,
 [
 "A C Renate",
 "A. C. Renate",
 "AC Renate",
-"Associazione Calcio Renate"
+"Associazione Calcio Renate",
+"A.C. Renate"
 ],
 14,
 "m"
 ],
 [
 "Q289707",
-"A.C. Reggiana 1919",
+"Reggiana 1919",
 "ITA",
 2,
 [
 "A.C. Reggiana",
 "AC Reggiana",
 "Reggio Audace F.C.",
-"Reggio Emilia F.C."
+"Reggio Emilia F.C.",
+"A.C. Reggiana 1919"
 ],
 34,
 "m"
@@ -26969,11 +27126,12 @@ null,
 ],
 [
 "Q2911646",
-"Botafogo Futebol Clube",
+"Botafogo",
 "BRA",
 1,
 [
-"Botafogo-PB"
+"Botafogo-PB",
+"Botafogo Futebol Clube"
 ],
 23,
 "m"
@@ -27305,12 +27463,13 @@ null,
 ],
 [
 "Q2945011",
-"Cuiabá Esporte Clube",
+"Cuiabá",
 "BRA",
 1,
 [
 "Cuiabá",
-"Cuiaba Esporte Clube"
+"Cuiaba Esporte Clube",
+"Cuiabá Esporte Clube"
 ],
 28,
 "m"
@@ -27463,7 +27622,7 @@ null,
 ],
 [
 "Q297430",
-"S.S. Arezzo",
+"Arezzo",
 "ITA",
 2,
 [
@@ -27472,17 +27631,20 @@ null,
 "A.C. Arezzo",
 "AC Arezzo",
 "Arezzo Sports Society",
-"Società Sportiva Arezzo"
+"Società Sportiva Arezzo",
+"S.S. Arezzo"
 ],
 25,
 "m"
 ],
 [
 "Q297431",
-"Castel di Sangro Calcio",
+"Castel di Sangro",
 "ITA",
 1,
-[],
+[
+"Castel di Sangro Calcio"
+],
 10,
 "m"
 ],
@@ -27628,11 +27790,12 @@ null,
 ],
 [
 "Q2979808",
-"Club Atlético Independiente de La Chorrera",
+"Independiente de La Chorrera",
 "PAN",
 1,
 [
-"Independiente La Chorrera"
+"Independiente La Chorrera",
+"Club Atlético Independiente de La Chorrera"
 ],
 10,
 "m"
@@ -27648,10 +27811,12 @@ null,
 ],
 [
 "Q2979822",
-"Club Atlético San Telmo",
+"San Telmo",
 "ARG",
 1,
-[],
+[
+"Club Atlético San Telmo"
+],
 12,
 "m"
 ],
@@ -27792,7 +27957,7 @@ null,
 ],
 [
 "Q298217",
-"U.S. Avellino 1912",
+"Avellino 1912",
 "ITA",
 2,
 [
@@ -27800,7 +27965,8 @@ null,
 "U. S. Avellino",
 "U.S. Avellino",
 "Unione Sportiva Avellino",
-"US Avellino"
+"US Avellino",
+"U.S. Avellino 1912"
 ],
 37,
 "m"
@@ -27991,10 +28157,12 @@ null,
 ],
 [
 "Q2986008",
-"Esporte Clube São Bento",
+"São Bento",
 "BRA",
 1,
-[],
+[
+"Esporte Clube São Bento"
+],
 18,
 "m"
 ],
@@ -28237,11 +28405,12 @@ null,
 ],
 [
 "Q3022181",
-"Democrata Futebol Clube",
+"Democrata",
 "BRA",
 1,
 [
-"Democrata FC"
+"Democrata FC",
+"Democrata Futebol Clube"
 ],
 10,
 "m"
@@ -28434,11 +28603,12 @@ null,
 ],
 [
 "Q3050412",
-"Galícia Esporte Clube",
+"Galícia",
 "BRA",
 1,
 [
-"Galicia Esporte Clube"
+"Galicia Esporte Clube",
+"Galícia Esporte Clube"
 ],
 14,
 "m"
@@ -28468,39 +28638,46 @@ null,
 ],
 [
 "Q3058500",
-"Esporte Clube Internacional de Lages",
+"Internacional de Lages",
 "BRA",
 1,
-[],
+[
+"Esporte Clube Internacional de Lages"
+],
 10,
 "m"
 ],
 [
 "Q3058503",
-"Esporte Clube Comercial",
+"Comercial",
 "BRA",
 1,
 [
-"EC Comercial"
+"EC Comercial",
+"Esporte Clube Comercial"
 ],
 13,
 "m"
 ],
 [
 "Q3058513",
-"Esporte Clube Primeiro Passo Vitória da Conquista",
+"Primeiro Passo Vitória da Conquista",
 "BRA",
 1,
-[],
+[
+"Esporte Clube Primeiro Passo Vitória da Conquista"
+],
 13,
 "m"
 ],
 [
 "Q3058519",
-"Esporte Clube Águia Negra",
+"Águia Negra",
 "BRA",
 1,
-[],
+[
+"Esporte Clube Águia Negra"
+],
 13,
 "m"
 ],
@@ -28698,10 +28875,12 @@ null,
 ],
 [
 "Q3076549",
-"Universidad Central de Venezuela Fútbol Club",
+"Universidad Central de Venezuela",
 "VEN",
 1,
-[],
+[
+"Universidad Central de Venezuela Fútbol Club"
+],
 10,
 "m"
 ],
@@ -28823,11 +29002,12 @@ null,
 ],
 [
 "Q3089414",
-"US Chaouia",
+"Chaouia",
 "ALG",
 1,
 [
-"Union Sportive Chaouia"
+"Union Sportive Chaouia",
+"US Chaouia"
 ],
 10,
 "m"
@@ -28914,10 +29094,12 @@ null,
 ],
 [
 "Q309400",
-"US Boulogne",
+"Boulogne",
 "FRA",
 2,
-[],
+[
+"US Boulogne"
+],
 35,
 "m"
 ],
@@ -29312,11 +29494,12 @@ null,
 ],
 [
 "Q3150038",
-"Independência Futebol Clube",
+"Independência",
 "BRA",
 1,
 [
-"Independencia Futebol Clube"
+"Independencia Futebol Clube",
+"Independência Futebol Clube"
 ],
 10,
 "m"
@@ -29677,12 +29860,13 @@ null,
 ],
 [
 "Q324589",
-"Club Atlético Lanús",
+"Lanús",
 "ARG",
 2,
 [
 "Club Atletico Lanus",
-"Club Lanus"
+"Club Lanus",
+"Club Atlético Lanús"
 ],
 42,
 "m"
@@ -29859,11 +30043,12 @@ null,
 ],
 [
 "Q3277715",
-"Esporte Clube XV de Novembro",
+"XV de Novembro",
 "BRA",
 2,
 [
-"XV de Jaú"
+"XV de Jaú",
+"Esporte Clube XV de Novembro"
 ],
 11,
 "m"
@@ -29891,10 +30076,12 @@ null,
 ],
 [
 "Q3277878",
-"Audax São Paulo Esporte Clube",
+"Audax São Paulo",
 "BRA",
 1,
-[],
+[
+"Audax São Paulo Esporte Clube"
+],
 14,
 "m"
 ],
@@ -30222,11 +30409,12 @@ null,
 ],
 [
 "Q332636",
-"Envigado Fútbol Club",
+"Envigado",
 "COL",
 2,
 [
-"Envigado Futbol Club"
+"Envigado Futbol Club",
+"Envigado Fútbol Club"
 ],
 26,
 "m"
@@ -30395,10 +30583,12 @@ null,
 ],
 [
 "Q3345324",
-"Nova Iguaçu Futebol Clube",
+"Nova Iguaçu",
 "BRA",
 1,
-[],
+[
+"Nova Iguaçu Futebol Clube"
+],
 10,
 "m"
 ],
@@ -30557,7 +30747,7 @@ null,
 ],
 [
 "Q338285",
-"América Futebol Clube",
+"América",
 "BRA",
 3,
 [
@@ -30565,7 +30755,8 @@ null,
 "America Mineiro",
 "América Mineiro",
 "America-MG",
-"América-MG"
+"América-MG",
+"América Futebol Clube"
 ],
 30,
 "m"
@@ -30629,10 +30820,12 @@ null,
 ],
 [
 "Q3403436",
-"Princesa do Solimões Esporte Clube",
+"Princesa do Solimões",
 "BRA",
 1,
-[],
+[
+"Princesa do Solimões Esporte Clube"
+],
 11,
 "m"
 ],
@@ -30824,12 +31017,13 @@ null,
 ],
 [
 "Q3468767",
-"A.C. Gozzano",
+"Gozzano",
 "ITA",
 1,
 [
 "A.S.D.C. Gozzano",
-"Associazione Calcio Gozzano"
+"Associazione Calcio Gozzano",
+"A.C. Gozzano"
 ],
 10,
 "m"
@@ -30869,10 +31063,12 @@ null,
 ],
 [
 "Q3487431",
-"Sociedade Desportiva Serra Futebol Clube",
+"Sociedade Desportiva Serra",
 "BRA",
 1,
-[],
+[
+"Sociedade Desportiva Serra Futebol Clube"
+],
 10,
 "m"
 ],
@@ -30961,10 +31157,12 @@ null,
 ],
 [
 "Q3509867",
-"São Raimundo Esporte Clube",
+"São Raimundo",
 "BRA",
 1,
-[],
+[
+"São Raimundo Esporte Clube"
+],
 12,
 "m"
 ],
@@ -31032,10 +31230,12 @@ null,
 ],
 [
 "Q3542721",
-"A.C. Barnechea City",
+"Barnechea City",
 "CHI",
 1,
-[],
+[
+"A.C. Barnechea City"
+],
 12,
 "m"
 ],
@@ -31059,10 +31259,12 @@ null,
 ],
 [
 "Q3547648",
-"Ubiratan Esporte Clube",
+"Ubiratan",
 "BRA",
 1,
-[],
+[
+"Ubiratan Esporte Clube"
+],
 10,
 "m"
 ],
@@ -31086,31 +31288,36 @@ null,
 ],
 [
 "Q3550489",
-"US Avranches",
+"Avranches",
 "FRA",
 1,
-[],
+[
+"US Avranches"
+],
 12,
 "m"
 ],
 [
 "Q3550532",
-"US Concarneau",
+"Concarneau",
 "FRA",
 1,
 [
 "Union Sportive Concarnoise",
-"US Concarnoise"
+"US Concarnoise",
+"US Concarneau"
 ],
 21,
 "m"
 ],
 [
 "Q3550543",
-"US Ben Guerdane",
+"Ben Guerdane",
 "TUN",
 1,
-[],
+[
+"US Ben Guerdane"
+],
 32,
 "m"
 ],
@@ -31414,12 +31621,13 @@ null,
 ],
 [
 "Q369349",
-"US Orléans",
+"Orléans",
 "FRA",
 2,
 [
 "Orléans",
-"US Orleans"
+"US Orleans",
+"US Orléans"
 ],
 21,
 "m"
@@ -31507,11 +31715,12 @@ null,
 ],
 [
 "Q374069",
-"Avaí Futebol Clube",
+"Avaí",
 "BRA",
 2,
 [
-"Avai Futebol Clube"
+"Avai Futebol Clube",
+"Avaí Futebol Clube"
 ],
 39,
 "m"
@@ -31807,10 +32016,12 @@ null,
 ],
 [
 "Q3813348",
-"Comercial Futebol Clube",
+"Comercial",
 "BRA",
 1,
-[],
+[
+"Comercial Futebol Clube"
+],
 11,
 "m"
 ],
@@ -32533,10 +32744,12 @@ null,
 ],
 [
 "Q3933354",
-"Resende Futebol Clube",
+"Resende",
 "BRA",
 1,
-[],
+[
+"Resende Futebol Clube"
+],
 10,
 "m"
 ],
@@ -32592,13 +32805,14 @@ null,
 ],
 [
 "Q39604",
-"S.S. Maceratese 1922",
+"Maceratese 1922",
 "ITA",
 1,
 [
 "A.C. Maceratese",
 "Maceratese",
-"S.S. Maceratese"
+"S.S. Maceratese",
+"S.S. Maceratese 1922"
 ],
 13,
 "m"
@@ -32777,10 +32991,12 @@ null,
 ],
 [
 "Q4111327",
-"Vilhena Esporte Clube",
+"Vilhena",
 "BRA",
 1,
-[],
+[
+"Vilhena Esporte Clube"
+],
 10,
 "m"
 ],
@@ -32922,10 +33138,12 @@ null,
 ],
 [
 "Q4152511",
-"Gurupi Esporte Clube",
+"Gurupi",
 "BRA",
 1,
-[],
+[
+"Gurupi Esporte Clube"
+],
 10,
 "m"
 ],
@@ -33409,10 +33627,12 @@ null,
 ],
 [
 "Q430931",
-"A.C. Juvenes/Dogana",
+"Juvenes/Dogana",
 "SMR",
 1,
-[],
+[
+"A.C. Juvenes/Dogana"
+],
 26,
 "m"
 ],
@@ -33973,10 +34193,12 @@ null,
 ],
 [
 "Q455221",
-"US Tourcoing",
+"Tourcoing",
 "FRA",
 1,
-[],
+[
+"US Tourcoing"
+],
 10,
 "m"
 ],
@@ -34083,11 +34305,12 @@ null,
 ],
 [
 "Q459794",
-"Piacenza Calcio",
+"Piacenza",
 "ITA",
 3,
 [
-"Lupa Piacenza S.S.D."
+"Lupa Piacenza S.S.D.",
+"Piacenza Calcio"
 ],
 37,
 "m"
@@ -34151,13 +34374,14 @@ null,
 ],
 [
 "Q4647072",
-"Siracusa Calcio 1924",
+"Siracusa",
 "ITA",
 1,
 [
 "ASD SC Siracusa",
 "SC Siracusa",
-"Sport Club Siracusa"
+"Sport Club Siracusa",
+"Siracusa Calcio 1924"
 ],
 13,
 "m"
@@ -34637,7 +34861,7 @@ null,
 ],
 [
 "Q482262",
-"América Futebol Clube",
+"América",
 "BRA",
 1,
 [
@@ -34646,7 +34870,8 @@ null,
 "America Futebol Clube",
 "America de Natal",
 "América de Natal",
-"América-RN"
+"América-RN",
+"América Futebol Clube"
 ],
 22,
 "m"
@@ -35297,11 +35522,12 @@ null,
 ],
 [
 "Q492159",
-"US Créteil-Lusitanos",
+"Créteil-Lusitanos",
 "FRA",
 2,
 [
-"US Creteil-Lusitanos"
+"US Creteil-Lusitanos",
+"US Créteil-Lusitanos"
 ],
 24,
 "m"
@@ -35709,10 +35935,12 @@ null,
 ],
 [
 "Q5036028",
-"Capivariano Futebol Clube",
+"Capivariano",
 "BRA",
 1,
-[],
+[
+"Capivariano Futebol Clube"
+],
 10,
 "m"
 ],
@@ -35998,10 +36226,12 @@ null,
 ],
 [
 "Q513549",
-"Nacional Futebol Clube",
+"Nacional",
 "BRA",
 1,
-[],
+[
+"Nacional Futebol Clube"
+],
 15,
 "m"
 ],
@@ -36030,22 +36260,24 @@ null,
 ],
 [
 "Q5136479",
-"Clube Atlético Linense",
+"Atlético Linense",
 "BRA",
 1,
 [
-"Clube Atletico Linense"
+"Clube Atletico Linense",
+"Clube Atlético Linense"
 ],
 14,
 "m"
 ],
 [
 "Q5136486",
-"Clube Atlético Penapolense",
+"Atlético Penapolense",
 "BRA",
 1,
 [
-"Clube Atletico Penapolense"
+"Clube Atletico Penapolense",
+"Clube Atlético Penapolense"
 ],
 15,
 "m"
@@ -36352,10 +36584,12 @@ null,
 ],
 [
 "Q521360",
-"Paganese Calcio 1926",
+"Paganese",
 "ITA",
 1,
-[],
+[
+"Paganese Calcio 1926"
+],
 13,
 "m"
 ],
@@ -36396,10 +36630,12 @@ null,
 ],
 [
 "Q522566",
-"Brasiliense Futebol Clube",
+"Brasiliense",
 "BRA",
 2,
-[],
+[
+"Brasiliense Futebol Clube"
+],
 23,
 "m"
 ],
@@ -36463,10 +36699,12 @@ null,
 ],
 [
 "Q525573",
-"S.S. Murata",
+"Murata",
 "SMR",
 1,
-[],
+[
+"S.S. Murata"
+],
 23,
 "m"
 ],
@@ -37418,7 +37656,7 @@ null,
 ],
 [
 "Q5487437",
-"Club Atlético Mitre",
+"Mitre",
 "ARG",
 1,
 [
@@ -37426,7 +37664,8 @@ null,
 "CAM",
 "Atlético Mitre",
 "CA Mitre",
-"Mitre SdE"
+"Mitre SdE",
+"Club Atlético Mitre"
 ],
 10,
 "m"
@@ -37612,10 +37851,12 @@ null,
 ],
 [
 "Q55602896",
-"A.C. Milan Women",
+"Milan Women",
 "ITA",
 3,
-[],
+[
+"A.C. Milan Women"
+],
 21,
 "w"
 ],
@@ -37672,11 +37913,12 @@ null,
 ],
 [
 "Q557103",
-"São Bernardo Futebol Clube",
+"São Bernardo",
 "BRA",
 1,
 [
-"São Bernardo F.C."
+"São Bernardo F.C.",
+"São Bernardo Futebol Clube"
 ],
 15,
 "m"
@@ -38181,10 +38423,12 @@ null,
 ],
 [
 "Q576285",
-"Albacete Balompié",
+"Albacete",
 "ESP",
 3,
-[],
+[
+"Albacete Balompié"
+],
 46,
 "m"
 ],
@@ -39087,11 +39331,12 @@ null,
 ],
 [
 "Q598834",
-"Criciúma Esporte Clube",
+"Criciúma",
 "BRA",
 2,
 [
-"Criciuma Esporte Clube"
+"Criciuma Esporte Clube",
+"Criciúma Esporte Clube"
 ],
 33,
 "m"
@@ -39125,11 +39370,12 @@ null,
 ],
 [
 "Q59962",
-"Club Atlético Belgrano",
+"Belgrano",
 "ARG",
 2,
 [
-"Club Atletico Belgrano"
+"Club Atletico Belgrano",
+"Club Atlético Belgrano"
 ],
 29,
 "m"
@@ -39752,11 +39998,12 @@ null,
 ],
 [
 "Q609554",
-"A.C. Cuneo 1905 Olmo",
+"Cuneo 1905 Olmo",
 "ITA",
 1,
 [
-"Cuneo F.C. S.S.D."
+"Cuneo F.C. S.S.D.",
+"A.C. Cuneo 1905 Olmo"
 ],
 14,
 "m"
@@ -39827,10 +40074,12 @@ null,
 ],
 [
 "Q610621",
-"A.C. Carpi",
+"Carpi",
 "ITA",
 2,
-[],
+[
+"A.C. Carpi"
+],
 44,
 "m"
 ],
@@ -39876,11 +40125,12 @@ null,
 ],
 [
 "Q612015",
-"Ceilândia Esporte Clube",
+"Ceilândia",
 "BRA",
 1,
 [
-"Ceilandia Esporte Clube"
+"Ceilandia Esporte Clube",
+"Ceilândia Esporte Clube"
 ],
 11,
 "m"
@@ -40090,10 +40340,12 @@ null,
 ],
 [
 "Q617367",
-"Cianorte Futebol Clube",
+"Cianorte",
 "BRA",
 1,
-[],
+[
+"Cianorte Futebol Clube"
+],
 11,
 "m"
 ],
@@ -40335,10 +40587,12 @@ null,
 ],
 [
 "Q625237",
-"Aragua Fútbol Club",
+"Aragua",
 "VEN",
 1,
-[],
+[
+"Aragua Fútbol Club"
+],
 12,
 "m"
 ],
@@ -40797,13 +41051,14 @@ null,
 ],
 [
 "Q638882",
-"Trento Calcio 1921",
+"Trento",
 "ITA",
 1,
 [
 "AC Trento",
 "Trentino Calcio",
-"Trento Calcio"
+"Trento Calcio",
+"Trento Calcio 1921"
 ],
 13,
 "m"
@@ -41270,12 +41525,13 @@ null,
 ],
 [
 "Q646088",
-"Club Atletico All Boys",
+"All Boys",
 "ARG",
 1,
 [
 "All Boys",
-"Club All Boys"
+"Club All Boys",
+"Club Atletico All Boys"
 ],
 20,
 "m"
@@ -41329,12 +41585,13 @@ null,
 ],
 [
 "Q6463150",
-"Lorca Fútbol Club",
+"Lorca",
 "ESP",
 1,
 [
 "Lorca FC",
-"Lorca Futbol Club"
+"Lorca Futbol Club",
+"Lorca Fútbol Club"
 ],
 23,
 "m"
@@ -41483,11 +41740,12 @@ null,
 ],
 [
 "Q650365",
-"Carrarese Calcio",
+"Carrarese",
 "ITA",
 1,
 [
-"Carrarese Calcio S.r.l."
+"Carrarese Calcio S.r.l.",
+"Carrarese Calcio"
 ],
 22,
 "m"
@@ -41598,22 +41856,25 @@ null,
 ],
 [
 "Q652516",
-"Benevento Calcio",
+"Benevento",
 "ITA",
 2,
 [
 "Benevento FC",
-"Benevento Football Club"
+"Benevento Football Club",
+"Benevento Calcio"
 ],
 48,
 "m"
 ],
 [
 "Q652528",
-"Sobradinho Esporte Clube",
+"Sobradinho",
 "BRA",
 1,
-[],
+[
+"Sobradinho Esporte Clube"
+],
 10,
 "m"
 ],
@@ -41673,11 +41934,12 @@ null,
 ],
 [
 "Q655036",
-"U.S. Viterbese 1908",
+"Viterbese 1908",
 "ITA",
 1,
 [
-"A.S. Viterbese Calcio"
+"A.S. Viterbese Calcio",
+"U.S. Viterbese 1908"
 ],
 17,
 "m"
@@ -41879,11 +42141,12 @@ null,
 ],
 [
 "Q660764",
-"Clube Atlético Juventus",
+"Atlético Juventus",
 "BRA",
 2,
 [
-"Clube Atletico Juventus"
+"Clube Atletico Juventus",
+"Clube Atlético Juventus"
 ],
 19,
 "m"
@@ -41925,23 +42188,26 @@ null,
 ],
 [
 "Q6630",
-"Ascoli Calcio 1898",
+"Ascoli",
 "ITA",
 3,
 [
 "Ascoli Calcio",
 "Ascoli Football Club",
-"Ascoli Picchio"
+"Ascoli Picchio",
+"Ascoli Calcio 1898"
 ],
 46,
 "m"
 ],
 [
 "Q663263",
-"Sinop Futebol Clube",
+"Sinop",
 "BRA",
 1,
-[],
+[
+"Sinop Futebol Clube"
+],
 11,
 "m"
 ],
@@ -42039,7 +42305,7 @@ null,
 ],
 [
 "Q6651",
-"Brescia Calcio",
+"Brescia",
 "ITA",
 3,
 [
@@ -42047,7 +42313,8 @@ null,
 "B.S.F.C.",
 "Brescia F.C.",
 "Brescia FC",
-"Brescia Football Club"
+"Brescia Football Club",
+"Brescia Calcio"
 ],
 55,
 "m"
@@ -42516,11 +42783,12 @@ null,
 ],
 [
 "Q671621",
-"Operário Futebol Clube",
+"Operário",
 "BRA",
 1,
 [
-"Operario Futebol Clube"
+"Operario Futebol Clube",
+"Operário Futebol Clube"
 ],
 18,
 "m"
@@ -42549,12 +42817,13 @@ null,
 ],
 [
 "Q6721",
-"U.S. Grosseto 1912",
+"Grosseto 1912",
 "ITA",
 2,
 [
 "U.S. Grosseto F.C.",
-"Unione Sportiva Grosseto"
+"Unione Sportiva Grosseto",
+"U.S. Grosseto 1912"
 ],
 27,
 "m"
@@ -42662,11 +42931,12 @@ null,
 ],
 [
 "Q674632",
-"Ypiranga Futebol Clube",
+"Ypiranga",
 "BRA",
 1,
 [
-"Ypiranga de Erechim"
+"Ypiranga de Erechim",
+"Ypiranga Futebol Clube"
 ],
 14,
 "m"
@@ -42684,10 +42954,12 @@ null,
 ],
 [
 "Q6748",
-"S.S. Juve Stabia",
+"Juve Stabia",
 "ITA",
 2,
-[],
+[
+"S.S. Juve Stabia"
+],
 35,
 "m"
 ],
@@ -42724,12 +42996,13 @@ null,
 ],
 [
 "Q6767",
-"US Livorno 1915",
+"Livorno 1915",
 "ITA",
 3,
 [
 "U.S. Livorno",
-"US Livorno"
+"US Livorno",
+"US Livorno 1915"
 ],
 52,
 "m"
@@ -43202,10 +43475,12 @@ null,
 ],
 [
 "Q692646",
-"Club Atlético Banfield",
+"Banfield",
 "ARG",
 3,
-[],
+[
+"Club Atlético Banfield"
+],
 39,
 "m"
 ],
@@ -43712,10 +43987,12 @@ null,
 ],
 [
 "Q7011361",
-"Esporte Clube Água Santa",
+"Água Santa",
 "BRA",
 1,
-[],
+[
+"Esporte Clube Água Santa"
+],
 10,
 "m"
 ],
@@ -45139,11 +45416,12 @@ null,
 ],
 [
 "Q742685",
-"San Marino Calcio",
+"San Marino",
 "SMR",
 1,
 [
-"Victor San Marino"
+"Victor San Marino",
+"San Marino Calcio"
 ],
 24,
 "m"
@@ -45184,10 +45462,12 @@ null,
 ],
 [
 "Q744555",
-"Club Atlético Nueva Chicago",
+"Nueva Chicago",
 "ARG",
 1,
-[],
+[
+"Club Atlético Nueva Chicago"
+],
 20,
 "m"
 ],
@@ -45242,10 +45522,12 @@ null,
 ],
 [
 "Q746206",
-"S.S. Pennarossa",
+"Pennarossa",
 "SMR",
 1,
-[],
+[
+"S.S. Pennarossa"
+],
 21,
 "m"
 ],
@@ -45385,10 +45667,12 @@ null,
 ],
 [
 "Q749603",
-"São José Esporte Clube",
+"São José",
 "BRA",
 1,
-[],
+[
+"São José Esporte Clube"
+],
 15,
 "m"
 ],
@@ -45883,11 +46167,12 @@ null,
 ],
 [
 "Q759482",
-"US Cremonese",
+"Cremonese",
 "ITA",
 3,
 [
-"Unione Sportiva Cremonese"
+"Unione Sportiva Cremonese",
+"US Cremonese"
 ],
 48,
 "m"
@@ -45982,10 +46267,12 @@ null,
 ],
 [
 "Q762353",
-"Esporte Clube Novo Hamburgo",
+"Novo Hamburgo",
 "BRA",
 2,
-[],
+[
+"Esporte Clube Novo Hamburgo"
+],
 15,
 "m"
 ],
@@ -46078,10 +46365,12 @@ null,
 ],
 [
 "Q768225",
-"Clube Atlético do Porto",
+"Atlético do Porto",
 "BRA",
 1,
-[],
+[
+"Clube Atlético do Porto"
+],
 10,
 "m"
 ],
@@ -46096,7 +46385,7 @@ null,
 ],
 [
 "Q768253",
-"Club de Fútbol Monterrey",
+"Monterrey",
 "MEX",
 3,
 [
@@ -46104,7 +46393,8 @@ null,
 "Albiazúles",
 "C.F. Monterrey",
 "Rayados de Monterrey",
-"Rayados"
+"Rayados",
+"Club de Fútbol Monterrey"
 ],
 47,
 "m"
@@ -46300,10 +46590,12 @@ null,
 ],
 [
 "Q773360",
-"US Hostert",
+"Hostert",
 "LUX",
 1,
-[],
+[
+"US Hostert"
+],
 14,
 "m"
 ],
@@ -46473,11 +46765,12 @@ null,
 ],
 [
 "Q7811956",
-"Tocantinópolis Esporte Clube",
+"Tocantinópolis",
 "BRA",
 1,
 [
-"Tocantinopolis Esporte Clube"
+"Tocantinopolis Esporte Clube",
+"Tocantinópolis Esporte Clube"
 ],
 13,
 "m"
@@ -46871,10 +47164,12 @@ null,
 ],
 [
 "Q799185",
-"US Luzenac",
+"Luzenac",
 "FRA",
 1,
-[],
+[
+"US Luzenac"
+],
 17,
 "m"
 ],
@@ -47019,10 +47314,12 @@ null,
 ],
 [
 "Q80722063",
-"Club Atlético Palmaflor",
+"Palmaflor",
 "BOL",
 1,
-[],
+[
+"Club Atlético Palmaflor"
+],
 10,
 "m"
 ],
@@ -47084,11 +47381,12 @@ null,
 ],
 [
 "Q80886",
-"Club Atlético Tigre",
+"Tigre",
 "ARG",
 2,
 [
-"Club Atletico Tigre"
+"Club Atletico Tigre",
+"Club Atlético Tigre"
 ],
 32,
 "m"
@@ -47391,12 +47689,13 @@ null,
 ],
 [
 "Q816779",
-"Goiás Esporte Clube",
+"Goiás",
 "BRA",
 3,
 [
 "Goias E.C.",
-"Goiás E.C."
+"Goiás E.C.",
+"Goiás Esporte Clube"
 ],
 37,
 "m"
@@ -47627,10 +47926,12 @@ null,
 ],
 [
 "Q8250768",
-"Bonsucesso Futebol Clube",
+"Bonsucesso",
 "BRA",
 1,
-[],
+[
+"Bonsucesso Futebol Clube"
+],
 13,
 "m"
 ],
@@ -48020,23 +48321,26 @@ null,
 ],
 [
 "Q8416",
-"Novara Calcio",
+"Novara",
 "ITA",
 2,
 [
 "Novara F.C.",
 "Novara FC",
-"Novara Football Club"
+"Novara Football Club",
+"Novara Calcio"
 ],
 44,
 "m"
 ],
 [
 "Q8428",
-"Calcio Padova",
+"Padova",
 "ITA",
 3,
-[],
+[
+"Calcio Padova"
+],
 41,
 "m"
 ],
@@ -48123,12 +48427,13 @@ null,
 ],
 [
 "Q845043",
-"Frosinone Calcio",
+"Frosinone",
 "ITA",
 2,
 [
 "Frosinone FC",
-"Frosinone Football Club"
+"Frosinone Football Club",
+"Frosinone Calcio"
 ],
 54,
 "m"
@@ -48334,12 +48639,13 @@ null,
 ],
 [
 "Q847587",
-"U.S. Salernitana 1919",
+"Salernitana 1919",
 "ITA",
 3,
 [
 "Salernitana FC",
-"Salernitana Football Club"
+"Salernitana Football Club",
+"U.S. Salernitana 1919"
 ],
 48,
 "m"
@@ -48926,26 +49232,28 @@ null,
 ],
 [
 "Q8603",
-"US Sassuolo Calcio",
+"Sassuolo",
 "ITA",
 3,
 [
 "Sassuolo",
 "Sassuolo Calcio",
-"U.S. Sassuolo Calcio"
+"U.S. Sassuolo Calcio",
+"US Sassuolo Calcio"
 ],
 71,
 "m"
 ],
 [
 "Q8615",
-"Spezia Calcio",
+"Spezia",
 "ITA",
 3,
 [
 "A.C. Spezia",
 "AC Spezia",
-"Foot-Ball Club Spezia"
+"Foot-Ball Club Spezia",
+"Spezia Calcio"
 ],
 57,
 "m"
@@ -48975,11 +49283,12 @@ null,
 ],
 [
 "Q8623",
-"Ternana Calcio",
+"Ternana",
 "ITA",
 2,
 [
-"Ternana Unicusano Calcio"
+"Ternana Unicusano Calcio",
+"Ternana Calcio"
 ],
 35,
 "m"
@@ -49034,12 +49343,13 @@ null,
 ],
 [
 "Q8633",
-"Varese Calcio",
+"Varese",
 "ITA",
 2,
 [
 "Varese Calcio S.S.D.",
-"Città di Varese"
+"Città di Varese",
+"Varese Calcio"
 ],
 33,
 "m"
@@ -49073,14 +49383,15 @@ null,
 ],
 [
 "Q8648",
-"Lanciano Calcio 1920",
+"Lanciano",
 "ITA",
 1,
 [
 "Lanciano Calcio",
 "S.S. Lanciano Calcio",
 "SS Lanciano Calcio",
-"Virtus Lanciano"
+"Virtus Lanciano",
+"Lanciano Calcio 1920"
 ],
 15,
 "m"
@@ -49142,12 +49453,13 @@ null,
 ],
 [
 "Q86729529",
-"Amazonas Futebol Clube",
+"Amazonas",
 "BRA",
 1,
 [
 "Amazonas",
-"Amazonas FC"
+"Amazonas FC",
+"Amazonas Futebol Clube"
 ],
 12,
 "m"
@@ -49348,7 +49660,7 @@ null,
 ],
 [
 "Q8723",
-"Real Betis Balompié",
+"Real Betis",
 "ESP",
 4,
 [
@@ -49356,17 +49668,20 @@ null,
 "balompédicos",
 "Real Betis",
 "Real Betis football",
-"Real Betis Soccer"
+"Real Betis Soccer",
+"Real Betis Balompié"
 ],
 77,
 "m"
 ],
 [
 "Q872702",
-"Montevideo Wanderers Fútbol Club",
+"Montevideo Wanderers",
 "URU",
 2,
-[],
+[
+"Montevideo Wanderers Fútbol Club"
+],
 35,
 "m"
 ],
@@ -49808,12 +50123,13 @@ null,
 ],
 [
 "Q910453",
-"Esporte Clube Juventude",
+"Juventude",
 "BRA",
 3,
 [
 "E.C. Juventude",
-"EC Juventude"
+"EC Juventude",
+"Esporte Clube Juventude"
 ],
 38,
 "m"
@@ -49864,10 +50180,12 @@ null,
 ],
 [
 "Q913041",
-"Calcio Portogruaro Summaga",
+"Portogruaro Summaga",
 "ITA",
 1,
-[],
+[
+"Calcio Portogruaro Summaga"
+],
 15,
 "m"
 ],
@@ -49931,10 +50249,12 @@ null,
 ],
 [
 "Q917145",
-"A.C. Virtus",
+"Virtus",
 "SMR",
 1,
-[],
+[
+"A.C. Virtus"
+],
 27,
 "m"
 ],
@@ -50040,10 +50360,12 @@ null,
 ],
 [
 "Q919695",
-"Boa Esporte Clube",
+"Boa",
 "BRA",
 1,
-[],
+[
+"Boa Esporte Clube"
+],
 19,
 "m"
 ],
@@ -50144,11 +50466,12 @@ null,
 ],
 [
 "Q922496",
-"Club Atlético San Isidro",
+"San Isidro",
 "ARG",
 1,
 [
-"CASI san isidro"
+"CASI san isidro",
+"Club Atlético San Isidro"
 ],
 11,
 "m"
@@ -50285,10 +50608,12 @@ null,
 ],
 [
 "Q926582",
-"S.S. Cosmos",
+"Cosmos",
 "SMR",
 1,
-[],
+[
+"S.S. Cosmos"
+],
 20,
 "m"
 ],
@@ -50852,11 +51177,12 @@ null,
 ],
 [
 "Q944876",
-"Calcio Lecco 1912",
+"Lecco 1912",
 "ITA",
 2,
 [
-"Lecco Calcio"
+"Lecco Calcio",
+"Calcio Lecco 1912"
 ],
 26,
 "m"
@@ -51104,11 +51430,12 @@ null,
 ],
 [
 "Q96045907",
-"Mazatlán Fútbol Club",
+"Mazatlán",
 "MEX",
 2,
 [
-"Mazatlán Futbol Club"
+"Mazatlán Futbol Club",
+"Mazatlán Fútbol Club"
 ],
 19,
 "m"
@@ -51233,10 +51560,12 @@ null,
 ],
 [
 "Q966183",
-"Oeste Futebol Clube",
+"Oeste",
 "BRA",
 1,
-[],
+[
+"Oeste Futebol Clube"
+],
 16,
 "m"
 ],
@@ -51305,10 +51634,12 @@ null,
 ],
 [
 "Q969912",
-"Santarcangelo Calcio",
+"Santarcangelo",
 "ITA",
 1,
-[],
+[
+"Santarcangelo Calcio"
+],
 10,
 "m"
 ],
@@ -51343,11 +51674,12 @@ null,
 ],
 [
 "Q971490",
-"Club Atlético Aldosivi",
+"Aldosivi",
 "ARG",
 2,
 [
-"Aldosivi"
+"Aldosivi",
+"Club Atlético Aldosivi"
 ],
 19,
 "m"
@@ -51527,12 +51859,13 @@ null,
 ],
 [
 "Q98921",
-"Ipatinga Futebol Clube",
+"Ipatinga",
 "BRA",
 1,
 [
 "Betim Esporte Clube",
-"Ipatinga Esporte Clube"
+"Ipatinga Esporte Clube",
+"Ipatinga Futebol Clube"
 ],
 19,
 "m"
@@ -51605,10 +51938,12 @@ null,
 ],
 [
 "Q994918",
-"A.S.D. Gallipoli Calcio",
+"A.S.D. Gallipoli",
 "ITA",
 1,
-[],
+[
+"A.S.D. Gallipoli Calcio"
+],
 16,
 "m"
 ],

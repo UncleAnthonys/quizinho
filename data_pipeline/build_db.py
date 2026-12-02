@@ -621,7 +621,9 @@ def hat_trick_rosters(hat_tricks, players) -> dict:
         for club in want:
             for title, qid in fetched.get(club, []):
                 if qid and qid in by_qid:
-                    ids[club].add(by_qid[qid])
+                    # A player we have a career for: his career decides. The
+                    # category also lists youth and trialists (Beckham is in
+                    # Tottenham's - he was only at their school of excellence).
                     continue
                 xid = f"x:{qid or title}"
                 names.setdefault(xid, re.sub(r"\s*\(.*?\)\s*$", "", title).strip())

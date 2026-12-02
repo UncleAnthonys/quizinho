@@ -83,8 +83,11 @@ FIFA = {
 }
 LOAN = {"Q2914547"}  # loan (19,700 uses in the dump; other acquisition codes are transfers)
 # Formal bits to strip from club names for display ("AFC Ajax" -> "Ajax").
-CLUB_PREFIX = re.compile(r"^(P\.?F\.?C\.?|F\.?C\.?|A\.?F\.?C\.?|C\.?F\.?|S\.?L\.?|SV|S\.?S\.?C\.?|R\.?C\.?D\.?|K\.?R\.?C\.?|E\.?C\.?|S\.?C\.?) ")
-CLUB_SUFFIX = re.compile(r" (F\.?C\.?|A\.?F\.?C\.?|C\.?F\.?|S\.?C\.?|E\.?C\.?|FBPA|Club de F[úu]tbol|Football Club|K\.?V\.?|S\.?A\.?D\.?)$")
+CLUB_PREFIX = re.compile(r"^(P\.?F\.?C\.?|F\.?C\.?|A\.?F\.?C\.?|C\.?F\.?|S\.?L\.?|SV|S\.?S\.?C\.?|R\.?C\.?D\.?|K\.?R\.?C\.?|E\.?C\.?|S\.?C\.?"
+                         r"|A\.C\.|S\.S\.|U\.?S\.?|Club Atl[ée]tico|Clube(?= Atl)|Club de F[úu]tbol|Esporte Clube|Calcio|TSG 1899) ")
+# "Real Betis Balompié" -> "Real Betis", "Cagliari Calcio" -> "Cagliari", "Parma Calcio 1913" -> "Parma".
+CLUB_SUFFIX = re.compile(r" (F\.?C\.?|A\.?F\.?C\.?|C\.?F\.?|S\.?C\.?|E\.?C\.?|FBPA|Club de F[úu]tbol|Football Club|K\.?V\.?|S\.?A\.?D\.?"
+                         r"|Balompi[ée]|Calcio(?: \d{4})?|(?:Esporte )?Futebol Clube|Esporte Clube|F[úu]tbol Club)$")
 POSITION_CODES = [
     ("goalkeeper", "GK"), ("centre-back", "CB"), ("center back", "CB"), ("full-back", "FB"), ("fullback", "FB"),
     ("wing-back", "WB"), ("defender", "DF"), ("defensive midfielder", "DM"), ("attacking midfielder", "AM"),
@@ -510,6 +513,14 @@ def main() -> int:
         if women:
             short = f"{short} Women"  # "Arsenal W.F.C." -> "Arsenal Women", never just "Arsenal"
         keep_clubs[cid] = {**c, "name": short, "formal": name, "women": women}
+    # A short name that's another club's too ("Arsenal Fútbol Club" -> "Arsenal")
+    # keeps its full name.
+    taken = defaultdict(int)
+    for c in keep_clubs.values():
+        taken[c["name"]] += 1
+    for c in keep_clubs.values():
+        if taken[c["name"]] > 1 and c["name"] != c["formal"]:
+            c["name"] = c["formal"]
 
     # ---- spells -----------------------------------------------------------
     # The senior national team each player represented: the nationality a
