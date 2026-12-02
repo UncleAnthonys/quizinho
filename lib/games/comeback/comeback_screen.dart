@@ -640,7 +640,8 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         ]),
       ),
       const SizedBox(height: 14),
-      Text('NEXT ATTACK: ${m.nextKind.label}', textAlign: TextAlign.center, style: AppText.headline(26, color: Palette.gold)),
+      Text(m.keeperUpOffered ? 'NEXT ATTACK: ${m.nextKind.label} · KEEPER UP: CLUB CONNECTIONS' : 'NEXT ATTACK: ${m.nextKind.label}',
+          textAlign: TextAlign.center, style: AppText.headline(m.keeperUpOffered ? 20 : 26, color: Palette.gold)),
       const SizedBox(height: 6),
       // Injury time and not winning: one last throw of the dice.
       if (m.keeperUpOffered) _routeCard(AttackRoute.keeperUp, Palette.gold, filled: true),

@@ -19,7 +19,8 @@ enum AttackRoute {
   routeOne('ROUTE ONE', 'Hard questions. A correct answer = GOAL. Miss and you face a hard save.', Difficulty.hard, 2, 2 / 3),
 
   /// The last throw of the dice, after 90 when you're not winning.
-  keeperUp('KEEPER UP FOR THE CORNER', 'One very hard question. Get it: GOAL. Miss: they score in the empty net.',
+  keeperUp('KEEPER UP FOR THE CORNER',
+      'One very hard Club Connections question. Get it: GOAL. Miss: they score in the empty net.',
       Difficulty.hard, 0, 1.0);
 
   /// The three you choose from every attack (Keeper Up is offered on its own).
