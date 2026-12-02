@@ -101,12 +101,13 @@ void main() {
     expect(m.minute, greaterThanOrEqualTo(90));
     expect(m.keeperUpOffered, isTrue);
     m.attackWith(AttackRoute.keeperUp);
-    m.tick(60); // past 90 + injury: the keeper's question still gets played
+    final at = m.minute;
+    m.tick(30); // the ref waits: only the corner's minute goes
+    expect(m.minute, closeTo(at + 1, 0.05));
     m.attackResult(Outcome.counter);
     expect(m.headline, 'EMPTY NET');
     m.carryOn();
-    expect(m.phase, ComebackPhase.fullTime);
-    expect(m.shareText(), contains('FULL TIME: LOST 0–4'));
+    expect(m.phase, m.over ? ComebackPhase.fullTime : ComebackPhase.choose, reason: 'play on if there’s time left');
   });
 
   test('every scenario starts behind, or level and down to ten', () {

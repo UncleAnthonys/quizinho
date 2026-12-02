@@ -872,7 +872,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
             _ when m.nextIsCorner => 'Take the penalty',
             _ when m.midMove => 'Next pass',
             _ when m.nextIsSave => 'Make the save',
-            _ => m.over || m.lastKick ? 'Full time' : 'Next attack',
+            _ => m.over ? 'Full time' : 'Next attack',
           },
           onPressed: _carryOn,
         ),

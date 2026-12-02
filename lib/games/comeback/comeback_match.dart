@@ -21,7 +21,7 @@ enum AttackRoute {
   /// The last throw of the dice, after 90 when you're not winning.
   keeperUp('KEEPER UP FOR THE CORNER',
       'The ref waits - no clock, 20 seconds. One very hard Club Connections question. Get it: GOAL. Miss: they score in the empty net.',
-      Difficulty.hard, 0, 1.0);
+      Difficulty.hard, 1, 1.0);
 
   /// The three you choose from every attack (Keeper Up is offered on its own).
   static const normal = [buildUp, quick, routeOne];
@@ -421,7 +421,11 @@ class ComebackMatch extends ChangeNotifier {
 
   /// After the outcome screen: a corner, a save to make, or the next attack.
   void carryOn() {
-    if (_lastKick) return _whistle(); // Keeper Up was the last kick
+    if (_lastKick) {
+      // Played on if there's injury time left - otherwise that's full time.
+      _lastKick = false;
+      return _next();
+    }
     final o = lastOutcome;
     if (_penalty && phase == ComebackPhase.outcome) {
       _penalty = false;
