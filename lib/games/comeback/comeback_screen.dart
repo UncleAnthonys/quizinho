@@ -543,7 +543,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
   /// The day's two rules worth knowing, always in view while you answer.
   Widget _tip() => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        child: Text('⏱ Quick answers save time · ⭐ Rare/top answers add more injury time',
+        child: Text('⏱ Quick answers save time\n⭐ Rare/top answers add more injury time',
             textAlign: TextAlign.center, style: AppText.label(13, color: Palette.text)),
       );
 
