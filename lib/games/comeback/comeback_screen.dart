@@ -356,7 +356,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
                 AttackKind.top10 => 'Top 3 answer',
                 AttackKind.hatTrick => 'All three clubs',
                 AttackKind.career => 'Named on the first club',
-                _ => 'Star answer',
+                _ => 'Top answer',
               }
             : 'Rare name');
         if (keeper) _logKeeperUp(q, m.lastOutcome == Outcome.goal);
@@ -543,7 +543,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
   /// The day's two rules worth knowing, always in view while you answer.
   Widget _tip() => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        child: Text('⏱ Quick answers save time · ⭐ Star answers add injury time',
+        child: Text('⏱ Quick answers save time · ⭐ Rare/top answers add more injury time',
             textAlign: TextAlign.center, style: AppText.label(13, color: Palette.text)),
       );
 
@@ -578,7 +578,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         'ROUTE ONE: hard questions. A correct answer is a goal.',
         'Miss on a Quick Attack or Route One and they counter - make the save or they score.',
         'The clock runs while you answer: quick answers mean more attacks before 90.',
-        '⭐ Star answers - a rare name, a top 3 answer, all three clubs, a career named on the first club - add 2 minutes of injury time.',
+        '⭐ Rare/top answers - a rare name, a top 3 answer, all three clubs, a career named on the first club - add 2 minutes of injury time.',
         'Not winning in injury time? Send the KEEPER UP for one last, very hard question.',
         'Everyone gets the same questions today - compare with your mates.',
       ])

@@ -341,7 +341,7 @@ class ComebackMatch extends ChangeNotifier {
   /// (goal/bigChance), half right (possession: one Hat-Trick club) or wrong
   /// (counter). [rare] / [perfect]: a rare right answer, or the best there is
   /// - it adds injury time. The route decides what a right answer is worth.
-  void attackResult(Outcome o, {bool rare = false, bool perfect = false, String? answer, String star = 'Star answer'}) {
+  void attackResult(Outcome o, {bool rare = false, bool perfect = false, String? answer, String star = 'Top answer'}) {
     _settle();
     if (_lastKick) return _keeperUpResult(o == Outcome.goal || o == Outcome.bigChance, answer);
     final right = o == Outcome.goal || o == Outcome.bigChance;
