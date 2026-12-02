@@ -206,8 +206,8 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         return _Question(
           kind: kind,
           id: set0.id,
-          ask: 'NAME A PLAYER WHO PLAYED FOR ALL 3',
-          scoring: '2 OF THE 3 COUNTS · ALL 3 IS RARE',
+          ask: 'NAME A PLAYER WHO PLAYED FOR AT LEAST 2 OF THESE CLUBS',
+          scoring: '⭐ ALL 3',
           view: (_, compact) => HatTrickCard(clubs: names, compact: compact),
           answers: () {
             final names = [for (final id in set.heroes) (index.byId(id)?.name ?? id)]..sort();
@@ -234,8 +234,8 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         return _Question(
           kind: kind,
           id: c.id,
-          ask: 'NAME A PLAYER WHO PLAYED FOR BOTH',
-          scoring: 'ANY RIGHT NAME · AN OBSCURE ONE IS RARE',
+          ask: 'NAME A PLAYER WHO PLAYED FOR BOTH CLUBS',
+          scoring: '⭐ A RARE NAME',
           view: (_, compact) => ClubsCard(a: c.clubA.name, b: c.clubB.name, compact: compact),
           answers: () => (
                 c.answerIds.length == 1 ? 'THE ONLY ANSWER' : '${c.answerIds.length} RIGHT ANSWERS',
@@ -255,7 +255,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           kind: kind,
           id: list.id,
           ask: list.prompt.toUpperCase(),
-          scoring: 'NAME ANY OF THE TOP 10 · TOP 3 IS RARE',
+          scoring: 'NAME ANY OF THE TOP 10 · ⭐ A TOP 3 ANSWER',
           view: (_, __) => const SizedBox.shrink(), // the ask is the question
           answers: () => ('THE TEN', [for (final e in list.entries) '${e.rank}. ${e.name}']),
           index: base,
@@ -274,8 +274,8 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         return _Question(
           kind: kind,
           id: cp.id,
-          ask: 'WHO’S THIS?',
-          scoring: 'A NEW CLUB EVERY 3 SECONDS · FIRST CLUB IS RARE',
+          ask: 'WHOSE CAREER IS THIS?',
+          scoring: 'A NEW CLUB EVERY 3 SECONDS · ⭐ NAME HIM ON THE FIRST CLUB',
           view: (t, compact) => CareerTrail(spells: cp.spells, shown: shown(t), highlight: shown(t) - 1, maxHeight: compact ? 90 : 220),
           answers: () => ('IT WAS', [cp.player.name]),
           index: base,
@@ -296,8 +296,8 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         return _Question(
           kind: kind,
           id: match.id,
-          ask: 'NAME A MISSING PLAYER',
-          scoring: 'ANY RIGHT NAME · AN OBSCURE ONE IS RARE',
+          ask: 'NAME A PLAYER MISSING FROM THIS XI',
+          scoring: '⭐ A RARE NAME',
           view: (_, compact) => _MissingXi(match: match, hidden: hidden, compact: compact),
           answers: () => (
                 'THE MISSING MEN',
@@ -351,7 +351,14 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       case ComebackPhase.attack:
         final (o, rare, perfect) = q!.judge(p, m.answerSeconds);
         final keeper = m.lastKick;
-        m.attackResult(o, rare: rare, perfect: perfect, answer: p.name);
+        m.attackResult(o, rare: rare, perfect: perfect, answer: p.name, star: perfect
+            ? switch (q.kind) {
+                AttackKind.top10 => 'Top 3 answer',
+                AttackKind.hatTrick => 'All three clubs',
+                AttackKind.career => 'Named on the first club',
+                _ => 'Star answer',
+              }
+            : 'Rare name');
         if (keeper) _logKeeperUp(q, m.lastOutcome == Outcome.goal);
         final missed = o == Outcome.counter || o == Outcome.possession;
         _reveal = missed ? q.answers() : null;
@@ -466,7 +473,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
     if (d == 1) return const ['IN FRONT!', 'What a turnaround!', 'They’re ahead!'];
     return const ['Rubbing it in!', 'Another one!', 'This is a rout!', 'Cruising now.'];
   }
-  static const _cornerLines = ['PENALTY!', 'He’s brought him down!', 'Straight to the spot!', 'Clumsy - penalty!'];
+  static const _cornerLines = ['He’s brought him down!', 'Straight to the spot!', 'Clumsy challenge!', 'The ref points to the spot!'];
   static const _passLines = ['Lovely ball.', 'Keep it moving!', 'Patient. Probing.', 'Tiki-taka!'];
   static const _possessionLines = ['Patient. Too patient?', 'Keeping it - but the clock’s ticking.', 'Sideways and backwards.'];
   static const _counterLines = ['Caught on the break!', 'Lost it - they’re away!', 'Big trouble at the back!'];
@@ -536,7 +543,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
   /// The day's two rules worth knowing, always in view while you answer.
   Widget _tip() => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        child: Text('⏱ Quick answers save time · 💎 Rare answers add more injury time',
+        child: Text('⏱ Quick answers save time · ⭐ Star answers add injury time',
             textAlign: TextAlign.center, style: AppText.label(13, color: Palette.text)),
       );
 
@@ -571,7 +578,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         'ROUTE ONE: hard questions. A correct answer is a goal.',
         'Miss on a Quick Attack or Route One and they counter - make the save or they score.',
         'The clock runs while you answer: quick answers mean more attacks before 90.',
-        'A rare correct answer adds 2 minutes of injury time.',
+        '⭐ Star answers - a rare name, a top 3 answer, all three clubs, a career named on the first club - add 2 minutes of injury time.',
         'Not winning in injury time? Send the KEEPER UP for one last, very hard question.',
         'Everyone gets the same questions today - compare with your mates.',
       ])
@@ -647,6 +654,13 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       const SizedBox(height: 14),
       Text(m.keeperUpOffered ? 'NEXT ATTACK: ${m.nextKind.label} · KEEPER UP: CLUB CONNECTIONS' : 'NEXT ATTACK: ${m.nextKind.label}',
           textAlign: TextAlign.center, style: AppText.headline(m.keeperUpOffered ? 20 : 26, color: Palette.gold)),
+      // The first pick: the one thing worth knowing before you choose.
+      if (m.attackNo == 0)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
+          child: Text('Easy questions alone won’t complete the comeback - you’ll need medium and hard ones too.',
+              textAlign: TextAlign.center, style: AppText.label(13, color: Palette.text)),
+        ),
       const SizedBox(height: 6),
       // Injury time and not winning: one last throw of the dice.
       if (m.keeperUpOffered) _routeCard(AttackRoute.keeperUp, Palette.gold, filled: true),
@@ -701,10 +715,10 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
     };
     if (q == null && pair == null) return const SizedBox.shrink();
     final (label, ask, scoring) = switch (m.phase) {
-      ComebackPhase.corner => ('🎯 PENALTY', 'NAME A PLAYER WHO PLAYED FOR BOTH', 'A CORRECT ANSWER = GOAL'),
+      ComebackPhase.corner => ('🎯 PENALTY', 'NAME A PLAYER WHO PLAYED FOR BOTH CLUBS', 'A CORRECT ANSWER = GOAL'),
       ComebackPhase.defend => (
           m.scenario.tenMen && m.attackNo == 0 ? '🟥 TEN MEN · MAKE THE SAVE' : '🧤 MAKE THE SAVE',
-          'NAME A PLAYER WHO PLAYED FOR BOTH',
+          'NAME A PLAYER WHO PLAYED FOR BOTH CLUBS',
           'MISS IT AND THEY SCORE',
         ),
       _ when m.route == AttackRoute.keeperUp =>

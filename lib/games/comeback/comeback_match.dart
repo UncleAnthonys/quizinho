@@ -341,7 +341,7 @@ class ComebackMatch extends ChangeNotifier {
   /// (goal/bigChance), half right (possession: one Hat-Trick club) or wrong
   /// (counter). [rare] / [perfect]: a rare right answer, or the best there is
   /// - it adds injury time. The route decides what a right answer is worth.
-  void attackResult(Outcome o, {bool rare = false, bool perfect = false, String? answer}) {
+  void attackResult(Outcome o, {bool rare = false, bool perfect = false, String? answer, String star = 'Star answer'}) {
     _settle();
     if (_lastKick) return _keeperUpResult(o == Outcome.goal || o == Outcome.bigChance, answer);
     final right = o == Outcome.goal || o == Outcome.bigChance;
@@ -349,7 +349,7 @@ class ComebackMatch extends ChangeNotifier {
     reasons = [];
     if (special) {
       injury += injuryPerRare;
-      reasons.add('💎 Rare answer: +$injuryPerRare minutes injury time');
+      reasons.add('⭐ $star: +$injuryPerRare minutes injury time');
     }
     if (right && answerSeconds <= quickAnswer) reasons.add('⚡ Quick answer: ${_used(answerSeconds)}');
     _attack++;
