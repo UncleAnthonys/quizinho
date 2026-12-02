@@ -18,7 +18,7 @@ enum AttackRoute {
 
   /// The last throw of the dice, after 90 when you're not winning.
   keeperUp('KEEPER UP FOR THE CORNER', 'One very hard question. Get it: GOAL. Miss: they score in the empty net.',
-      Difficulty.expert, 1.0);
+      Difficulty.hard, 1.0);
 
   /// The three you choose from every attack (Keeper Up is offered on its own).
   static const normal = [buildUp, quick, routeOne];

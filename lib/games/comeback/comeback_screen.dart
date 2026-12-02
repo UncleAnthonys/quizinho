@@ -4,12 +4,14 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 
 import '../../core/app_services.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
 import '../../data/question_history.dart';
 import '../../domain/player_index.dart';
+import '../../multiplayer/rooms_config.dart';
 import '../../ui/screens/setup_screen.dart';
 import '../../ui/widgets/common.dart';
 import '../../ui/widgets/player_picker.dart';
@@ -24,6 +26,7 @@ import 'comeback_match.dart';
 class _Question {
   _Question({
     required this.kind,
+    required this.id,
     required this.ask,
     required this.scoring,
     required this.view,
@@ -33,6 +36,9 @@ class _Question {
     this.cornerRight,
   });
   final AttackKind kind;
+
+  /// The question's id (for Keeper Up's hit rate).
+  final String id;
 
   /// The instruction, big ("NAME A PLAYER WHO PLAYED FOR ALL 3"), and how
   /// it scores, small ("3 = GOAL · 2 = CORNER").
@@ -128,19 +134,42 @@ class _ComebackScreenState extends State<ComebackScreen> {
   Future<T?> _daily<T>(Difficulty d, int seed, Future<T?> Function(Set<int>? levels, int seed) pick) async =>
       await pick(d.allowedLevels, seed) ?? await pick(d.atMostLevels, seed) ?? await pick(null, seed);
 
+  /// Keeper Up's pick: today's first one at [levels] that [accept]s - very
+  /// hard but gettable (about 1 in 3 should get it).
+  Future<T?> _keeperPick<T>(Set<int> levels, int seed, Set<String> used,
+      Future<T?> Function(Set<int> levels, Set<String> exclude, int seed) pick,
+      String Function(T) id, bool Function(T) accept) async {
+    final rejected = <String>{};
+    for (var i = 0; i < 120; i++) {
+      final t = await pick(levels, {...used, ...rejected}, seed + i * 7919);
+      if (t == null) return null;
+      if (accept(t)) return t;
+      rejected.add(id(t));
+    }
+    return null;
+  }
+
+  /// Keeper Up's Club Connections: a British club, and 3-8 answers (Marseille
+  /// / Middlesbrough, not Pisa / Spezia or QPR / Spurs).
+  static bool _gettable(ClubConnection c) =>
+      (c.clubA.country == 'GBR' || c.clubB.country == 'GBR') && c.answerIds.length >= 3 && c.answerIds.length <= 8;
+
   static Set<int>? _three(Set<int>? l) => l == null ? null : {for (final v in l) v > 3 ? 3 : v};
 
   /// [slot]: 0 the attack, 1 a Super Sub's swap, 2 the save after it.
   int _seed(int slot) => m.day * 1000 + m.attackNo * 10 + slot;
 
-  Future<_Question?> _make(AttackKind kind, Difficulty d, int seed) async {
+  Future<_Question?> _make(AttackKind kind, Difficulty d, int seed, {bool keeper = false}) async {
     final repo = s.repo;
     final history = s.challenges.history;
     final base = s.repo.players;
     switch (kind) {
       case AttackKind.hatTrick:
-        final set0 = await _daily(
-            d, seed, (l, sd) => repo.pickHatTrick(levels: _three(l), exclude: _usedFor(kind), seed: sd));
+        final set0 = (keeper
+                ? await _keeperPick({3}, seed, _usedFor(kind), (l, ex, sd) => repo.pickHatTrick(levels: l, exclude: ex, seed: sd),
+                    (h) => h.id, (h) => h.heroes.length >= 2)
+                : null) ??
+            await _daily(d, seed, (l, sd) => repo.pickHatTrick(levels: _three(l), exclude: _usedFor(kind), seed: sd));
         if (set0 == null) return null;
         _usedFor(kind).add(set0.id);
         history.add('hattrick', set0.id);
@@ -148,6 +177,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
         final names = [for (final c in set.clubs) c.name];
         return _Question(
           kind: kind,
+          id: set0.id,
           ask: 'NAME A PLAYER WHO PLAYED FOR ALL 3',
           scoring: 'ALL 3 = GOAL · 2 = CORNER · 1 = KEEP THE BALL',
           view: (_, compact) => HatTrickCard(clubs: names, compact: compact),
@@ -161,12 +191,17 @@ class _ComebackScreenState extends State<ComebackScreen> {
           cornerRight: (p) => p.id != _first?.id && set.hits(p.id) >= 2,
         );
       case AttackKind.connections:
-        final c = await _daily(d, seed, (l, sd) => repo.pickClubConnection(levels: l, exclude: _usedFor(kind), seed: sd));
+        final c = (keeper
+                ? await _keeperPick({3, 4}, seed, _usedFor(kind),
+                    (l, ex, sd) => repo.pickClubConnection(levels: l, exclude: ex, seed: sd), (c) => c.id, _gettable)
+                : null) ??
+            await _daily(d, seed, (l, sd) => repo.pickClubConnection(levels: l, exclude: _usedFor(kind), seed: sd));
         if (c == null) return null;
         _usedFor(kind).add(c.id);
         history.add('conn', c.id);
         return _Question(
           kind: kind,
+          id: c.id,
           ask: 'NAME A PLAYER WHO PLAYED FOR BOTH',
           scoring: 'RIGHT = CORNER · A RARER NAME = GOAL',
           view: (_, compact) => ClubsCard(a: c.clubA.name, b: c.clubB.name, compact: compact),
@@ -184,6 +219,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
         if (list == null) return null;
         return _Question(
           kind: kind,
+          id: list.id,
           ask: list.prompt.toUpperCase(),
           scoring: 'NAME ONE · TOP 3 = GOAL · 4-10 = CORNER',
           view: (_, __) => const SizedBox.shrink(), // the ask is the question
@@ -197,13 +233,15 @@ class _ComebackScreenState extends State<ComebackScreen> {
           cornerRight: (p) => p.id != _first?.id && list.indexOf(p.id) != null,
         );
       case AttackKind.career:
-        final cp = await _daily(d, seed, (l, sd) => repo.pickCareerPath(levels: l, exclude: _usedFor(kind), seed: sd));
+        final cp = await _daily(keeper ? Difficulty.hard : d, seed,
+            (l, sd) => repo.pickCareerPath(levels: keeper ? {3} : l, exclude: _usedFor(kind), seed: sd));
         if (cp == null) return null;
         _usedFor(kind).add(cp.id);
         history.add('career', cp.id);
         int shown(double t) => min(cp.spells.length, 1 + (t / 3).floor());
         return _Question(
           kind: kind,
+          id: cp.id,
           ask: 'WHO’S THIS?',
           scoring: 'A NEW CLUB EVERY 3 SECONDS · RIGHT = GOAL',
           view: (t, compact) => CareerTrail(spells: cp.spells, shown: shown(t), highlight: shown(t) - 1, maxHeight: compact ? 90 : 220),
@@ -211,7 +249,8 @@ class _ComebackScreenState extends State<ComebackScreen> {
           judge: (p, t) => p.id == cp.player.id ? (Outcome.goal, false, shown(t) == 1) : (Outcome.counter, false, false),
         );
       case AttackKind.xi:
-        final match = await _daily(d, seed, (l, sd) => repo.pickMatch(levels: l, exclude: _usedFor(kind), seed: sd));
+        final match = await _daily(
+            d, seed, (l, sd) => repo.pickMatch(levels: keeper && l != null ? {3, 4} : l, exclude: _usedFor(kind), seed: sd));
         if (match == null) return null;
         _usedFor(kind).add(match.id);
         history.add('match', match.id);
@@ -219,6 +258,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
         final hidden = {for (final l in outfield.take(4)) l.playerId};
         return _Question(
           kind: kind,
+          id: match.id,
           ask: 'NAME A MISSING PLAYER',
           scoring: 'RIGHT = CORNER · A RARER NAME = GOAL',
           view: (_, compact) => _MissingXi(match: match, hidden: hidden, compact: compact),
@@ -236,10 +276,11 @@ class _ComebackScreenState extends State<ComebackScreen> {
   Future<void> _attack(AttackRoute route) async {
     if (_loading) return;
     setState(() => _loading = true);
-    var q = await _make(m.nextKind, route.difficulty, _seed(0));
+    final keeper = route == AttackRoute.keeperUp;
+    var q = await _make(m.nextKind, route.difficulty, _seed(0), keeper: keeper);
     for (final k in AttackKind.values) {
       if (q != null) break;
-      q = await _make(k, route.difficulty, _seed(0));
+      q = await _make(k, route.difficulty, _seed(0), keeper: keeper);
     }
     if (!mounted) return;
     setState(() {
@@ -268,8 +309,12 @@ class _ComebackScreenState extends State<ComebackScreen> {
     switch (m.phase) {
       case ComebackPhase.attack:
         _first = p;
-        final (o, rare, perfect) = q.judge(p, m.answerSeconds);
+        var (o, rare, perfect) = q.judge(p, m.answerSeconds);
+        final keeper = m.lastKick;
+        // Keeper Up's Hat-Trick wants all three.
+        if (keeper && q.kind == AttackKind.hatTrick && o != Outcome.goal) (o, rare) = (Outcome.counter, false);
         m.attackResult(o, rare: rare, perfect: perfect, answer: p.name);
+        if (keeper) _logKeeperUp(q, m.lastOutcome == Outcome.goal);
         _line = _pick(switch (m.lastOutcome!) {
           Outcome.goal => _goalLines,
           Outcome.bigChance => _cornerLines,
@@ -292,6 +337,7 @@ class _ComebackScreenState extends State<ComebackScreen> {
   void _timeUp() {
     switch (m.phase) {
       case ComebackPhase.attack:
+        if (m.lastKick && _q != null) _logKeeperUp(_q!, false);
         m.attackResult(Outcome.counter);
         _line = 'Too long on the ball!';
       case ComebackPhase.corner:
@@ -321,6 +367,28 @@ class _ComebackScreenState extends State<ComebackScreen> {
       _saveResult();
       _line = _fullTimeLine();
     }
+  }
+
+  /// Keeper Up's real hit rate, to tune it to about 1 in 3 (the
+  /// "Database rules & Keeper Up stats" workflow reports it). Only the
+  /// question and whether it was got - nothing about who.
+  void _logKeeperUp(_Question q, bool ok) {
+    if (widget.match != null || !roomsEnabled) return; // not from tests/screenshots
+    http
+        .post(
+          Uri.parse('$roomsDatabaseUrl/keeperUp.json'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'k': q.kind.name,
+            'q': q.id.length > 80 ? q.id.substring(0, 80) : q.id,
+            'ok': ok,
+            'd': m.day,
+            't': {'.sv': 'timestamp'},
+          }),
+        )
+        .then((r) {
+      if (r.statusCode >= 300) debugPrint('Keeper Up not logged: HTTP ${r.statusCode}');
+    }, onError: (Object e) => debugPrint('Keeper Up not logged: $e'));
   }
 
   // ---- commentary -----------------------------------------------------------
