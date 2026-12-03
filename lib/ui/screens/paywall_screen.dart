@@ -74,9 +74,12 @@ class _PaywallScreenState extends State<PaywallScreen> {
             ),
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(24, 0, 24, 16), children: [
-                const Icon(Icons.emoji_events_rounded, color: Palette.gold, size: 84),
-                Text('UNLOCK THE FULL GAME',
-                    textAlign: TextAlign.center, style: AppText.headline(40, color: Palette.yellow)),
+                // Sized to fit a phone without scrolling: the title stays on one line.
+                const Icon(Icons.emoji_events_rounded, color: Palette.gold, size: 56),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('UNLOCK THE FULL GAME', style: AppText.headline(40, color: Palette.yellow)),
+                ),
                 const SizedBox(height: 6),
                 Text(
                   widget.afterWarmUp
@@ -87,11 +90,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   style: const TextStyle(color: Palette.text, fontSize: 16, height: 1.4),
                 ),
                 const SizedBox(height: 22),
-                const _Perk(Icons.all_inclusive_rounded, 'Unlimited tournaments', 'Same mates, new questions every time you play'),
-                const _Perk(Icons.phone_iphone_rounded, 'Only one of you needs it', 'Mates join free on their phones, each with a buzzer'),
+                const _Perk(Icons.all_inclusive_rounded, 'Unlimited tournaments', 'Same mates, new questions every time'),
+                const _Perk(Icons.phone_iphone_rounded, 'Only one of you needs it', 'Mates join free, each with a buzzer'),
                 const _Perk(Icons.sports_esports_rounded, 'All 10 games', 'Club Connections, Hat-Trick, Top 10 and more'),
-                const _Perk(Icons.mic_rounded, 'Say it or type it', 'Shout or type answers. No spelling battles'),
-                const _Perk(Icons.groups_rounded, '40,000+ footballers', 'Men’s and women’s, every era. Plays offline'),
+                const _Perk(Icons.wifi_off_rounded, 'Play offline', 'No signal? Play on one phone anywhere'),
                 const SizedBox(height: 18),
                 Text('Pay once. No subscription. No ads.',
                     textAlign: TextAlign.center, style: AppText.label(15, color: Palette.yellow)),
