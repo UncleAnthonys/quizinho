@@ -131,29 +131,18 @@ class _PaywallScreenState extends State<PaywallScreen> {
   }
 
   /// The website can't take payment: the unlock lives in the app.
-  Widget _getTheApp() {
-    final stores = [
-      if (appStoreUrl != null) ('App Store', Icons.apple, appStoreUrl!),
-      if (playStoreUrl != null) ('Google Play', Icons.shop_rounded, playStoreUrl!),
-    ];
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      Text(stores.isEmpty ? 'The full game unlocks in the Quizinho app - coming soon to the App Store and Google Play.' : 'Get the Quizinho app to unlock the full game for £2.99.',
-          textAlign: TextAlign.center, style: const TextStyle(color: Palette.text, fontSize: 15, height: 1.3)),
-      const SizedBox(height: 10),
-      if (stores.isEmpty)
-        const BigButton(label: 'App coming soon', icon: Icons.phone_iphone_rounded, onPressed: null)
-      else
-        for (final (name, icon, url) in stores)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: BigButton(label: name, icon: icon, onPressed: () => openLink(url)),
-          ),
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(false),
-        child: Text('NOT NOW', style: AppText.label(14)),
-      ),
-    ]);
-  }
+  Widget _getTheApp() => Column(mainAxisSize: MainAxisSize.min, children: [
+        const Text('Get the Quizinho app to unlock the full game for £2.99.',
+            textAlign: TextAlign.center, style: TextStyle(color: Palette.text, fontSize: 15, height: 1.3)),
+        const SizedBox(height: 10),
+        BigButton(label: 'App Store', icon: Icons.apple, onPressed: () => openLink(appStoreListing)),
+        const SizedBox(height: 8),
+        BigButton(label: 'Google Play', icon: Icons.shop_rounded, onPressed: () => openLink(playStoreListing)),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text('NOT NOW', style: AppText.label(14)),
+        ),
+      ]);
 }
 
 class _Perk extends StatelessWidget {
