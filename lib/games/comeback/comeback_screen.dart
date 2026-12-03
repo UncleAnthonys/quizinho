@@ -583,10 +583,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           // One line that says what the game is, then three numbered rules.
           Text.rich(
             TextSpan(children: [
-              const TextSpan(text: 'Can you complete '),
-              const TextSpan(text: 'the comeback', style: TextStyle(color: Palette.yellow)),
-              const TextSpan(text: ' before the '),
-              const TextSpan(text: 'final whistle?', style: TextStyle(color: Palette.yellow)),
+              const TextSpan(text: 'Can you complete the comeback before the final whistle?'),
             ]),
             textAlign: TextAlign.center,
             style: const TextStyle(color: Palette.text, fontSize: 21, fontWeight: FontWeight.w800, height: 1.3),
@@ -676,7 +673,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         if (r == AttackRoute.routeOne && m.keeperUpOffered)
           _routeCard(AttackRoute.keeperUp, Palette.gold, filled: true)
         else
-          _routeCard(r, r == AttackRoute.routeOne ? Palette.danger : Palette.yellow),
+          _routeCard(r, Palette.yellow),
       const SizedBox(height: 6),
       _tip(),
     ]);
