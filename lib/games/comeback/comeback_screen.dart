@@ -194,7 +194,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
     switch (kind) {
       case AttackKind.hatTrick:
         final set0 =
-            await _daily(d, seed, (l, sd) => repo.pickHatTrick(levels: _three(l), exclude: _usedFor(kind), seed: sd));
+            await _daily(d, seed, (l, sd) => repo.pickHatTrick(eras: _eras, levels: _three(l), exclude: _usedFor(kind), seed: sd));
         if (set0 == null) return null;
         _usedFor(kind).add(set0.id);
         history.add('hattrick', set0.id);
@@ -223,9 +223,9 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       case AttackKind.connections:
         final c = (keeper
                 ? await _keeperPick({3, 4}, seed, _usedFor(kind),
-                    (l, ex, sd) => repo.pickClubConnection(levels: l, exclude: ex, seed: sd), (c) => c.id, _gettable)
+                    (l, ex, sd) => repo.pickClubConnection(eras: _eras, levels: l, exclude: ex, seed: sd), (c) => c.id, _gettable)
                 : null) ??
-            await _daily(d, seed, (l, sd) => repo.pickClubConnection(levels: l, exclude: _usedFor(kind), seed: sd));
+            await _daily(d, seed, (l, sd) => repo.pickClubConnection(eras: _eras, levels: l, exclude: _usedFor(kind), seed: sd));
         if (c == null) return null;
         _usedFor(kind).add(c.id);
         history.add('conn', c.id);
@@ -264,7 +264,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           },
         );
       case AttackKind.career:
-        final cp = await _daily(d, seed, (l, sd) => repo.pickCareerPath(levels: l, exclude: _usedFor(kind), seed: sd));
+        final cp = await _daily(d, seed, (l, sd) => repo.pickCareerPath(eras: _eras, levels: l, exclude: _usedFor(kind), seed: sd));
         if (cp == null) return null;
         _usedFor(kind).add(cp.id);
         history.add('career', cp.id);
@@ -280,7 +280,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           judge: (p, t) => p.id == cp.player.id ? (Outcome.goal, false, shown(t) == 1) : (Outcome.counter, false, false),
         );
       case AttackKind.xi:
-        final match = await _daily(d, seed, (l, sd) => repo.pickMatch(levels: l, exclude: _usedFor(kind), seed: sd));
+        final match = await _daily(d, seed, (l, sd) => repo.pickMatch(eras: _eras, levels: l, exclude: _usedFor(kind), seed: sd));
         if (match == null) return null;
         _usedFor(kind).add(match.id);
         history.add('match', match.id);
@@ -404,7 +404,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       AttackRoute.routeOne => Difficulty.hard, // lost it going long: you're wide open
       _ => Difficulty.medium,
     };
-    _save = await _daily(level, _seed(2), (l, sd) => s.repo.pickClubConnection(levels: l, exclude: _usedSaves, seed: sd));
+    _save = await _daily(level, _seed(2), (l, sd) => s.repo.pickClubConnection(eras: _eras, levels: l, exclude: _usedSaves, seed: sd));
     if (_save != null) _usedSaves.add(_save!.id);
     return _save != null;
   }
@@ -419,7 +419,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
     if (m.midMove) return _attack(AttackRoute.buildUp); // the next pass
     if (m.nextIsCorner) {
       _corner = await _daily(Difficulty.medium, _seed(3),
-          (l, sd) => s.repo.pickClubConnection(levels: l, exclude: {..._usedSaves, ...?_corner == null ? null : {_corner!.id}}, seed: sd));
+          (l, sd) => s.repo.pickClubConnection(eras: _eras, levels: l, exclude: {..._usedSaves, ...?_corner == null ? null : {_corner!.id}}, seed: sd));
       if (_corner != null) _usedSaves.add(_corner!.id);
       if (_corner == null) return m.cornerResult(false);
     }
@@ -525,6 +525,10 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         child: Text('⏱ Quick answers save time\n⭐ Rare/top answers add more injury time',
             textAlign: TextAlign.center, style: AppText.label(13, color: Palette.text)),
       );
+
+  /// The daily match is for everyone: questions from 2000 onwards only
+  /// (the party game has its own era choice).
+  static final _eras = Era.maskOf(const [Era.noughties, Era.tens, Era.twenties]);
 
   Widget _intro() {
     final r = _record;
