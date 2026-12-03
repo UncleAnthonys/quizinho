@@ -554,21 +554,42 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
             ]),
           ),
           const SizedBox(height: 16),
-          for (final rule in const [
-            'Pick each attack: easy, medium or hard questions. Harder gets you closer to goal.',
-            'Miss and they counter - make the save or they score.',
-            'The clock runs while you answer. ⭐ Top answers add injury time.',
-            'Everyone gets the same match today.',
-          ])
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.sports_soccer, color: Palette.yellow, size: 18)),
-                const SizedBox(width: 10),
-                Expanded(child: Text(rule, style: const TextStyle(color: Palette.text, fontSize: 15, fontFamilyFallback: AppText.symbols))),
-              ]),
-            ),
-          const SizedBox(height: 6),
+          // One line that says what the game is, then three numbered rules.
+          Text.rich(
+            TextSpan(children: [
+              const TextSpan(text: 'Answer football questions to '),
+              const TextSpan(text: 'score goals', style: TextStyle(color: Palette.yellow)),
+              const TextSpan(text: ' before the '),
+              const TextSpan(text: 'final whistle.', style: TextStyle(color: Palette.yellow)),
+            ]),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Palette.text, fontSize: 21, fontWeight: FontWeight.w800, height: 1.3),
+          ),
+          const SizedBox(height: 14),
+          _Card(
+            child: Column(children: [
+              for (final (i, rule) in const [
+                'Pick easy, medium or hard. Harder gets you closer to goal.',
+                'Get it wrong and they counter - make the save or they score.',
+                'The clock runs while you answer. Be quick.',
+              ].indexed)
+                Padding(
+                  padding: EdgeInsets.only(bottom: i < 2 ? 12 : 0),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(color: Palette.yellow, shape: BoxShape.circle),
+                      child: Text('${i + 1}', style: AppText.headline(16, color: Palette.pitchDeep)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(rule, style: const TextStyle(color: Palette.text, fontSize: 16, height: 1.3))),
+                  ]),
+                ),
+            ]),
+          ),
+          const SizedBox(height: 16),
           if (_playedToday)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
