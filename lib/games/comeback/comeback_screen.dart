@@ -706,7 +706,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
                       TextSpan(children: [
                         TextSpan(
                             text: r.blurb.substring(0, cut),
-                            style: TextStyle(fontWeight: FontWeight.w800, color: filled ? Palette.pitchDeep : Palette.text)),
+                            style: TextStyle(fontWeight: FontWeight.w800, color: filled ? Palette.pitchDeep : Palette.yellow)),
                         TextSpan(text: r.blurb.substring(cut)),
                       ]),
                       style: TextStyle(color: colour, fontSize: 15, height: 1.3),
