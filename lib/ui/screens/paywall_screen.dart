@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
+import '../../core/app_links.dart';
 import '../../core/app_services.dart';
 import '../../core/purchases.dart';
 import '../../core/theme.dart';
@@ -8,6 +10,10 @@ import '../widgets/common.dart';
 /// The one-off unlock. Pops with true once the full game is unlocked, false
 /// if dismissed. [afterWarmUp] = shown on "Rematch" after the free cup.
 class PaywallScreen extends StatefulWidget {
+  /// Screenshots only: draw the website's version.
+  @visibleForTesting
+  static bool webLook = false;
+
   const PaywallScreen({super.key, this.afterWarmUp = false});
   final bool afterWarmUp;
 
@@ -97,7 +103,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-              child: Column(children: [
+              child: kIsWeb || PaywallScreen.webLook ? _getTheApp() : Column(children: [
                 busy
                     ? const SizedBox(height: 64, child: Center(child: CircularProgressIndicator(color: Palette.yellow)))
                     : BigButton(
@@ -123,6 +129,20 @@ class _PaywallScreenState extends State<PaywallScreen> {
       ),
     );
   }
+
+  /// The website can't take payment: the unlock lives in the app.
+  Widget _getTheApp() => Column(mainAxisSize: MainAxisSize.min, children: [
+        const Text('Get the Quizinho app to unlock the full game for £2.99 - with better voice recognition, and it remembers every question you’ve had.',
+            textAlign: TextAlign.center, style: TextStyle(color: Palette.text, fontSize: 15, height: 1.3)),
+        const SizedBox(height: 10),
+        BigButton(label: 'App Store', icon: Icons.apple, onPressed: () => openLink(appStoreListing)),
+        const SizedBox(height: 8),
+        BigButton(label: 'Google Play', icon: Icons.shop_rounded, onPressed: () => openLink(playStoreListing)),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text('NOT NOW', style: AppText.label(14)),
+        ),
+      ]);
 }
 
 class _Perk extends StatelessWidget {

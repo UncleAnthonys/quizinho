@@ -93,7 +93,7 @@ class _QuizinhoAppState extends State<QuizinhoApp> {
           title: 'Quizinho',
           debugShowCheckedModeBanner: false,
           theme: buildTheme(),
-          builder: (context, child) => demoMode ? DemoFrame(child: child!) : _PhoneFrame(child: child!),
+          builder: (context, child) => demoMode ? DemoFrame(child: child!) : PhoneFrame(child: child!),
           // A phone that scanned the QR code (…?join=ABCD) goes straight to joining.
           home: demoMode
               ? const DemoStart()
@@ -120,17 +120,44 @@ class _StartupError extends StatelessWidget {
       );
 }
 
-/// On a laptop browser, show the game in a phone-width column instead of
-/// stretching it across the screen. No effect on phones.
-class _PhoneFrame extends StatelessWidget {
-  const _PhoneFrame({required this.child});
+/// Phones: no change. Upright tablets: the phone layout, bigger, filling the
+/// screen. Laptop browsers: the game in a phone-width column.
+class PhoneFrame extends StatelessWidget {
+  const PhoneFrame({required this.child});
   final Widget child;
+
+  /// A tablet held upright is laid out as a big phone this wide, then scaled
+  /// up to fill the whole screen (the way phone-first party games look on iPad).
+  static const tabletWidth = 560.0;
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    // Phones (either way up) fill the screen; only a laptop-sized window gets the frame.
+    final mq = MediaQuery.of(context);
+    final size = mq.size;
+    // Phones (either way up) fill the screen.
     if (size.width <= 520 || size.height < 600) return child;
+    // An upright tablet (iPad, app or browser): everything bigger, edge to edge.
+    if (size.height > size.width) {
+      final k = size.width / tabletWidth;
+      final logical = Size(tabletWidth, size.height / k);
+      return FittedBox(
+        fit: BoxFit.fill,
+        child: SizedBox.fromSize(
+          size: logical,
+          child: MediaQuery(
+            data: mq.copyWith(
+              size: logical,
+              devicePixelRatio: mq.devicePixelRatio * k,
+              padding: mq.padding / k,
+              viewPadding: mq.viewPadding / k,
+              viewInsets: mq.viewInsets / k,
+            ),
+            child: child,
+          ),
+        ),
+      );
+    }
+    // A laptop window: the game in a phone-width column.
     final width = 430.0;
     final height = size.height > 940 ? 900.0 : size.height - 24;
     return ColoredBox(

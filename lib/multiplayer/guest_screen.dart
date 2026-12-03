@@ -1079,25 +1079,26 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
       );
 }
 
-/// iPhone and iPad browsers only: their speech recognition struggles with
-/// unusual names, and the app knows every player's name. Shows once the
-/// App Store listing is live ([appStoreUrl]). Android browsers are about as
-/// good as the app, so they see nothing.
+/// Phones joining in a browser: the app hears unusual names better and
+/// remembers every question you've had. Becomes a link to the phone's own
+/// store once the app's out ([appStoreUrl] set at launch).
 class _AppNudge extends StatelessWidget {
   const _AppNudge();
 
-  static bool get shows => kIsWeb && defaultTargetPlatform == TargetPlatform.iOS && appStoreUrl != null;
+  static bool get _iPhone => defaultTargetPlatform == TargetPlatform.iOS;
+  static bool get shows => kIsWeb && (_iPhone || defaultTargetPlatform == TargetPlatform.android);
 
   @override
   Widget build(BuildContext context) => InkWell(
-        onTap: () => openLink(appStoreUrl!),
+        // Not a link until the app's out (appStoreUrl set at launch).
+        onTap: appStoreUrl == null ? null : () => openLink(_iPhone ? appStoreUrl! : playStoreListing),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
           child: Row(children: [
             const Icon(Icons.download_rounded, size: 15, color: Palette.gold),
             const SizedBox(width: 4),
             Expanded(
-              child: Text('Download the app for better voice recognition on unusual names',
+              child: Text('Download the app free for better voice recognition, and it remembers every question you’ve had',
                   style: AppText.label(12, color: Palette.gold)),
             ),
           ]),

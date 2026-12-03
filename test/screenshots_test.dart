@@ -38,6 +38,7 @@ import 'package:quizinho/ui/screens/round_intro_screen.dart';
 import 'package:quizinho/domain/game_mode.dart';
 import 'package:quizinho/ui/screens/free_kick_screen.dart';
 import 'package:quizinho/ui/screens/home_screen.dart';
+import 'package:quizinho/main.dart' show PhoneFrame;
 import 'package:quizinho/ui/screens/paywall_screen.dart';
 import 'package:quizinho/core/purchases.dart';
 import 'package:quizinho/ui/screens/setup_screen.dart';
@@ -66,9 +67,11 @@ final _shots = Platform.environment['SHOTS'] == '1';
 /// Store screenshot sets: Play (1080x1920), App Store iPhone 6.3" (1206x2622)
 /// and iPad 13" (2048x2732). dpr keeps the caption and phone a similar size.
 const _stores = [
-  (dir: '', size: Size(1080, 1920), dpr: 3.0),
-  (dir: 'iphone/', size: Size(1206, 2622), dpr: 1206 / 440),
-  (dir: 'ipad/', size: Size(2048, 2732), dpr: 2.0),
+  (dir: '', size: Size(1080, 1920), dpr: 3.0, screen: Size(390, 844)),
+  (dir: 'iphone/', size: Size(1206, 2622), dpr: 1206 / 440, screen: Size(390, 844)),
+  // iPad: the app as it really looks there - the phone layout scaled up to fill
+  // an upright iPad (560 wide, see PhoneFrame in main.dart).
+  (dir: 'ipad/', size: Size(2048, 2732), dpr: 2.0, screen: Size(560, 747)),
 ];
 
 Future<void> _loadFonts() async {
@@ -309,6 +312,31 @@ void main() {
     m.attackResult(Outcome.goal, answer: 'Dennis Bergkamp');
     m.carryOn();
     await snap('6_full_time');
+  }, skip: !_shots);
+
+  // An 11-inch iPad, upright: the app filling the screen.
+  testWidgets('iPad', (tester) async {
+    tester.view.physicalSize = const Size(1640, 2360);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    for (final (name, screen) in [
+      ('home', const HomeScreen() as Widget),
+      ('setup', const SetupScreen()),
+      ('comeback', ComebackScreen(match: ComebackMatch(day: 7, scenario: Scenario.all.first))),
+    ]) {
+      await tester.pumpWidget(AppScope(
+        services: services,
+        child: MaterialApp(
+          key: ValueKey(name),
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(),
+          builder: (context, child) => PhoneFrame(child: child!),
+          home: screen,
+        ),
+      ));
+      await tester.pump(const Duration(seconds: 2));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/ipad_$name.png'));
+    }
   }, skip: !_shots);
 
   testWidgets('The Comeback: build-up play', (tester) async {
@@ -1048,7 +1076,7 @@ void main() {
     tester.view.physicalSize = store.size;
     tester.view.devicePixelRatio = store.dpr;
     addTearDown(tester.view.reset);
-    const phone = Size(390, 844);
+    final phone = store.screen;
     await tester.pumpWidget(AppScope(
       services: services,
       child: MaterialApp(
@@ -1293,6 +1321,14 @@ void main() {
       ));
       await tester.pump(const Duration(seconds: 1));
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/store/iphone/iap_review_paywall.png'));
+      PaywallScreen.webLook = true; // the website: no buying, off to the app
+      await tester.pumpWidget(AppScope(
+        services: paying,
+        child: MaterialApp(key: const ValueKey('web'), debugShowCheckedModeBanner: false, theme: buildTheme(), home: const PaywallScreen()),
+      ));
+      await tester.pump(const Duration(seconds: 1));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/paywall_web.png'));
+      PaywallScreen.webLook = false;
       debugDefaultTargetPlatformOverride = null;
     }
   }, skip: !_shots);

@@ -115,8 +115,8 @@ class PlayerIndex {
   }
 
   /// Judges a typed answer without giving anything away: it must be a full
-  /// name, a known nickname or a surname — spelling slips allowed, partial
-  /// words and first names never. Returns every player it could mean (one =
+  /// name, a known nickname or a surname — spelling slips allowed, and the
+  /// first 5 letters of a surname will do; first names never. Returns every player it could mean (one =
   /// accept, several = "which one?", none = not recognised).
   List<Player> matchTyped(String text) {
     final q = normaliseName(text);
@@ -133,7 +133,12 @@ class PlayerIndex {
       // One slip in a name, two in one long word ("tarkosky" is Tarkowski).
       final nearSpelling = [...e.keys, ...e.surnames].any((k) => similarity(q, k) >= (k.length >= 8 && !k.contains(' ') ? 0.75 : 0.8));
       final soundsRight = qs.length >= 3 && (e.sounds.contains(qs) || e.surnameSounds.contains(qs));
-      if (nearSpelling || soundsRight) close.add(e.player);
+      // The start of a surname, 5 letters or more ("ibrah", "zidan"), or of a
+      // full name once the surname's begun ("zinedine zid"). Enough to show
+      // you know him, too much to fish with. First names alone never count.
+      final started = q.length >= 5 &&
+          (e.surnames.any((k) => k.startsWith(q)) || (q.contains(' ') && e.keys.any((k) => k.startsWith(q))));
+      if (nearSpelling || soundsRight || started) close.add(e.player);
     }
     final out = exact.isNotEmpty ? exact : close;
     return out..sort((a, b) => b.fame.compareTo(a.fame));
