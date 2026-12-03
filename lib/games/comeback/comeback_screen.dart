@@ -168,6 +168,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
   final _answeredBefore = <String>{};
 
   Future<ClubConnection?> _freshConnection(Difficulty d, int seed) async {
+    final repo = AppScope.of(context).repo;
     final skip = <String>{};
     ClubConnection? first;
     for (var i = 0; i < 8; i++) {
