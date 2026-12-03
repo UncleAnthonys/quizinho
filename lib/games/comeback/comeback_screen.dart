@@ -593,7 +593,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           ),
           const SizedBox(height: 8),
           // The one rule worth knowing up front; the attack picker explains the rest.
-          const Text('The clock runs while you answer.',
+          const Text('The clock runs while you answer - the quicker you are, the more chances you get.',
               textAlign: TextAlign.center, style: TextStyle(color: Palette.muted, fontSize: 17)),
           const SizedBox(height: 16),
           if (_playedToday)
@@ -698,7 +698,20 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(r.label, style: AppText.headline(22, color: filled ? Palette.pitchDeep : Palette.text)),
-                  Text(r.blurb, style: AppText.label(12, color: filled ? Palette.pitchDeep : Palette.muted)),
+                  // Body font; the difficulty ("Easy questions.") in bold up front.
+                  Builder(builder: (_) {
+                    final cut = r.blurb.indexOf('. ') + 1;
+                    final colour = filled ? Palette.pitchDeep : Palette.muted;
+                    return Text.rich(
+                      TextSpan(children: [
+                        TextSpan(
+                            text: r.blurb.substring(0, cut),
+                            style: TextStyle(fontWeight: FontWeight.w800, color: filled ? Palette.pitchDeep : Palette.text)),
+                        TextSpan(text: r.blurb.substring(cut)),
+                      ]),
+                      style: TextStyle(color: colour, fontSize: 15, height: 1.3),
+                    );
+                  }),
                 ]),
               ),
               if (_loading) const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
