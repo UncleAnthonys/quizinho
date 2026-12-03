@@ -80,7 +80,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   style: AppText.label(15, color: Palette.text),
                 ),
                 const SizedBox(height: 22),
-                const _Perk(Icons.all_inclusive_rounded, 'Unlimited tournaments', 'Skips questions you’ve already had, so every match is fresh'),
+                const _Perk(Icons.all_inclusive_rounded, 'Unlimited tournaments', 'Same mates. New questions. Every match.'),
                 const _Perk(Icons.phone_iphone_rounded, 'Only one of you needs it', 'Mates join free on their phones, each with a buzzer'),
                 const _Perk(Icons.sports_esports_rounded, 'All 10 games', 'Club Connections, Hat-Trick, Top 10 and more'),
                 const _Perk(Icons.mic_rounded, 'Say it or type it', 'Shout it or type it. No spelling battles'),
