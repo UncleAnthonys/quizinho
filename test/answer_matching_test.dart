@@ -67,6 +67,13 @@ void main() {
       expect(index.matchTyped('henri').map((p) => p.id), [henry.id]); // 5 letters, 1 slip
     });
 
+    test('5 letters of a surname bring him up; fewer, or a first name, never', () {
+      expect(index.matchTyped('ibrah').map((p) => p.id), contains(zlatan.id));
+      expect(index.matchTyped('fabre').map((p) => p.id), contains(fabregas.id));
+      expect(index.matchTyped('fabr').map((p) => p.id), isNot(contains(fabregas.id)));
+      expect(index.matchTyped('thier').map((p) => p.id), isNot(contains(henry.id))); // his first name
+    });
+
     test('empty query returns nothing', () {
       expect(index.search('  '), isEmpty);
     });
