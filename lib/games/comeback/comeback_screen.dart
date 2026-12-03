@@ -162,6 +162,25 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
   Future<T?> _daily<T>(Difficulty d, int seed, Future<T?> Function(Set<int>? levels, int seed) pick) async =>
       await pick(d.allowedLevels, seed) ?? await pick(d.atMostLevels, seed) ?? await pick(null, seed);
 
+  /// Every answer to this match's Club Connections so far: the next pair
+  /// mustn't share one (Hull + Man United, then Leicester + Sheffield United
+  /// would both be Harry Maguire).
+  final _answeredBefore = <String>{};
+
+  Future<ClubConnection?> _freshConnection(Difficulty d, int seed) async {
+    final skip = <String>{};
+    ClubConnection? first;
+    for (var i = 0; i < 8; i++) {
+      final c = await _daily(d, seed + i * 7919,
+          (l, sd) => repo.pickClubConnection(eras: _eras, levels: l, exclude: {..._usedFor(AttackKind.connections), ...skip}, seed: sd));
+      if (c == null) return first;
+      first ??= c;
+      if (!c.answerIds.any(_answeredBefore.contains)) return c;
+      skip.add(c.id);
+    }
+    return first;
+  }
+
   /// Keeper Up's pick: today's first one at [levels] that [accept]s - very
   /// hard but gettable (about 1 in 3 should get it).
   Future<T?> _keeperPick<T>(Set<int> levels, int seed, Set<String> used,
@@ -225,9 +244,10 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
                 ? await _keeperPick({3, 4}, seed, _usedFor(kind),
                     (l, ex, sd) => repo.pickClubConnection(eras: _eras, levels: l, exclude: ex, seed: sd), (c) => c.id, _gettable)
                 : null) ??
-            await _daily(d, seed, (l, sd) => repo.pickClubConnection(eras: _eras, levels: l, exclude: _usedFor(kind), seed: sd));
+            await _freshConnection(d, seed);
         if (c == null) return null;
         _usedFor(kind).add(c.id);
+        _answeredBefore.addAll(c.answerIds);
         history.add('conn', c.id);
         return _Question(
           kind: kind,
@@ -401,8 +421,9 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
   /// A save to make: a pair at the route's level (medium for ten men).
   Future<bool> _loadSave() async {
     final level = switch (m.route) {
-      AttackRoute.routeOne => Difficulty.hard, // lost it going long: you're wide open
-      _ => Difficulty.medium,
+      // Saves are a step easier than the attack: a miss hurts, but you can survive it.
+      AttackRoute.routeOne => Difficulty.medium,
+      _ => Difficulty.easy,
     };
     _save = await _daily(level, _seed(2), (l, sd) => s.repo.pickClubConnection(eras: _eras, levels: l, exclude: _usedSaves, seed: sd));
     if (_save != null) _usedSaves.add(_save!.id);
@@ -668,8 +689,13 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         ),
       const SizedBox(height: 6),
       // Injury time and not winning: one last throw of the dice.
-      if (m.keeperUpOffered) _routeCard(AttackRoute.keeperUp, Palette.gold, filled: true),
-      for (final r in AttackRoute.normal) _routeCard(r, r == AttackRoute.routeOne ? Palette.danger : Palette.yellow),
+      // Injury time and not winning: Keeper Up takes Route One's place - the
+      // big risk is now the only way to a one-question goal.
+      for (final r in AttackRoute.normal)
+        if (r == AttackRoute.routeOne && m.keeperUpOffered)
+          _routeCard(AttackRoute.keeperUp, Palette.gold, filled: true)
+        else
+          _routeCard(r, r == AttackRoute.routeOne ? Palette.danger : Palette.yellow),
       const SizedBox(height: 6),
       _tip(),
     ]);
@@ -848,7 +874,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       if (m.route == AttackRoute.buildUp && (m.midMove || o == Outcome.goal))
         _PassTrack(m.midMove ? m.passes : passesForGoal, scored: o == Outcome.goal),
       // A goal or a good pass says it all - no extra commentary under it.
-      if (_line.isNotEmpty && o != Outcome.goal && !m.midMove)
+      if (_line.isNotEmpty && o != Outcome.goal && !m.midMove && !m.nextIsCorner)
         Text(_line, textAlign: TextAlign.center, style: AppText.headline(22)),
       const SizedBox(height: 12),
       for (final r in m.reasons)
@@ -1023,8 +1049,10 @@ class _MissingXi extends StatelessWidget {
   Widget build(BuildContext context) => _Card(
         child: Column(children: [
           if (!compact) ...[
-            Text(match.targetTeam.toUpperCase(), textAlign: TextAlign.center, style: AppText.headline(24, color: Palette.gold)),
-            Text('${match.home} ${match.score} ${match.away} · ${match.date.split('-').first}',
+            // The scoreline is the hook ("Germany 1-5 England"), then whose XI it is.
+            Text('${match.home} ${match.score} ${match.away}'.toUpperCase(),
+                textAlign: TextAlign.center, style: AppText.headline(24, color: Palette.gold)),
+            Text('${match.targetTeam.toUpperCase()} XI · ${match.date.split('-').first}',
                 textAlign: TextAlign.center, style: AppText.label(12, color: Palette.muted)),
             const SizedBox(height: 6),
           ],

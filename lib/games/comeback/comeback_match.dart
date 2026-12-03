@@ -15,8 +15,10 @@ import '../../data/models.dart';
 /// test/comeback_test.dart's balance table).
 enum AttackRoute {
   buildUp('BUILD-UP PLAY', 'Easy questions. Three correct in a row = GOAL. Safe, but the clock flies.', Difficulty.easy, 2.5, 1.5),
-  quick('QUICK ATTACK', 'Medium questions. Two correct in a row = GOAL. Miss and they counter.', Difficulty.medium, 2, 1.0),
-  routeOne('ROUTE ONE', 'Hard questions. A correct answer = GOAL. Miss and you face a hard save.', Difficulty.hard, 2, 2 / 3),
+  // Medium and hard run the clock a quarter slower than they used to (easy's
+  // unchanged, so easy alone still can't do it): more attacks for real players.
+  quick('QUICK ATTACK', 'Medium questions. Two correct in a row = GOAL. Miss and they counter.', Difficulty.medium, 1.5, 0.75),
+  routeOne('ROUTE ONE', 'Hard questions. A correct answer = GOAL. Miss and you face a save.', Difficulty.hard, 1.5, 0.5),
 
   /// The last throw of the dice, after 90 when you're not winning.
   keeperUp('KEEPER UP FOR THE CORNER',
@@ -44,8 +46,8 @@ enum AttackRoute {
 const passesForGoal = 3;
 
 /// Play minutes for a penalty and for a save.
-const cornerMinutes = 1.0;
-const saveMinutes = 1.0;
+const cornerMinutes = 0.75;
+const saveMinutes = 0.75;
 
 /// Injury time every match has (rare answers add more).
 const baseInjury = 2;
@@ -392,9 +394,9 @@ class ComebackMatch extends ChangeNotifier {
     } else if (right) {
       lastOutcome = Outcome.bigChance;
       _penalty = true;
-      headline = 'PENALTY!';
+      headline = 'CORRECT!';
       moments.add(MatchMoment(_minute, '🎯', 'Penalty'));
-      reasons.insert(0, 'Correct! One more right answer from the spot and it’s a goal.');
+      reasons.insert(0, 'You’ve won a penalty! One more right answer and it’s a goal.');
     } else if (o == Outcome.possession) {
       lastOutcome = Outcome.possession;
       headline = 'KEPT THE BALL';
