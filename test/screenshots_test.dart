@@ -63,11 +63,11 @@ import 'fixtures.dart';
 
 final _shots = Platform.environment['SHOTS'] == '1';
 
-/// Store screenshot sets: Play (1080x1920), App Store iPhone 6.9" (1320x2868)
+/// Store screenshot sets: Play (1080x1920), App Store iPhone 6.3" (1206x2622)
 /// and iPad 13" (2048x2732). dpr keeps the caption and phone a similar size.
 const _stores = [
   (dir: '', size: Size(1080, 1920), dpr: 3.0),
-  (dir: 'iphone/', size: Size(1320, 2868), dpr: 3.0),
+  (dir: 'iphone/', size: Size(1206, 2622), dpr: 1206 / 440),
   (dir: 'ipad/', size: Size(2048, 2732), dpr: 2.0),
 ];
 
