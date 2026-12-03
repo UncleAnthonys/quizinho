@@ -528,9 +528,9 @@ class _WarmUpBanner extends StatelessWidget {
               style: AppText.label(15, color: Palette.text)),
           const SizedBox(height: 8),
           const Text(
-            'The free mini tournament has the same hand-picked challenges for everyone. '
-            'The full game (£2.99, one-off) gives you random challenges from a huge database, '
-            'all 10 games and unlimited matches.',
+            'The free mini tournament has the same hand-picked questions for everyone. '
+            'The full game (£2.99, one-off) gives you random questions from a huge database, '
+            'all 10 games and unlimited tournaments.',
             style: TextStyle(color: Palette.muted, fontSize: 14),
           ),
         ]),

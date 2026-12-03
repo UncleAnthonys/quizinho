@@ -162,6 +162,26 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
   Future<T?> _daily<T>(Difficulty d, int seed, Future<T?> Function(Set<int>? levels, int seed) pick) async =>
       await pick(d.allowedLevels, seed) ?? await pick(d.atMostLevels, seed) ?? await pick(null, seed);
 
+  /// Every answer to this match's Club Connections so far: the next pair
+  /// mustn't share one (Hull + Man United, then Leicester + Sheffield United
+  /// would both be Harry Maguire).
+  final _answeredBefore = <String>{};
+
+  Future<ClubConnection?> _freshConnection(Difficulty d, int seed) async {
+    final repo = AppScope.of(context).repo;
+    final skip = <String>{};
+    ClubConnection? first;
+    for (var i = 0; i < 8; i++) {
+      final c = await _daily(d, seed + i * 7919,
+          (l, sd) => repo.pickClubConnection(eras: _eras, levels: l, exclude: {..._usedFor(AttackKind.connections), ...skip}, seed: sd));
+      if (c == null) return first;
+      first ??= c;
+      if (!c.answerIds.any(_answeredBefore.contains)) return c;
+      skip.add(c.id);
+    }
+    return first;
+  }
+
   /// Keeper Up's pick: today's first one at [levels] that [accept]s - very
   /// hard but gettable (about 1 in 3 should get it).
   Future<T?> _keeperPick<T>(Set<int> levels, int seed, Set<String> used,
@@ -225,9 +245,10 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
                 ? await _keeperPick({3, 4}, seed, _usedFor(kind),
                     (l, ex, sd) => repo.pickClubConnection(eras: _eras, levels: l, exclude: ex, seed: sd), (c) => c.id, _gettable)
                 : null) ??
-            await _daily(d, seed, (l, sd) => repo.pickClubConnection(eras: _eras, levels: l, exclude: _usedFor(kind), seed: sd));
+            await _freshConnection(d, seed);
         if (c == null) return null;
         _usedFor(kind).add(c.id);
+        _answeredBefore.addAll(c.answerIds);
         history.add('conn', c.id);
         return _Question(
           kind: kind,
@@ -401,8 +422,9 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
   /// A save to make: a pair at the route's level (medium for ten men).
   Future<bool> _loadSave() async {
     final level = switch (m.route) {
-      AttackRoute.routeOne => Difficulty.hard, // lost it going long: you're wide open
-      _ => Difficulty.medium,
+      // Saves are a step easier than the attack: a miss hurts, but you can survive it.
+      AttackRoute.routeOne => Difficulty.medium,
+      _ => Difficulty.easy,
     };
     _save = await _daily(level, _seed(2), (l, sd) => s.repo.pickClubConnection(eras: _eras, levels: l, exclude: _usedSaves, seed: sd));
     if (_save != null) _usedSaves.add(_save!.id);
@@ -561,38 +583,15 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           // One line that says what the game is, then three numbered rules.
           Text.rich(
             TextSpan(children: [
-              const TextSpan(text: 'Can you complete '),
-              const TextSpan(text: 'the comeback', style: TextStyle(color: Palette.yellow)),
-              const TextSpan(text: ' before the '),
-              const TextSpan(text: 'final whistle?', style: TextStyle(color: Palette.yellow)),
+              const TextSpan(text: 'Can you complete the comeback before the final whistle?'),
             ]),
             textAlign: TextAlign.center,
             style: const TextStyle(color: Palette.text, fontSize: 21, fontWeight: FontWeight.w800, height: 1.3),
           ),
-          const SizedBox(height: 14),
-          _Card(
-            child: Column(children: [
-              for (final (i, rule) in const [
-                'Pick easy, medium or hard questions.',
-                'Get one wrong and they counter.',
-                'The clock runs while you answer. Be quick.',
-              ].indexed)
-                Padding(
-                  padding: EdgeInsets.only(bottom: i < 2 ? 12 : 0),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Container(
-                      width: 28,
-                      height: 28,
-                      alignment: Alignment.center,
-                      decoration: const BoxDecoration(color: Palette.yellow, shape: BoxShape.circle),
-                      child: Text('${i + 1}', style: AppText.headline(16, color: Palette.pitchDeep)),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(rule, style: const TextStyle(color: Palette.text, fontSize: 16, height: 1.3))),
-                  ]),
-                ),
-            ]),
-          ),
+          const SizedBox(height: 8),
+          // The one rule worth knowing up front; the attack picker explains the rest.
+          const Text('The clock runs while you answer - the quicker you are, the more chances you get.',
+              textAlign: TextAlign.center, style: TextStyle(color: Palette.muted, fontSize: 17)),
           const SizedBox(height: 16),
           if (_playedToday)
             Padding(
@@ -668,8 +667,13 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         ),
       const SizedBox(height: 6),
       // Injury time and not winning: one last throw of the dice.
-      if (m.keeperUpOffered) _routeCard(AttackRoute.keeperUp, Palette.gold, filled: true),
-      for (final r in AttackRoute.normal) _routeCard(r, r == AttackRoute.routeOne ? Palette.danger : Palette.yellow),
+      // Injury time and not winning: Keeper Up takes Route One's place - the
+      // big risk is now the only way to a one-question goal.
+      for (final r in AttackRoute.normal)
+        if (r == AttackRoute.routeOne && m.keeperUpOffered)
+          _routeCard(AttackRoute.keeperUp, Palette.gold, filled: true)
+        else
+          _routeCard(r, Palette.yellow),
       const SizedBox(height: 6),
       _tip(),
     ]);
@@ -690,8 +694,21 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(r.label, style: AppText.headline(22, color: filled ? Palette.pitchDeep : Palette.text)),
-                  Text(r.blurb, style: AppText.label(12, color: filled ? Palette.pitchDeep : Palette.muted)),
+                  Text(r.label, style: AppText.headline(22, color: filled ? Palette.pitchDeep : Palette.yellow)),
+                  // Body font; the difficulty ("Easy questions.") in bold up front.
+                  Builder(builder: (_) {
+                    final cut = r.blurb.indexOf('. ') + 1;
+                    final colour = filled ? Palette.pitchDeep : Palette.text;
+                    return Text.rich(
+                      TextSpan(children: [
+                        TextSpan(
+                            text: r.blurb.substring(0, cut),
+                            style: const TextStyle(fontWeight: FontWeight.w800)),
+                        TextSpan(text: r.blurb.substring(cut)),
+                      ]),
+                      style: TextStyle(color: colour, fontSize: 15, height: 1.3),
+                    );
+                  }),
                 ]),
               ),
               if (_loading) const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
@@ -731,8 +748,9 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       _ when m.route == AttackRoute.keeperUp =>
         ('🧤 KEEPER UP · LAST CHANCE', q!.ask, 'ANY RIGHT NAME = GOAL · MISS = EMPTY NET'),
       _ => (
-          '${m.route?.label ?? ''} · ${q!.kind.label}',
-          q.ask,
+          // Just the attack: the question says what to do ("Missing Man" means nothing to players).
+          m.route?.label ?? '',
+          q!.ask,
           '${switch (m.route) {
             AttackRoute.buildUp => 'PASS ${m.passes + 1} OF $passesForGoal',
             AttackRoute.routeOne => 'CORRECT = GOAL',
@@ -848,7 +866,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       if (m.route == AttackRoute.buildUp && (m.midMove || o == Outcome.goal))
         _PassTrack(m.midMove ? m.passes : passesForGoal, scored: o == Outcome.goal),
       // A goal or a good pass says it all - no extra commentary under it.
-      if (_line.isNotEmpty && o != Outcome.goal && !m.midMove)
+      if (_line.isNotEmpty && o != Outcome.goal && !m.midMove && !m.nextIsCorner)
         Text(_line, textAlign: TextAlign.center, style: AppText.headline(22)),
       const SizedBox(height: 12),
       for (final r in m.reasons)
@@ -1023,8 +1041,10 @@ class _MissingXi extends StatelessWidget {
   Widget build(BuildContext context) => _Card(
         child: Column(children: [
           if (!compact) ...[
-            Text(match.targetTeam.toUpperCase(), textAlign: TextAlign.center, style: AppText.headline(24, color: Palette.gold)),
-            Text('${match.home} ${match.score} ${match.away} · ${match.date.split('-').first}',
+            // The scoreline is the hook ("Germany 1-5 England"), then whose XI it is.
+            Text('${match.home} ${match.score} ${match.away}'.toUpperCase(),
+                textAlign: TextAlign.center, style: AppText.headline(24, color: Palette.gold)),
+            Text('${match.targetTeam.toUpperCase()} XI · ${match.date.split('-').first}',
                 textAlign: TextAlign.center, style: AppText.label(12, color: Palette.muted)),
             const SizedBox(height: 6),
           ],

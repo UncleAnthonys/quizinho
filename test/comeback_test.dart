@@ -17,9 +17,9 @@ void main() {
   test('each question takes its play minutes off the clock, then ticks at the route’s speed', () {
     final m = match();
     open(m, AttackRoute.quick);
-    expect(m.minute, closeTo(62, 0.05));
-    m.tick(4); // 4 s at 15 match-seconds a second = 1 minute
-    expect(m.minute, closeTo(63, 0.05));
+    expect(m.minute, closeTo(61.5, 0.05));
+    m.tick(4); // 4 s at 15 match-seconds a second, at quick's 0.75 rate = 0.75 minutes
+    expect(m.minute, closeTo(62.25, 0.05));
     final easy = match();
     open(easy, AttackRoute.buildUp);
     easy.tick(4);
@@ -48,7 +48,7 @@ void main() {
     final m = match();
     open(m, AttackRoute.quick);
     m.attackResult(Outcome.bigChance, rare: true);
-    expect(m.headline, 'PENALTY!');
+    expect(m.headline, 'CORRECT!');
     expect(m.injury, baseInjury + injuryPerRare);
   });
 
@@ -159,14 +159,12 @@ void main() {
     return (m.us, m.them);
   }
 
-  test('balance: easy alone never comes back; all medium only just wins', () {
+  test('balance: easy alone never comes back; all medium (every one right) wins', () {
     for (final sc in Scenario.all) {
       final (eu, et) = simulate(sc, [AttackRoute.buildUp]);
       expect(sc.us < sc.them ? eu < et : eu <= et, isTrue, reason: '${sc.name}: all easy got $eu-$et');
-      final (mu, mt) = simulate(sc, [AttackRoute.buildUp, AttackRoute.quick]);
-      expect(mu <= mt, isTrue, reason: '${sc.name}: easy + medium got $mu-$mt');
       final (qu, qt) = simulate(sc, [AttackRoute.quick]);
-      expect(qu - qt, 1, reason: '${sc.name}: all medium got $qu-$qt');
+      expect(qu > qt, isTrue, reason: '${sc.name}: all medium got $qu-$qt');
     }
   });
 

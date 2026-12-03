@@ -259,8 +259,10 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
         ),
       'rules' => _rules(v),
       'table' => _table(v, colour),
-      'closed' => _center('FULL TIME', 'Thanks for playing!', action: _homeButton()),
-      _ => _center('YOU’RE IN', 'Waiting for kick-off on the main phone…'),
+      'closed' => _center('FULL TIME', 'Thanks for playing!',
+          action: Column(mainAxisSize: MainAxisSize.min, children: [if (_AppNudge.shows) const _AppNudge(), _homeButton()])),
+      // While they wait: the free app's pitch, at the bottom where it's seen.
+      _ => _center('YOU’RE IN', 'Waiting for kick-off on the main phone…', action: _AppNudge.shows ? const _AppNudge() : null),
     };
     // Typing: the keyboard slides over the page, so lift everything above it
     // and let the game shrink to its compact "typing" layout, like the app.
@@ -275,7 +277,7 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
           Collapse(
             hidden: keyboardInset.value > 0 || answerTyping.value,
             // (No name/game-code strip: the screen's for the game.)
-            child: Column(children: [if (_AppNudge.shows) const _AppNudge()]),
+            child: const SizedBox.shrink(),
           ),
           Expanded(
             child: Stack(children: [
@@ -1089,19 +1091,37 @@ class _AppNudge extends StatelessWidget {
   static bool get shows => kIsWeb && (_iPhone || defaultTargetPlatform == TargetPlatform.android);
 
   @override
-  Widget build(BuildContext context) => InkWell(
-        // Not a link until the app's out (appStoreUrl set at launch).
-        onTap: appStoreUrl == null ? null : () => openLink(_iPhone ? appStoreUrl! : playStoreListing),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-          child: Row(children: [
-            const Icon(Icons.download_rounded, size: 15, color: Palette.gold),
-            const SizedBox(width: 4),
-            Expanded(
-              child: Text('Download the app free for better voice recognition, and it remembers every question you’ve had',
-                  style: AppText.label(12, color: Palette.gold)),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Material(
+          color: Palette.card,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            // Not a link until the app's out (appStoreUrl set at launch).
+            onTap: appStoreUrl == null ? null : () => openLink(_iPhone ? appStoreUrl! : playStoreListing),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Palette.yellow, width: 1.5),
+              ),
+              child: Row(children: [
+                const Icon(Icons.download_rounded, color: Palette.yellow, size: 30),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('DOWNLOAD THE APP FOR FREE', style: AppText.headline(20, color: Palette.yellow)),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Better voice recognition, and it remembers the questions you’ve had - so you never get the same ones twice.',
+                      style: TextStyle(color: Palette.text, fontSize: 15, height: 1.35),
+                    ),
+                  ]),
+                ),
+              ]),
             ),
-          ]),
+          ),
         ),
       );
 }
