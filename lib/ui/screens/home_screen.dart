@@ -90,20 +90,7 @@ class HomeScreen extends StatelessWidget {
                   style: AppText.label(15, color: Palette.text)),
               const SizedBox(height: 12),
               // The free daily game: today's match, against the computer.
-              SizedBox(
-                height: 52,
-                width: 300,
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Palette.gold,
-                    foregroundColor: Palette.pitchDeep,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                  icon: const Icon(Icons.sports_soccer, size: 22),
-                  label: Text('THE COMEBACK · TODAY’S MATCH', style: AppText.headline(18, color: Palette.pitchDeep)),
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ComebackScreen())),
-                ),
-              ),
+              comebackButton(context),
               const SizedBox(height: 10),
               // Solo is the side door: smaller and outlined, so the party game leads.
               SizedBox(
@@ -147,6 +134,36 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Mock-up only: which look the Comeback button takes (screenshots).
+int comebackLook = 0;
+
+Widget comebackButton(BuildContext context) {
+  void go() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ComebackScreen()));
+  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+  final label = 'THE COMEBACK · TODAY’S MATCH';
+  Widget filled(Color bg, Color fg) => FilledButton.icon(
+        style: FilledButton.styleFrom(backgroundColor: bg, foregroundColor: fg, shape: shape),
+        icon: const Icon(Icons.sports_soccer, size: 22),
+        label: Text(label, style: AppText.headline(18, color: fg)),
+        onPressed: go,
+      );
+  Widget outlined(Color line, Color fg, Color bg) => OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(backgroundColor: bg, side: BorderSide(color: line, width: 2), shape: shape),
+        icon: Icon(Icons.sports_soccer, size: 22, color: fg),
+        label: Text(label, style: AppText.headline(18, color: fg)),
+        onPressed: go,
+      );
+  final button = switch (comebackLook) {
+    1 => outlined(Palette.gold, Palette.gold, Palette.pitchDeep.withValues(alpha: 0.6)),
+    2 => filled(Palette.text, Palette.pitchDeep),
+    3 => filled(Palette.blue, Palette.text),
+    4 => filled(Palette.danger, Palette.text),
+    5 => outlined(Palette.line, Palette.text, Palette.cardHigh),
+    _ => filled(Palette.gold, Palette.pitchDeep),
+  };
+  return SizedBox(height: 52, width: 300, child: button);
 }
 
 /// A match that was going when the app closed: carry on, or bin it.

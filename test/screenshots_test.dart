@@ -232,6 +232,22 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/home.png'));
   }, skip: !_shots);
 
+  testWidgets('Comeback button looks', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (var i = 0; i < 6; i++) {
+      comebackLook = i;
+      await tester.pumpWidget(AppScope(
+        services: services,
+        child: MaterialApp(key: ValueKey(i), debugShowCheckedModeBanner: false, theme: buildTheme(), home: const HomeScreen()),
+      ));
+      await tester.pump(const Duration(seconds: 2));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/comeback_look_$i.png'));
+    }
+    comebackLook = 0;
+  }, skip: !_shots);
+
   // Before buying: the free cup first, then locks on the party game and solo.
   testWidgets('Home before the unlock', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
