@@ -561,10 +561,10 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           // One line that says what the game is, then three numbered rules.
           Text.rich(
             TextSpan(children: [
-              const TextSpan(text: 'Right answers '),
-              const TextSpan(text: 'score goals', style: TextStyle(color: Palette.yellow)),
-              const TextSpan(text: '. Turn it round before the '),
-              const TextSpan(text: 'final whistle.', style: TextStyle(color: Palette.yellow)),
+              const TextSpan(text: 'Can you complete '),
+              const TextSpan(text: 'the comeback', style: TextStyle(color: Palette.yellow)),
+              const TextSpan(text: ' before the '),
+              const TextSpan(text: 'final whistle?', style: TextStyle(color: Palette.yellow)),
             ]),
             textAlign: TextAlign.center,
             style: const TextStyle(color: Palette.text, fontSize: 21, fontWeight: FontWeight.w800, height: 1.3),
