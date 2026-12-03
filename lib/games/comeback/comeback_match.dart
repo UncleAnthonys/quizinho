@@ -47,14 +47,6 @@ const passesForGoal = 3;
 const cornerMinutes = 1.0;
 const saveMinutes = 1.0;
 
-/// The three passes of a build-up move: (where the question is, what you
-/// shout when you've got it right).
-(String, String) buildUpStage(int i) => const [
-      ('PLAYING OUT FROM THE BACK', 'OUT FROM THE BACK'),
-      ('THROUGH MIDFIELD', 'BALL OVER THE TOP!'),
-      ('IN ON GOAL', 'GOAL!'),
-    ][i.clamp(0, 2)];
-
 /// Injury time every match has (rare answers add more).
 const baseInjury = 2;
 
@@ -382,11 +374,12 @@ class ComebackMatch extends ChangeNotifier {
         if (passes >= passesForGoal) {
           passes = 0;
           _goal(answer, 'GOAL!');
-          reasons.insert(0, 'In on goal - and it’s in!');
         } else {
+          // The pass track on screen shows how close to goal you are.
           lastOutcome = Outcome.possession;
-          headline = buildUpStage(passes - 1).$2;
-          reasons.insert(0, 'Next: ${buildUpStage(passes).$1.toLowerCase()}.');
+          headline = 'CORRECT!';
+          final left = passesForGoal - passes;
+          reasons.insert(0, '$left more correct = GOAL');
         }
       } else {
         passes = 0;

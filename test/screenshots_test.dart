@@ -311,6 +311,49 @@ void main() {
     await snap('6_full_time');
   }, skip: !_shots);
 
+  testWidgets('The Comeback: build-up play', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final m = ComebackMatch(day: 7, scenario: Scenario.all.first);
+    Future<void> snap(String name) async {
+      await tester.pump(const Duration(milliseconds: 400));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/comeback_build_$name.png'));
+    }
+
+    Future<void> waitForQuestion() => tester.runAsync(() async {
+          for (var i = 0; i < 40 && m.phase != ComebackPhase.attack; i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 100));
+            await tester.pump();
+          }
+        });
+
+    await tester.pumpWidget(AppScope(
+      services: services,
+      child: MaterialApp(debugShowCheckedModeBanner: false, theme: buildTheme(), home: ComebackScreen(match: m)),
+    ));
+    await tester.pump(const Duration(seconds: 1));
+    m.kickOff();
+    await tester.pump();
+    await tester.runAsync(() async {
+      await tester.tap(find.text(AttackRoute.buildUp.label));
+    });
+    await waitForQuestion();
+    await snap('1_question');
+    m.attackResult(Outcome.bigChance, answer: 'Thierry Henry');
+    await snap('2_pass');
+    await tester.runAsync(() async {
+      await tester.tap(find.text('NEXT PASS'));
+    });
+    await waitForQuestion();
+    await snap('3_question');
+    m.attackResult(Outcome.bigChance);
+    m.carryOn();
+    await waitForQuestion();
+    m.attackResult(Outcome.bigChance, answer: 'Patrick Vieira');
+    await snap('4_goal');
+  }, skip: !_shots);
+
   testWidgets('Setup', (tester) async {
     await services.settings.saveConfig(TournamentConfig(teams: [
       TeamSetup(name: 'Home', colorIndex: 0, players: ['Alex', 'Sam']),

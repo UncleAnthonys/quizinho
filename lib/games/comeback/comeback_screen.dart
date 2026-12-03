@@ -710,7 +710,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           '${m.route?.label ?? ''} · ${q!.kind.label}',
           q.ask,
           '${switch (m.route) {
-            AttackRoute.buildUp => '${buildUpStage(m.passes).$1} · ${m.passes + 1} OF $passesForGoal',
+            AttackRoute.buildUp => 'PASS ${m.passes + 1} OF $passesForGoal',
             AttackRoute.routeOne => 'CORRECT = GOAL',
             _ => 'CORRECT = PENALTY',
           }} · ${q.scoring}',
@@ -725,6 +725,8 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
             hidden: typing,
             child: Text(label, textAlign: TextAlign.center, style: AppText.label(13, color: Palette.gold)),
           ),
+          if (m.phase == ComebackPhase.attack && m.route == AttackRoute.buildUp)
+            Collapse(hidden: typing, child: _PassTrack(m.passes)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Text(ask, textAlign: TextAlign.center, style: AppText.headline(typing ? 20 : 30)),
@@ -818,7 +820,11 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       _clockLine(),
       const SizedBox(height: 24),
       Text(m.headline, textAlign: TextAlign.center, style: AppText.headline(48, color: concede ? Palette.danger : colour)),
-      if (_line.isNotEmpty)
+      // Build-up: where the move's got to (all three done = the goal).
+      if (m.route == AttackRoute.buildUp && (m.midMove || o == Outcome.goal))
+        _PassTrack(m.midMove ? m.passes : passesForGoal, scored: o == Outcome.goal),
+      // A goal or a good pass says it all - no extra commentary under it.
+      if (_line.isNotEmpty && o != Outcome.goal && !m.midMove)
         Text(_line, textAlign: TextAlign.center, style: AppText.headline(22)),
       const SizedBox(height: 12),
       for (final r in m.reasons)
@@ -908,6 +914,58 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       const SizedBox(height: 10),
       Text('A new match tomorrow.', textAlign: TextAlign.center, style: AppText.label(14)),
     ]);
+  }
+}
+
+/// Build-up play as a little run at goal: three passes, then the goal.
+/// Done passes light up, the next one is ringed.
+class _PassTrack extends StatelessWidget {
+  const _PassTrack(this.done, {this.scored = false});
+  final int done;
+  final bool scored;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget node(int i) {
+      final isGoal = i == passesForGoal;
+      final lit = isGoal ? scored : i < done;
+      final next = !scored && i == done;
+      return Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: isGoal ? 40 : 32,
+          height: isGoal ? 40 : 32,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: lit ? Palette.yellow : Palette.card,
+            border: Border.all(color: next ? Palette.yellow : Palette.line, width: next ? 3 : 1.5),
+          ),
+          child: Center(
+            child: isGoal
+                ? Icon(Icons.sports_soccer, size: 22, color: lit ? Palette.pitchDeep : Palette.muted)
+                : lit
+                    ? const Icon(Icons.check_rounded, size: 20, color: Palette.pitchDeep)
+                    : Text('${i + 1}', style: AppText.headline(16, color: next ? Palette.yellow : Palette.muted)),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(isGoal ? 'GOAL' : 'PASS ${i + 1}', style: AppText.label(11, color: lit || next ? Palette.text : Palette.muted)),
+      ]);
+    }
+
+    Widget link(int i) => Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 18),
+            child: Container(height: 4, color: i < done || scored ? Palette.yellow : Palette.line),
+          ),
+        );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 10),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        for (var i = 0; i < passesForGoal; i++) ...[node(i), link(i)],
+        node(passesForGoal),
+      ]),
+    );
   }
 }
 
