@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
@@ -57,6 +59,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
   }
 
   @override
+  /// The paywall's natural height; shorter screens scale it down to fit.
+  static const _minHeight = 600.0;
+
   Widget build(BuildContext context) {
     final p = _p;
     final busy = p?.busy ?? false;
@@ -72,36 +77,50 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 onPressed: () => Navigator.of(context).pop(false),
               ),
             ),
+            // Fills any phone with no scrolling: the space between the parts
+            // grows on tall phones, and on short ones the lot scales down.
             Expanded(
-              child: ListView(padding: const EdgeInsets.fromLTRB(24, 0, 24, 16), children: [
-                // Sized to fit a phone without scrolling: the title stays on one line.
-                const Icon(Icons.emoji_events_rounded, color: Palette.gold, size: 56),
-                FittedBox(
+              child: LayoutBuilder(
+                builder: (context, box) => FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text('UNLOCK THE FULL GAME', style: AppText.headline(40, color: Palette.yellow)),
+                  alignment: Alignment.topCenter,
+                  child: SizedBox(
+                    width: box.maxWidth,
+                    height: max(box.maxHeight, _minHeight),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Column(children: [
+                        const Icon(Icons.emoji_events_rounded, color: Palette.gold, size: 76),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('UNLOCK THE FULL GAME', style: AppText.headline(44, color: Palette.yellow)),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          widget.afterWarmUp
+                              ? 'The mini tournament was just the beginning.'
+                              : 'Try the free mini tournament first - or unlock everything now.',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Palette.text, fontSize: 17, height: 1.4),
+                        ),
+                        const Spacer(),
+                        const _Perk(Icons.all_inclusive_rounded, 'Unlimited tournaments', 'Same mates, new questions every time'),
+                        const _Perk(Icons.phone_iphone_rounded, 'Only one of you needs it', 'Mates join free, each with a buzzer'),
+                        const _Perk(Icons.sports_esports_rounded, 'All 10 games', 'Club Connections, Hat-Trick, Top 10 and more'),
+                        const _Perk(Icons.wifi_off_rounded, 'Play offline', 'No signal? Play on one phone anywhere'),
+                        const Spacer(),
+                        Text('Pay once. No subscription. No ads.',
+                            textAlign: TextAlign.center, style: AppText.label(16, color: Palette.yellow)),
+                        if (p?.error != null) ...[
+                          const SizedBox(height: 10),
+                          Text(p!.error!, textAlign: TextAlign.center, style: AppText.label(14, color: Palette.danger)),
+                        ],
+                        const SizedBox(height: 12),
+                      ]),
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  widget.afterWarmUp
-                      ? 'The mini tournament was just the beginning.'
-                      : 'Try the free mini tournament first - or unlock everything now.',
-                  textAlign: TextAlign.center,
-                  // Plain body text (like the home screen's line), not the condensed label face.
-                  style: const TextStyle(color: Palette.text, fontSize: 16, height: 1.4),
-                ),
-                const SizedBox(height: 22),
-                const _Perk(Icons.all_inclusive_rounded, 'Unlimited tournaments', 'Same mates, new questions every time'),
-                const _Perk(Icons.phone_iphone_rounded, 'Only one of you needs it', 'Mates join free, each with a buzzer'),
-                const _Perk(Icons.sports_esports_rounded, 'All 10 games', 'Club Connections, Hat-Trick, Top 10 and more'),
-                const _Perk(Icons.wifi_off_rounded, 'Play offline', 'No signal? Play on one phone anywhere'),
-                const SizedBox(height: 18),
-                Text('Pay once. No subscription. No ads.',
-                    textAlign: TextAlign.center, style: AppText.label(15, color: Palette.yellow)),
-                if (p?.error != null) ...[
-                  const SizedBox(height: 10),
-                  Text(p!.error!, textAlign: TextAlign.center, style: AppText.label(14, color: Palette.danger)),
-                ],
-              ]),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
@@ -155,19 +174,19 @@ class _Perk extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.only(bottom: 18),
         child: Row(children: [
           Container(
-            width: 44,
-            height: 44,
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(color: Palette.card, borderRadius: BorderRadius.circular(12)),
-            child: Icon(icon, color: Palette.yellow),
+            child: Icon(icon, color: Palette.yellow, size: 28),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title.toUpperCase(), style: AppText.headline(22)),
-              Text(detail, style: const TextStyle(color: Palette.muted, fontSize: 14)),
+              Text(title.toUpperCase(), style: AppText.headline(24)),
+              Text(detail, style: const TextStyle(color: Palette.muted, fontSize: 15.5)),
             ]),
           ),
         ]),
