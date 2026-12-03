@@ -758,8 +758,9 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       _ when m.route == AttackRoute.keeperUp =>
         ('🧤 KEEPER UP · LAST CHANCE', q!.ask, 'ANY RIGHT NAME = GOAL · MISS = EMPTY NET'),
       _ => (
-          '${m.route?.label ?? ''} · ${q!.kind.label}',
-          q.ask,
+          // Just the attack: the question says what to do ("Missing Man" means nothing to players).
+          m.route?.label ?? '',
+          q!.ask,
           '${switch (m.route) {
             AttackRoute.buildUp => 'PASS ${m.passes + 1} OF $passesForGoal',
             AttackRoute.routeOne => 'CORRECT = GOAL',
