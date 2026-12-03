@@ -4,14 +4,12 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
 
 import '../../core/app_services.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
 import '../../data/question_history.dart';
 import '../../domain/player_index.dart';
-import '../../multiplayer/rooms_config.dart';
 import '../../ui/screens/setup_screen.dart';
 import '../../ui/widgets/common.dart';
 import '../../ui/widgets/player_picker.dart';
@@ -350,7 +348,6 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
     switch (m.phase) {
       case ComebackPhase.attack:
         final (o, rare, perfect) = q!.judge(p, m.answerSeconds);
-        final keeper = m.lastKick;
         m.attackResult(o, rare: rare, perfect: perfect, answer: p.name, star: perfect
             ? switch (q.kind) {
                 AttackKind.top10 => 'Top 3 answer',
@@ -359,7 +356,6 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
                 _ => 'Top answer',
               }
             : 'Rare name');
-        if (keeper) _logKeeperUp(q, m.lastOutcome == Outcome.goal);
         final missed = o == Outcome.counter || o == Outcome.possession;
         _reveal = missed ? q.answers() : null;
         _line = _pick(switch (m.lastOutcome!) {
@@ -387,7 +383,6 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
     switch (m.phase) {
       case ComebackPhase.attack:
         _reveal = _q?.answers();
-        if (m.lastKick && _q != null) _logKeeperUp(_q!, false);
         m.attackResult(Outcome.counter);
         _line = 'Too long on the ball!';
       case ComebackPhase.corner:
@@ -437,28 +432,6 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
       _saveResult();
       _line = _fullTimeLine();
     }
-  }
-
-  /// Keeper Up's real hit rate, to tune it to about 1 in 3 (the
-  /// "Database rules & Keeper Up stats" workflow reports it). Only the
-  /// question and whether it was got - nothing about who.
-  void _logKeeperUp(_Question q, bool ok) {
-    if (widget.match != null || widget.practice || !roomsEnabled) return; // not tests or practice
-    http
-        .post(
-          Uri.parse('$roomsDatabaseUrl/keeperUp.json'),
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({
-            'k': q.kind.name,
-            'q': q.id.length > 80 ? q.id.substring(0, 80) : q.id,
-            'ok': ok,
-            'd': m.day,
-            't': {'.sv': 'timestamp'},
-          }),
-        )
-        .then((r) {
-      if (r.statusCode >= 300) debugPrint('Keeper Up not logged: HTTP ${r.statusCode}');
-    }, onError: (Object e) => debugPrint('Keeper Up not logged: $e'));
   }
 
   /// 1:23 - match minutes as minutes and seconds.
