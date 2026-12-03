@@ -1293,6 +1293,14 @@ void main() {
       ));
       await tester.pump(const Duration(seconds: 1));
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/store/iphone/iap_review_paywall.png'));
+      PaywallScreen.webLook = true; // the website: no buying, off to the app
+      await tester.pumpWidget(AppScope(
+        services: paying,
+        child: MaterialApp(key: const ValueKey('web'), debugShowCheckedModeBanner: false, theme: buildTheme(), home: const PaywallScreen()),
+      ));
+      await tester.pump(const Duration(seconds: 1));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/paywall_web.png'));
+      PaywallScreen.webLook = false;
       debugDefaultTargetPlatformOverride = null;
     }
   }, skip: !_shots);

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -35,9 +36,13 @@ class AppServices {
   /// The room this phone is hosting, if any.
   HostRoom? room;
 
-  /// The full-game unlock. Null in tests (= full game).
+  /// The full-game unlock. Null in tests (= full game) and on the website.
   final Purchases? purchases;
-  bool get fullGame => purchases?.unlocked ?? true;
+
+  /// The website can't sell the unlock, so it's locked like the app after the
+  /// free mini tournament: the paywall there sends people to the app stores.
+  /// (Joining someone else's game is never locked.)
+  bool get fullGame => purchases?.unlocked ?? !kIsWeb;
 
   late final ChallengeSource challenges = ChallengeSource(repo, history: settings.history);
 
