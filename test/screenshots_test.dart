@@ -314,6 +314,24 @@ void main() {
     await snap('6_full_time');
   }, skip: !_shots);
 
+  // The paywall on a small, a normal and a big phone: always fits, no scrolling.
+  testWidgets('Paywall sizes', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.fuchsia;
+    final paying = AppServices(repo: services.repo, settings: services.settings, sound: services.sound, purchases: Purchases(services.settings));
+    for (final (name, size) in [('se', const Size(375, 667)), ('normal', const Size(393, 852)), ('max', const Size(440, 956))]) {
+      tester.view.physicalSize = size * 3;
+      tester.view.devicePixelRatio = 3;
+      await tester.pumpWidget(AppScope(
+        services: paying,
+        child: MaterialApp(key: ValueKey(name), debugShowCheckedModeBanner: false, theme: buildTheme(), home: const PaywallScreen()),
+      ));
+      await tester.pump(const Duration(seconds: 1));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/paywall_$name.png'));
+    }
+    tester.view.reset();
+    debugDefaultTargetPlatformOverride = null;
+  }, skip: !_shots);
+
   // An 11-inch iPad, upright: the app filling the screen.
   testWidgets('iPad', (tester) async {
     tester.view.physicalSize = const Size(1640, 2360);
