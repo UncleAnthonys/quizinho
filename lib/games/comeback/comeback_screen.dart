@@ -574,7 +574,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
             child: Column(children: [
               for (final (i, rule) in const [
                 'Pick easy, medium or hard questions. Easy needs 3 right in a row to score, medium wins a penalty, hard scores straight away.',
-                'Get one wrong and they counter - answer one more question to make the save.',
+                'Get one wrong and they counter.',
                 'The clock runs while you answer. Be quick.',
               ].indexed)
                 Padding(
