@@ -573,7 +573,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           _Card(
             child: Column(children: [
               for (final (i, rule) in const [
-                'Pick easy, medium or hard questions. Easy needs 3 right in a row to score, medium wins a penalty, hard scores straight away.',
+                'Pick easy, medium or hard questions.',
                 'Get one wrong and they counter.',
                 'The clock runs while you answer. Be quick.',
               ].indexed)
