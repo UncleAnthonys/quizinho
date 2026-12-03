@@ -385,7 +385,7 @@ class ComebackMatch extends ChangeNotifier {
         passes = 0;
         lastOutcome = Outcome.counter;
         headline = 'MOVE BROKEN DOWN';
-        reasons.insert(0, 'Wrong answer - back to pass 1. No danger, though.');
+        reasons.insert(0, 'Wrong answer - the move’s over and your passes are lost. No danger, though.');
       }
     } else if (right && r == AttackRoute.routeOne) {
       _goal(answer, 'GOAL!');
