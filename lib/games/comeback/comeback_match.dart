@@ -15,7 +15,7 @@ import '../../data/models.dart';
 /// test/comeback_test.dart's balance table).
 enum AttackRoute {
   buildUp('BUILD-UP PLAY', 'Easy questions. Three correct in a row = GOAL. Safe, but the clock flies.', Difficulty.easy, 2.5, 1.5),
-  quick('QUICK ATTACK', 'Medium questions. A correct answer wins a PENALTY. Miss and they counter.', Difficulty.medium, 2, 1.0),
+  quick('QUICK ATTACK', 'Medium questions. Two correct in a row = GOAL. Miss and they counter.', Difficulty.medium, 2, 1.0),
   routeOne('ROUTE ONE', 'Hard questions. A correct answer = GOAL. Miss and you face a hard save.', Difficulty.hard, 2, 2 / 3),
 
   /// The last throw of the dice, after 90 when you're not winning.
@@ -46,14 +46,6 @@ const passesForGoal = 3;
 /// Play minutes for a penalty and for a save.
 const cornerMinutes = 1.0;
 const saveMinutes = 1.0;
-
-/// The three passes of a build-up move: (where the question is, what you
-/// shout when you've got it right).
-(String, String) buildUpStage(int i) => const [
-      ('PLAYING OUT FROM THE BACK', 'OUT FROM THE BACK'),
-      ('THROUGH MIDFIELD', 'BALL OVER THE TOP!'),
-      ('IN ON GOAL', 'GOAL!'),
-    ][i.clamp(0, 2)];
 
 /// Injury time every match has (rare answers add more).
 const baseInjury = 2;
@@ -164,7 +156,7 @@ class ComebackMatch extends ChangeNotifier {
   /// The most an attack can last before they win the ball back (as long as
   /// a Hat-Trick in the party game), then a corner or a save.
   static const attackSeconds = 45.0;
-  static const quickSeconds = 12.0; // a penalty or a save
+  static const quickSeconds = 15.0; // a penalty or a save
   static const keeperSeconds = 20.0; // Keeper Up: the clock's stopped
 
   /// An answer in this many seconds or fewer counts as quick (shown).
@@ -382,17 +374,18 @@ class ComebackMatch extends ChangeNotifier {
         if (passes >= passesForGoal) {
           passes = 0;
           _goal(answer, 'GOAL!');
-          reasons.insert(0, 'In on goal - and it’s in!');
         } else {
+          // The pass track on screen shows how close to goal you are.
           lastOutcome = Outcome.possession;
-          headline = buildUpStage(passes - 1).$2;
-          reasons.insert(0, 'Next: ${buildUpStage(passes).$1.toLowerCase()}.');
+          headline = 'CORRECT!';
+          final left = passesForGoal - passes;
+          reasons.insert(0, '$left more correct = GOAL');
         }
       } else {
         passes = 0;
         lastOutcome = Outcome.counter;
         headline = 'MOVE BROKEN DOWN';
-        reasons.insert(0, 'Build-up play: they couldn’t hurt you on the break. Start again.');
+        reasons.insert(0, 'Wrong answer - the move’s over and your passes are lost. No danger, though.');
       }
     } else if (right && r == AttackRoute.routeOne) {
       _goal(answer, 'GOAL!');
@@ -401,17 +394,17 @@ class ComebackMatch extends ChangeNotifier {
       _penalty = true;
       headline = 'PENALTY!';
       moments.add(MatchMoment(_minute, '🎯', 'Penalty'));
-      reasons.insert(0, 'One more correct answer from the spot and it’s a goal.');
+      reasons.insert(0, 'Correct! One more right answer from the spot and it’s a goal.');
     } else if (o == Outcome.possession) {
       lastOutcome = Outcome.possession;
       headline = 'KEPT THE BALL';
-      reasons.insert(0, 'Not enough for a shot - but no danger.');
+      reasons.insert(0, 'Half right - not enough for a shot, but no danger.');
     } else {
       lastOutcome = Outcome.counter;
       headline = 'COUNTER-ATTACK!';
       reasons.insert(0, r == AttackRoute.routeOne
-          ? 'You’re wide open - a hard save to stop them scoring.'
-          : 'Make the save to stop them scoring.');
+          ? 'Wrong answer - you’re wide open. Make a hard save to stop them scoring.'
+          : 'Wrong answer - make the save to stop them scoring.');
     }
     phase = ComebackPhase.outcome;
     notifyListeners();

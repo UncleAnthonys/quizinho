@@ -76,7 +76,7 @@ class HomeScreen extends StatelessWidget {
               BigButton(
                 // Before the full game: the free Warm-Up Cup (only once the
                 // in-app purchase is switched on).
-                label: warmUp ? 'Play free Warm-Up Cup' : 'Start tournament',
+                label: warmUp ? 'Free mini tournament' : 'Start tournament',
                 icon: locked && !warmUp ? Icons.lock_rounded : Icons.groups_rounded,
                 height: 72,
                 onPressed: () async {
@@ -86,7 +86,7 @@ class HomeScreen extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 6),
-              Text(warmUp ? '3 rounds · 2 players or up to 6 teams' : '2 players or up to 6 teams',
+              Text('For 2 or more players',
                   style: AppText.label(15, color: Palette.text)),
               const SizedBox(height: 12),
               // The free daily game: today's match, against the computer.

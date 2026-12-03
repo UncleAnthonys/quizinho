@@ -31,7 +31,7 @@ void main() {
     for (var i = 0; i < 2; i++) {
       open(m, AttackRoute.buildUp);
       m.attackResult(Outcome.bigChance);
-      expect(m.headline, buildUpStage(i).$2);
+      expect(m.headline, 'CORRECT!');
       expect(m.midMove, isTrue);
     }
     open(m, AttackRoute.buildUp);

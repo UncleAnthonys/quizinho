@@ -327,7 +327,7 @@ class _SetupScreenState extends State<SetupScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: BigButton(
-                  label: warmUp ? 'Kick off the Warm-Up Cup' : 'Kick off',
+                  label: warmUp ? 'Kick off the mini tournament' : 'Kick off',
                   icon: Icons.sports_soccer,
                   onPressed: _valid ? _start : null),
             ),
@@ -522,13 +522,13 @@ class _WarmUpBanner extends StatelessWidget {
           border: Border.all(color: Palette.yellow, width: 2),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('FREE WARM-UP CUP', style: AppText.headline(28, color: Palette.yellow)),
+          Text('FREE MINI TOURNAMENT', style: AppText.headline(28, color: Palette.yellow)),
           const SizedBox(height: 4),
           Text('3 rounds: Club Connections, Career Path and Bidding War.',
               style: AppText.label(15, color: Palette.text)),
           const SizedBox(height: 8),
           const Text(
-            'The Warm-Up Cup has the same hand-picked challenges for everyone. '
+            'The free mini tournament has the same hand-picked challenges for everyone. '
             'The full game (£2.99, one-off) gives you random challenges from a huge database, '
             'all 10 games and unlimited matches.',
             style: TextStyle(color: Palette.muted, fontSize: 14),
