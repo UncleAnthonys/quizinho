@@ -48,12 +48,8 @@ jobs:
           for k in old:
               urllib.request.urlopen(urllib.request.Request(url(f"voicemisses/{k}"), method="DELETE"))
           print(f"::notice title=Voice misses::deleted {len(old)} older than 12 months, kept {len(misses) - len(old)}")
-          # Keeper Up results (anonymous, The Comeback): also 12 months at most.
-          keeper = get("keeperUp") or {}
-          old = [k for k, v in keeper.items()
-                 if not isinstance(v, dict) or not isinstance(v.get("t"), (int, float))
-                 or now - v["t"] > 365 * 24 * 3600 * 1000]
-          for k in old:
-              urllib.request.urlopen(urllib.request.Request(url(f"keeperUp/{k}"), method="DELETE"))
-          print(f"::notice title=Keeper Up::deleted {len(old)} older than 12 months, kept {len(keeper) - len(old)}")
+          # Keeper Up results: no longer collected; clear out any left from test builds.
+          if get("keeperUp", "&shallow=true"):
+              urllib.request.urlopen(urllib.request.Request(url("keeperUp"), method="DELETE"))
+              print("::notice title=Keeper Up::deleted old results")
           PY
