@@ -13,7 +13,7 @@ class Purchases extends ChangeNotifier {
 
   /// Master switch for the Warm-Up Cup + paywall. Off = everyone gets the
   /// full game (until the in-app purchase is set up in App Store Connect).
-  static const enabled = false;
+  static const enabled = true;
 
   /// Must match the product created in App Store Connect / Play Console.
   static const productId = 'com.littlefortstudios.quizinho.fullgame';
