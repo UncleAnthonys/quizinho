@@ -314,7 +314,7 @@ class _SetupScreenState extends State<SetupScreen> {
                     tilePadding: EdgeInsets.zero,
                     title: Text('TIMERS & RULES', style: AppText.label(15)),
                     children: [
-                      _choice('Answer time', [10, 15, 20], _answerSeconds, (v) => _answerSeconds = v, suffix: 's'),
+                      _choice('Answer time', [12, 15, 20], _answerSeconds, (v) => _answerSeconds = v, suffix: 's'),
                       _choice('Bomb timer', [10, 20, 30], _bombSeconds, (v) => _bombSeconds = v, suffix: 's'),
                       _choice('On Your Head turn', [30, 60, 90], _headsUpSeconds, (v) => _headsUpSeconds = v, suffix: 's'),
                       _choice('Bomb lives', [1, 3], _lives, (v) => _lives = v, labels: {1: 'Sudden death', 3: 'Three lives'}),
