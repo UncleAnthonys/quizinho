@@ -60,7 +60,7 @@ class _Top10ScreenState extends State<Top10Screen> with TickerProviderStateMixin
       list: list,
       teamCount: _t.teamCount,
       startTeam: _solo ? 0 : _t.standings.last,
-      answerSeconds: _t.config.answerSeconds < 20 ? 20 : _t.config.answerSeconds,
+      answerSeconds: _t.config.answerSeconds < 25 ? 25 : _t.config.answerSeconds,
     );
     c.addListener(() => _onChange(c));
     if (roomFor(_t) case final room?) _phones = TurnBridge(room, _t)..start();

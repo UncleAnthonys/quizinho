@@ -166,7 +166,7 @@ class AppSettings extends ChangeNotifier {
       // After buzzing you should know it: 5/8/12s (older saves of 10/15/20 move to 8).
       // 12s default (8 was too tight for Club Connections and Career Path);
       // a new key, so phones that saved the old 8 start on 12 too.
-      answerSeconds: const {8, 12, 15}.contains(_prefs.getInt('answerSecs')) ? _prefs.getInt('answerSecs')! : 12,
+      answerSeconds: const {10, 15, 20}.contains(_prefs.getInt('answerSecs')) ? _prefs.getInt('answerSecs')! : 15,
       bombSeconds: _prefs.getInt('bombSeconds') ?? 20,
       bombLives: _prefs.getInt('bombLives') ?? 3,
       headsUpSeconds: _prefs.getInt('headsUpSeconds') ?? 60,

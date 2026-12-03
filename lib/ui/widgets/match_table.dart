@@ -18,6 +18,8 @@ class MatchTable {
       for (final team in t.standings)
         {
           'name': t.teamName(team),
+          // Who's in the team, so "Home" and "Away" mean something.
+          'players': t.config.teams[team].players.where((p) => p.trim().isNotEmpty).join(' · '),
           'colour': t.config.teams[team].colorIndex,
           'score': t.scores[team],
           if (plus) 'plus': last?.points[team] ?? 0,
@@ -100,7 +102,7 @@ List<Widget> matchTableRows(Map<String, Object?> data) {
             SizedBox(width: 30, child: Text('${pos + 1}', style: AppText.headline(24, color: Palette.muted))),
             Container(width: 10, height: 28, color: Palette.team((r['colour'] as num?)?.toInt() ?? 0)),
             const SizedBox(width: 10),
-            Expanded(child: Text('${r['name']}'.toUpperCase(), style: AppText.headline(26))),
+            Expanded(child: _TeamName(r, 26)),
             Text('${r['score']}', style: AppText.headline(30)),
           ]),
         )
@@ -115,7 +117,7 @@ List<Widget> matchTableRows(Map<String, Object?> data) {
           ),
           child: Row(children: [
             SizedBox(width: 28, child: Text('${pos + 1}', style: AppText.headline(26, color: Palette.muted))),
-            Expanded(child: Text('${r['name']}'.toUpperCase(), style: AppText.headline(28))),
+            Expanded(child: _TeamName(r, 28)),
             if (((r['plus'] as num?) ?? 0) > 0)
               Padding(
                 padding: const EdgeInsets.only(right: 12),
@@ -125,6 +127,24 @@ List<Widget> matchTableRows(Map<String, Object?> data) {
           ]),
         ),
   ];
+}
+
+/// A team's name, with its players underneath (unless it's one player under their own name).
+class _TeamName extends StatelessWidget {
+  const _TeamName(this.row, this.size);
+  final Map<String, Object?> row;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = '${row['name']}';
+    final players = '${row['players'] ?? ''}';
+    final show = players.isNotEmpty && players.toLowerCase() != name.toLowerCase();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      Text(name.toUpperCase(), style: AppText.headline(size)),
+      if (show) Text(players, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.label(13, color: Palette.text)),
+    ]);
+  }
 }
 
 /// Full time: trophy, champions (or a draw) and player of the match.
