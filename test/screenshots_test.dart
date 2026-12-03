@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,6 +39,7 @@ import 'package:quizinho/domain/game_mode.dart';
 import 'package:quizinho/ui/screens/free_kick_screen.dart';
 import 'package:quizinho/ui/screens/home_screen.dart';
 import 'package:quizinho/ui/screens/paywall_screen.dart';
+import 'package:quizinho/core/purchases.dart';
 import 'package:quizinho/ui/screens/setup_screen.dart';
 import 'package:quizinho/ui/screens/solo_screen.dart';
 import 'package:quizinho/ui/teaser/teaser_widgets.dart';
@@ -228,6 +230,24 @@ void main() {
     ));
     await tester.pump(const Duration(seconds: 2));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/home.png'));
+  }, skip: !_shots);
+
+  // Before buying: the free cup first, then locks on the party game and solo.
+  testWidgets('Home before the unlock', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final s = AppServices(repo: services.repo, settings: services.settings, sound: services.sound, purchases: Purchases(services.settings));
+    for (final (name, played) in [('home_free_cup', false), ('home_locked', true)]) {
+      (await SharedPreferences.getInstance()).setBool('warmUpPlayed', played);
+      await tester.pumpWidget(AppScope(
+        services: s,
+        child: MaterialApp(key: ValueKey(name), debugShowCheckedModeBanner: false, theme: buildTheme(), home: const HomeScreen()),
+      ));
+      await tester.pump(const Duration(seconds: 2));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/$name.png'));
+    }
+    (await SharedPreferences.getInstance()).setBool('warmUpPlayed', false);
   }, skip: !_shots);
 
   testWidgets('The Comeback', (tester) async {
@@ -1218,12 +1238,16 @@ void main() {
     if (target.dir == 'iphone/') {
       tester.view.physicalSize = target.size;
       tester.view.devicePixelRatio = target.dpr;
+      // A store-less platform: the purchase object exists (button live) but never calls a store.
+      debugDefaultTargetPlatformOverride = TargetPlatform.fuchsia;
+      final paying = AppServices(repo: services.repo, settings: services.settings, sound: services.sound, purchases: Purchases(services.settings));
       await tester.pumpWidget(AppScope(
-        services: services,
+        services: paying,
         child: MaterialApp(debugShowCheckedModeBanner: false, theme: buildTheme(), home: const PaywallScreen()),
       ));
       await tester.pump(const Duration(seconds: 1));
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/store/iphone/iap_review_paywall.png'));
+      debugDefaultTargetPlatformOverride = null;
     }
   }, skip: !_shots);
 

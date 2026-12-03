@@ -530,7 +530,7 @@ class _WarmUpBanner extends StatelessWidget {
           const Text(
             'The Warm-Up Cup has the same hand-picked challenges for everyone. '
             'The full game (£2.99, one-off) gives you random challenges from a huge database, '
-            'all 8 games and unlimited matches.',
+            'all 10 games and unlimited matches.',
             style: TextStyle(color: Palette.muted, fontSize: 14),
           ),
         ]),
