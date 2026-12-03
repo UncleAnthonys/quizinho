@@ -95,12 +95,12 @@ class HomeScreen extends StatelessWidget {
                 width: 300,
                 child: FilledButton.icon(
                   style: FilledButton.styleFrom(
-                    backgroundColor: Palette.gold,
-                    foregroundColor: Palette.pitchDeep,
+                    backgroundColor: Palette.blue,
+                    foregroundColor: Palette.text,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   icon: const Icon(Icons.sports_soccer, size: 22),
-                  label: Text('THE COMEBACK · TODAY’S MATCH', style: AppText.headline(18, color: Palette.pitchDeep)),
+                  label: Text('THE COMEBACK · TODAY’S MATCH', style: AppText.headline(18, color: Palette.text)),
                   onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ComebackScreen())),
                 ),
               ),

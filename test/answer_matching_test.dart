@@ -62,6 +62,11 @@ void main() {
       expect(index.search('ibrahimovich').first.player.id, zlatan.id);
     });
 
+    test('typed answers forgive two slips in a long surname, one in a short one', () {
+      expect(index.matchTyped('fabrigaz').map((p) => p.id), [fabregas.id]); // 8 letters, 2 slips
+      expect(index.matchTyped('henri').map((p) => p.id), [henry.id]); // 5 letters, 1 slip
+    });
+
     test('empty query returns nothing', () {
       expect(index.search('  '), isEmpty);
     });

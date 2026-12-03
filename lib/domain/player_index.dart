@@ -130,7 +130,8 @@ class PlayerIndex {
         continue;
       }
       if (q.length < 4) continue;
-      final nearSpelling = [...e.keys, ...e.surnames].any((k) => similarity(q, k) >= 0.8);
+      // One slip in a name, two in one long word ("tarkosky" is Tarkowski).
+      final nearSpelling = [...e.keys, ...e.surnames].any((k) => similarity(q, k) >= (k.length >= 8 && !k.contains(' ') ? 0.75 : 0.8));
       final soundsRight = qs.length >= 3 && (e.sounds.contains(qs) || e.surnameSounds.contains(qs));
       if (nearSpelling || soundsRight) close.add(e.player);
     }

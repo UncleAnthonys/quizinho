@@ -1414,7 +1414,7 @@ void main() {
 
     // Final round won by the team already ahead: the pundit over the game's name.
     final allOver = Tournament(TournamentConfig(
-      teams: [TeamSetup(name: 'Home', colorIndex: 0), TeamSetup(name: 'Away', colorIndex: 1)],
+      teams: [TeamSetup(name: 'Home', colorIndex: 0, players: ['Gav', 'Sam']), TeamSetup(name: 'Away', colorIndex: 1, players: ['Alex', 'Jo'])],
       rounds: 4,
     ));
     for (final (h, a) in const [(3, 0), (0, 3), (3, 0), (3, 0)]) {

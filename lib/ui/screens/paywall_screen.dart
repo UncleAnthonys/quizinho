@@ -69,24 +69,25 @@ class _PaywallScreenState extends State<PaywallScreen> {
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(24, 0, 24, 16), children: [
                 const Icon(Icons.emoji_events_rounded, color: Palette.gold, size: 84),
-                Text(widget.afterWarmUp ? 'FANCY A REMATCH?' : 'UNLOCK QUIZINHO',
+                Text('UNLOCK THE FULL GAME',
                     textAlign: TextAlign.center, style: AppText.headline(40, color: Palette.yellow)),
                 const SizedBox(height: 6),
                 Text(
                   widget.afterWarmUp
-                      ? 'That was the Warm-Up Cup - the same challenges for everyone. '
-                          'The full game is a fresh match every time.'
-                      : 'The Warm-Up Cup is free. The full game is a fresh match every time.',
+                      ? 'The Warm-Up Cup was just the beginning.'
+                      : 'Try the free Warm-Up Cup first - or unlock everything now.',
                   textAlign: TextAlign.center,
-                  style: AppText.label(15, color: Palette.text),
+                  // Plain body text (like the home screen's line), not the condensed label face.
+                  style: const TextStyle(color: Palette.text, fontSize: 16, height: 1.4),
                 ),
                 const SizedBox(height: 22),
-                const _Perk(Icons.all_inclusive_rounded, 'Unlimited matches', 'Every one different - nothing repeats for ages'),
-                const _Perk(Icons.shuffle_rounded, 'Random challenges', 'From 24,000+ players, 4,000 clubs and every era'),
-                const _Perk(Icons.sports_esports_rounded, 'All 10 games', 'Plus Solo Survival, wildcards and face-offs'),
-                const _Perk(Icons.tune_rounded, 'Your rules', 'Easy to Expert, match length, men’s and women’s'),
+                const _Perk(Icons.all_inclusive_rounded, 'Unlimited tournaments', 'Same mates, new questions every time you play'),
+                const _Perk(Icons.phone_iphone_rounded, 'Only one of you needs it', 'Mates join free on their phones, each with a buzzer'),
+                const _Perk(Icons.sports_esports_rounded, 'All 10 games', 'Club Connections, Hat-Trick, Top 10 and more'),
+                const _Perk(Icons.mic_rounded, 'Say it or type it', 'Shout or type answers. No spelling battles'),
+                const _Perk(Icons.groups_rounded, '40,000+ footballers', 'Men’s and women’s, every era. Plays offline'),
                 const SizedBox(height: 18),
-                Text('One payment. No subscription. No ads.',
+                Text('Pay once. No subscription. No ads.',
                     textAlign: TextAlign.center, style: AppText.label(15, color: Palette.yellow)),
                 if (p?.error != null) ...[
                   const SizedBox(height: 10),

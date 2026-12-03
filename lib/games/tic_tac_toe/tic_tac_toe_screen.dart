@@ -123,7 +123,7 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
       grid: grid,
       teamCount: _t.teamCount,
       startTeam: _t.standings.last,
-      answerSeconds: max(15, _t.config.answerSeconds),
+      answerSeconds: max(20, _t.config.answerSeconds),
     );
     c.addListener(() => _onChange(c));
     if (roomFor(_t) case final room?) _phones = TurnBridge(room, _t)..start();
