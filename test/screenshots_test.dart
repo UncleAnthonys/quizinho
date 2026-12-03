@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1237,12 +1238,16 @@ void main() {
     if (target.dir == 'iphone/') {
       tester.view.physicalSize = target.size;
       tester.view.devicePixelRatio = target.dpr;
+      // A store-less platform: the purchase object exists (button live) but never calls a store.
+      debugDefaultTargetPlatformOverride = TargetPlatform.fuchsia;
+      final paying = AppServices(repo: services.repo, settings: services.settings, sound: services.sound, purchases: Purchases(services.settings));
       await tester.pumpWidget(AppScope(
-        services: services,
+        services: paying,
         child: MaterialApp(debugShowCheckedModeBanner: false, theme: buildTheme(), home: const PaywallScreen()),
       ));
       await tester.pump(const Duration(seconds: 1));
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/store/iphone/iap_review_paywall.png'));
+      debugDefaultTargetPlatformOverride = null;
     }
   }, skip: !_shots);
 

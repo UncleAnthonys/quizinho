@@ -83,7 +83,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 const SizedBox(height: 22),
                 const _Perk(Icons.all_inclusive_rounded, 'Unlimited matches', 'Every one different - nothing repeats for ages'),
                 const _Perk(Icons.shuffle_rounded, 'Random challenges', 'From 24,000+ players, 4,000 clubs and every era'),
-                const _Perk(Icons.sports_esports_rounded, 'All 8 games', 'Plus Solo Survival, wildcards and face-offs'),
+                const _Perk(Icons.sports_esports_rounded, 'All 10 games', 'Plus Solo Survival, wildcards and face-offs'),
                 const _Perk(Icons.tune_rounded, 'Your rules', 'Easy to Expert, match length, men’s and women’s'),
                 const SizedBox(height: 18),
                 Text('One payment. No subscription. No ads.',
