@@ -530,7 +530,7 @@ class _WarmUpBanner extends StatelessWidget {
           const Text(
             'The free mini tournament has the same hand-picked questions for everyone. '
             'The full game (£2.99, one-off) gives you random questions from a huge database, '
-            'all 10 games and unlimited matches.',
+            'all 10 games and unlimited tournaments.',
             style: TextStyle(color: Palette.muted, fontSize: 14),
           ),
         ]),

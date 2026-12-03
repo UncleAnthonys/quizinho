@@ -61,6 +61,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
   @override
   /// The paywall's natural height; shorter screens scale it down to fit.
   static const _minHeight = 600.0;
+  static const _width = 390.0;
 
   Widget build(BuildContext context) {
     final p = _p;
@@ -81,12 +82,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
             // grows on tall phones, and on short ones the lot scales down.
             Expanded(
               child: LayoutBuilder(
+                // Laid out 390 wide and scaled to the screen's width, so it's as
+                // big on a Pro Max as on a normal phone; a short screen shrinks it.
                 builder: (context, box) => FittedBox(
-                  fit: BoxFit.scaleDown,
+                  fit: BoxFit.contain,
                   alignment: Alignment.topCenter,
                   child: SizedBox(
-                    width: box.maxWidth,
-                    height: max(box.maxHeight, _minHeight),
+                    width: _width,
+                    height: max(box.maxHeight * _width / box.maxWidth, _minHeight),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 24),
                       child: Column(children: [
