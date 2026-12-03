@@ -4,8 +4,8 @@ export 'open_link_stub.dart' if (dart.library.js_interop) 'open_link_web.dart';
 /// The App Store listing. Null until it's live: the "Download the app…"
 /// line on iPhone browsers only shows once this is set.
 ///
-/// AT LAUNCH: set this to appStoreListing. It switches on the "Get the app"
-/// line for phones that joined in a browser (guest_screen.dart, _AppNudge).
+/// AT LAUNCH: set this to appStoreListing. It makes the "Download the app"
+/// line on phones that joined in a browser a link (guest_screen.dart, _AppNudge).
 const String? appStoreUrl = null;
 
 /// The store pages the website's paywall sends people to (only seen after

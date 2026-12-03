@@ -1080,18 +1080,18 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
 }
 
 /// Phones joining in a browser: the app hears unusual names better and
-/// remembers every question you've had. Shows once the app's out
-/// ([appStoreUrl] set at launch), linking to the phone's own store.
+/// remembers every question you've had. Becomes a link to the phone's own
+/// store once the app's out ([appStoreUrl] set at launch).
 class _AppNudge extends StatelessWidget {
   const _AppNudge();
 
   static bool get _iPhone => defaultTargetPlatform == TargetPlatform.iOS;
-  static bool get shows =>
-      kIsWeb && appStoreUrl != null && (_iPhone || defaultTargetPlatform == TargetPlatform.android);
+  static bool get shows => kIsWeb && (_iPhone || defaultTargetPlatform == TargetPlatform.android);
 
   @override
   Widget build(BuildContext context) => InkWell(
-        onTap: () => openLink(_iPhone ? appStoreUrl! : playStoreListing),
+        // Not a link until the app's out (appStoreUrl set at launch).
+        onTap: appStoreUrl == null ? null : () => openLink(_iPhone ? appStoreUrl! : playStoreListing),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
           child: Row(children: [
