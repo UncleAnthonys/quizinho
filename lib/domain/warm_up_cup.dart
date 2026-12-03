@@ -14,9 +14,9 @@ abstract final class WarmUpCup {
     'Q5794|Q7156', // Everton + Barcelona: Lineker, Eto'o, Digne, Gordon…
   ];
 
-  /// Premier League names hidden behind early clubs nobody remembers:
-  /// a striker, a keeper, then a full-back.
-  static const careers = ['ruud-van-nistelrooy', 'petr-cech', 'patrice-evra'];
+  /// Careers to guess, one club at a time.
+  /// Easy (Zlatan), then medium (Kanté), then hardest (Bruno Fernandes).
+  static const careers = ['zlatan-ibrahimovic', 'ngolo-kante', 'bruno-fernandes'];
 
   /// 28 answers: Henry, Vieira, Pires, Giroud, Saliba…
   static const bidding = 'nat:Q9617:FRA';
