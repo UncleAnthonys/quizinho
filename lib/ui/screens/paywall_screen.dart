@@ -77,7 +77,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       ? 'The Warm-Up Cup was just the beginning.'
                       : 'Try the free Warm-Up Cup first - or unlock everything now.',
                   textAlign: TextAlign.center,
-                  style: AppText.label(15, color: Palette.text),
+                  // Plain body text (like the home screen's line), not the condensed label face.
+                  style: const TextStyle(color: Palette.text, fontSize: 16, height: 1.4),
                 ),
                 const SizedBox(height: 22),
                 const _Perk(Icons.all_inclusive_rounded, 'Unlimited tournaments', 'Same mates. New questions. Every match.'),
