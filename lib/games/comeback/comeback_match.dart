@@ -22,7 +22,7 @@ enum AttackRoute {
 
   /// The last throw of the dice, after 90 when you're not winning.
   keeperUp('KEEPER UP FOR THE CORNER',
-      'The ref waits - no clock, 20 seconds. One very hard Club Connections question. Get it: GOAL. Miss: they score in the empty net.',
+      'Match clock pauses. 20 seconds to answer one hard question. Get it right: GOAL. Get it wrong: they score.',
       Difficulty.hard, 1, 1.0);
 
   /// The three you choose from every attack (Keeper Up is offered on its own).
@@ -177,7 +177,9 @@ class ComebackMatch extends ChangeNotifier {
   double get injuryLeft => minute < 90 ? 0 : max(0, 90 + injury - minute);
 
   /// Keeper Up is offered: in injury time and not winning.
-  bool get keeperUpOffered => minute >= 90 && !over && us <= them;
+  /// Keeper Up: injury time, not winning, and 5 minutes or less to go (with
+  /// plenty of stoppage time left, Route One's still the play).
+  bool get keeperUpOffered => minute >= 90 && !over && us <= them && 90 + injury - minute <= 5;
 
   /// Build-up play: passes completed in this move.
   int passes = 0;

@@ -687,18 +687,18 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: filled ? edge : Palette.card,
+              color: Palette.card,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: edge, width: 2),
+              border: Border.all(color: edge, width: filled ? 3.5 : 2),
             ),
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(r.label, style: AppText.headline(22, color: filled ? Palette.pitchDeep : Palette.yellow)),
+                  Text(r.label, style: AppText.headline(22, color: filled ? Palette.gold : Palette.yellow)),
                   // Body font; the difficulty ("Easy questions.") in bold up front.
                   Builder(builder: (_) {
                     final cut = r.blurb.indexOf('. ') + 1;
-                    final colour = filled ? Palette.pitchDeep : Palette.text;
+                    const colour = Palette.text;
                     return Text.rich(
                       TextSpan(children: [
                         TextSpan(
