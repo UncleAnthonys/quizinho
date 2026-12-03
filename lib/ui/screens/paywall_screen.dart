@@ -58,11 +58,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
     super.dispose();
   }
 
-  @override
   /// The paywall's natural height; shorter screens scale it down to fit.
   static const _minHeight = 600.0;
   static const _width = 390.0;
 
+  @override
   Widget build(BuildContext context) {
     final p = _p;
     final busy = p?.busy ?? false;
