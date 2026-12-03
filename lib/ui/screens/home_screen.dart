@@ -76,7 +76,7 @@ class HomeScreen extends StatelessWidget {
               BigButton(
                 // Before the full game: the free Warm-Up Cup (only once the
                 // in-app purchase is switched on).
-                label: warmUp ? 'Play free Warm-Up Cup' : 'Start tournament',
+                label: warmUp ? 'Free mini tournament' : 'Start tournament',
                 icon: locked && !warmUp ? Icons.lock_rounded : Icons.groups_rounded,
                 height: 72,
                 onPressed: () async {

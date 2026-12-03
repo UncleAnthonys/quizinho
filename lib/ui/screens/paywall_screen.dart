@@ -74,8 +74,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 const SizedBox(height: 6),
                 Text(
                   widget.afterWarmUp
-                      ? 'The Warm-Up Cup was just the beginning.'
-                      : 'Try the free Warm-Up Cup first - or unlock everything now.',
+                      ? 'The mini tournament was just the beginning.'
+                      : 'Try the free mini tournament first - or unlock everything now.',
                   textAlign: TextAlign.center,
                   // Plain body text (like the home screen's line), not the condensed label face.
                   style: const TextStyle(color: Palette.text, fontSize: 16, height: 1.4),
