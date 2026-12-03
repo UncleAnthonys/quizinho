@@ -591,30 +591,10 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
             textAlign: TextAlign.center,
             style: const TextStyle(color: Palette.text, fontSize: 21, fontWeight: FontWeight.w800, height: 1.3),
           ),
-          const SizedBox(height: 14),
-          _Card(
-            child: Column(children: [
-              for (final (i, rule) in const [
-                'Pick easy, medium or hard questions.',
-                'Get one wrong and they counter.',
-                'The clock runs while you answer. Be quick.',
-              ].indexed)
-                Padding(
-                  padding: EdgeInsets.only(bottom: i < 2 ? 12 : 0),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Container(
-                      width: 28,
-                      height: 28,
-                      alignment: Alignment.center,
-                      decoration: const BoxDecoration(color: Palette.yellow, shape: BoxShape.circle),
-                      child: Text('${i + 1}', style: AppText.headline(16, color: Palette.pitchDeep)),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(rule, style: const TextStyle(color: Palette.text, fontSize: 16, height: 1.3))),
-                  ]),
-                ),
-            ]),
-          ),
+          const SizedBox(height: 8),
+          // The one rule worth knowing up front; the attack picker explains the rest.
+          const Text('The clock runs while you answer.',
+              textAlign: TextAlign.center, style: TextStyle(color: Palette.muted, fontSize: 17)),
           const SizedBox(height: 16),
           if (_playedToday)
             Padding(
