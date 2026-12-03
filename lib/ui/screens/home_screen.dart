@@ -86,7 +86,7 @@ class HomeScreen extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 6),
-              Text(warmUp ? '3 rounds · 2 players or up to 6 teams' : '2 players or up to 6 teams',
+              Text('For 2 or more players',
                   style: AppText.label(15, color: Palette.text)),
               const SizedBox(height: 12),
               // The free daily game: today's match, against the computer.
