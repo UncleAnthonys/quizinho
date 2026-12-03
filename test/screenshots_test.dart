@@ -37,6 +37,7 @@ import 'package:quizinho/ui/screens/round_intro_screen.dart';
 import 'package:quizinho/domain/game_mode.dart';
 import 'package:quizinho/ui/screens/free_kick_screen.dart';
 import 'package:quizinho/ui/screens/home_screen.dart';
+import 'package:quizinho/ui/screens/paywall_screen.dart';
 import 'package:quizinho/ui/screens/setup_screen.dart';
 import 'package:quizinho/ui/screens/solo_screen.dart';
 import 'package:quizinho/ui/teaser/teaser_widgets.dart';
@@ -59,6 +60,14 @@ import 'package:quizinho/games/penalties/shootout_layout.dart';
 import 'fixtures.dart';
 
 final _shots = Platform.environment['SHOTS'] == '1';
+
+/// Store screenshot sets: Play (1080x1920), App Store iPhone 6.9" (1320x2868)
+/// and iPad 13" (2048x2732). dpr keeps the caption and phone a similar size.
+const _stores = [
+  (dir: '', size: Size(1080, 1920), dpr: 3.0),
+  (dir: 'iphone/', size: Size(1320, 2868), dpr: 3.0),
+  (dir: 'ipad/', size: Size(2048, 2732), dpr: 2.0),
+];
 
 Future<void> _loadFonts() async {
   Future<void> family(String name, List<String> files) async {
@@ -965,12 +974,13 @@ void main() {
 
   // ---------------------------------------------------------------------------
   // Store listing: phone screenshots (a caption over a real screen) and the
-  // Play feature graphic. Written to docs/store/.
+  // Play feature graphic. Written to docs/store/ (Play), docs/store/iphone/
+  // (App Store 6.9") and docs/store/ipad/ (App Store 13").
+  var store = _stores.first;
   Future<void> storeShot(WidgetTester tester, String name, String caption, Widget screen,
       {bool wrap = true, Future<void> Function()? then, String? sub}) async {
-    // 1080 x 1920 (9:16), drawn at 3x.
-    tester.view.physicalSize = const Size(1080, 1920);
-    tester.view.devicePixelRatio = 3;
+    tester.view.physicalSize = store.size;
+    tester.view.devicePixelRatio = store.dpr;
     addTearDown(tester.view.reset);
     const phone = Size(390, 844);
     await tester.pumpWidget(AppScope(
@@ -1054,10 +1064,11 @@ void main() {
       await then();
       await tester.pump(const Duration(milliseconds: 300));
     }
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/store/$name.png'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/store/${store.dir}$name.png'));
   }
 
-  testWidgets('Store screenshots', (tester) async {
+  for (final target in _stores) testWidgets('Store screenshots ${target.dir}', (tester) async {
+    store = target;
     await services.settings.saveConfig(TournamentConfig(teams: [
       TeamSetup(name: 'Home', colorIndex: 0, players: ['Gav', 'Sam']),
       TeamSetup(name: 'Away', colorIndex: 1, players: ['Alex', 'Jo']),
@@ -1131,7 +1142,7 @@ void main() {
       sub: 'SAY YOUR ANSWER OUT LOUD',
     );
     // Solo XI: the lineup in full, an ANSWER button where the box goes.
-    await shot(
+    if (target.dir.isEmpty) await shot(
       tester,
       'xi_solo_answer',
       XiLayout(
@@ -1203,6 +1214,17 @@ void main() {
     );
     services.settings.recordSolo('cup', 'medium', 412);
     await storeShot(tester, 'phone_8_solo', 'OR PLAY SOLO AND\nBEAT YOUR BEST', const SoloScreen(), wrap: false, sub: 'NO ADS. EVER.');
+    // App Review's screenshot of the in-app purchase: the paywall itself, full screen.
+    if (target.dir == 'iphone/') {
+      tester.view.physicalSize = target.size;
+      tester.view.devicePixelRatio = target.dpr;
+      await tester.pumpWidget(AppScope(
+        services: services,
+        child: MaterialApp(debugShowCheckedModeBanner: false, theme: buildTheme(), home: const PaywallScreen()),
+      ));
+      await tester.pump(const Duration(seconds: 1));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/store/iphone/iap_review_paywall.png'));
+    }
   }, skip: !_shots);
 
   testWidgets('Store feature graphic', (tester) async {
