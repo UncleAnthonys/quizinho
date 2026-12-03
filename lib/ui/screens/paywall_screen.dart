@@ -132,7 +132,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
   /// The website can't take payment: the unlock lives in the app.
   Widget _getTheApp() => Column(mainAxisSize: MainAxisSize.min, children: [
-        const Text('Get the Quizinho app to unlock the full game for £2.99.',
+        const Text('Get the Quizinho app to unlock the full game for £2.99 - with better voice recognition, and it remembers every question you’ve had.',
             textAlign: TextAlign.center, style: TextStyle(color: Palette.text, fontSize: 15, height: 1.3)),
         const SizedBox(height: 10),
         BigButton(label: 'App Store', icon: Icons.apple, onPressed: () => openLink(appStoreListing)),
