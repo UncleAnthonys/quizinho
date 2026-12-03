@@ -658,8 +658,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
         ]),
       ),
       const SizedBox(height: 14),
-      Text(m.keeperUpOffered ? 'NEXT ATTACK: ${m.nextKind.label} · KEEPER UP: CLUB CONNECTIONS' : 'NEXT ATTACK: ${m.nextKind.label}',
-          textAlign: TextAlign.center, style: AppText.headline(m.keeperUpOffered ? 20 : 26, color: Palette.gold)),
+      Text('PICK YOUR ATTACK', textAlign: TextAlign.center, style: AppText.headline(26, color: Palette.gold)),
       // The first pick: the one thing worth knowing before you choose.
       if (m.attackNo == 0)
         Padding(
