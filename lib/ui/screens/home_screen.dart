@@ -10,6 +10,7 @@ import '../match_access.dart';
 import '../match_flow.dart';
 import '../widgets/common.dart';
 import '../widgets/logo.dart';
+import 'paywall_screen.dart';
 import 'settings_screen.dart';
 import 'setup_screen.dart';
 import 'solo_screen.dart';
@@ -20,6 +21,18 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final services = AppScope.of(context);
+    // Rebuilt when the free cup is played or the full game is bought.
+    return ListenableBuilder(
+      listenable: Listenable.merge([services.settings, services.purchases]),
+      builder: (context, _) => _home(context, services),
+    );
+  }
+
+  Widget _home(BuildContext context, AppServices services) {
+    // Free cup played and not bought: the party game and solo show a lock and
+    // open the paywall straight away (before setting up the teams).
+    final warmUp = MatchAccess.warmUpNext(services);
+    final locked = !services.fullGame;
     final demo = services.repo.dataStatus == 'demo_unverified';
     return Scaffold(
       body: PitchBackground(
@@ -63,13 +76,17 @@ class HomeScreen extends StatelessWidget {
               BigButton(
                 // Before the full game: the free Warm-Up Cup (only once the
                 // in-app purchase is switched on).
-                label: MatchAccess.warmUpNext(services) ? 'Play free Warm-Up Cup' : 'Start tournament',
-                icon: Icons.groups_rounded,
+                label: warmUp ? 'Play free Warm-Up Cup' : 'Start tournament',
+                icon: locked && !warmUp ? Icons.lock_rounded : Icons.groups_rounded,
                 height: 72,
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SetupScreen())),
+                onPressed: () async {
+                  if (locked && !warmUp && !await PaywallScreen.show(context)) return;
+                  if (!context.mounted) return;
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SetupScreen()));
+                },
               ),
               const SizedBox(height: 6),
-              Text(MatchAccess.warmUpNext(services) ? '3 rounds · 2 players or up to 6 teams' : '2 players or up to 6 teams',
+              Text(warmUp ? '3 rounds · 2 players or up to 6 teams' : '2 players or up to 6 teams',
                   style: AppText.label(15, color: Palette.text)),
               const SizedBox(height: 12),
               // The free daily game: today's match, against the computer.
@@ -97,9 +114,13 @@ class HomeScreen extends StatelessWidget {
                     side: const BorderSide(color: Palette.line, width: 1.5),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                  icon: const Icon(Icons.person_rounded, color: Palette.yellow, size: 20),
+                  icon: Icon(locked ? Icons.lock_rounded : Icons.person_rounded, color: Palette.yellow, size: 20),
                   label: Text('PLAY SOLO', style: AppText.headline(18)),
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SoloScreen())),
+                  onPressed: () async {
+                    if (locked && !await PaywallScreen.show(context)) return;
+                    if (!context.mounted) return;
+                    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SoloScreen()));
+                  },
                 ),
               ),
               const SizedBox(height: 6),

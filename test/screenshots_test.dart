@@ -38,6 +38,7 @@ import 'package:quizinho/domain/game_mode.dart';
 import 'package:quizinho/ui/screens/free_kick_screen.dart';
 import 'package:quizinho/ui/screens/home_screen.dart';
 import 'package:quizinho/ui/screens/paywall_screen.dart';
+import 'package:quizinho/core/purchases.dart';
 import 'package:quizinho/ui/screens/setup_screen.dart';
 import 'package:quizinho/ui/screens/solo_screen.dart';
 import 'package:quizinho/ui/teaser/teaser_widgets.dart';
@@ -228,6 +229,24 @@ void main() {
     ));
     await tester.pump(const Duration(seconds: 2));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/home.png'));
+  }, skip: !_shots);
+
+  // Before buying: the free cup first, then locks on the party game and solo.
+  testWidgets('Home before the unlock', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final s = AppServices(repo: services.repo, settings: services.settings, sound: services.sound, purchases: Purchases(services.settings));
+    for (final (name, played) in [('home_free_cup', false), ('home_locked', true)]) {
+      (await SharedPreferences.getInstance()).setBool('warmUpPlayed', played);
+      await tester.pumpWidget(AppScope(
+        services: s,
+        child: MaterialApp(key: ValueKey(name), debugShowCheckedModeBanner: false, theme: buildTheme(), home: const HomeScreen()),
+      ));
+      await tester.pump(const Duration(seconds: 2));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/$name.png'));
+    }
+    (await SharedPreferences.getInstance()).setBool('warmUpPlayed', false);
   }, skip: !_shots);
 
   testWidgets('The Comeback', (tester) async {
