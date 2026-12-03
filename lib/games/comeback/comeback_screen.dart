@@ -561,9 +561,9 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           // One line that says what the game is, then three numbered rules.
           Text.rich(
             TextSpan(children: [
-              const TextSpan(text: 'Answer football questions to '),
+              const TextSpan(text: 'Right answers '),
               const TextSpan(text: 'score goals', style: TextStyle(color: Palette.yellow)),
-              const TextSpan(text: ' before the '),
+              const TextSpan(text: '. Turn it round before the '),
               const TextSpan(text: 'final whistle.', style: TextStyle(color: Palette.yellow)),
             ]),
             textAlign: TextAlign.center,
@@ -573,8 +573,8 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
           _Card(
             child: Column(children: [
               for (final (i, rule) in const [
-                'Pick easy, medium or hard. Harder gets you closer to goal.',
-                'Get it wrong and they counter - make the save or they score.',
+                'Easy: 3 right answers in a row score. Medium: a right answer wins a penalty. Hard: a right answer scores.',
+                'Get one wrong and they counter - answer one more question to make the save.',
                 'The clock runs while you answer. Be quick.',
               ].indexed)
                 Padding(
