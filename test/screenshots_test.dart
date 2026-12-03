@@ -348,7 +348,10 @@ void main() {
     await waitForQuestion();
     await snap('3_question');
     m.attackResult(Outcome.bigChance);
-    m.carryOn();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.runAsync(() async {
+      await tester.tap(find.text('NEXT PASS'));
+    });
     await waitForQuestion();
     m.attackResult(Outcome.bigChance, answer: 'Patrick Vieira');
     await snap('4_goal');
