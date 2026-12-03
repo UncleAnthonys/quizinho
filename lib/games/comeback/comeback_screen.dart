@@ -529,7 +529,7 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
   Widget _intro() {
     final r = _record;
     final season = (r['season'] as Map?) ?? const {};
-    // The rules in four short lines, and Kick off always on screen (no scrolling).
+    // The rules in four short lines, so Kick off is on screen without scrolling.
     return Column(children: [
       Expanded(
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 12), children: [
@@ -565,18 +565,10 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.sports_soccer, color: Palette.yellow, size: 18)),
                 const SizedBox(width: 10),
-                Expanded(child: Text(rule, style: const TextStyle(color: Palette.text, fontSize: 15))),
+                Expanded(child: Text(rule, style: const TextStyle(color: Palette.text, fontSize: 15, fontFamilyFallback: AppText.symbols))),
               ]),
             ),
-          if ((season['p'] as num?) != null) ...[
-            const SizedBox(height: 6),
-            _seasonLine(season),
-          ],
-        ]),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const SizedBox(height: 6),
           if (_playedToday)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -600,6 +592,10 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
               icon: const Icon(Icons.shuffle_rounded, color: Palette.gold, size: 18),
               label: Text('PRACTICE: A DIFFERENT MATCH', style: AppText.label(14, color: Palette.gold)),
             ),
+          if ((season['p'] as num?) != null) ...[
+            const SizedBox(height: 14),
+            _seasonLine(season),
+          ],
         ]),
       ),
     ]);

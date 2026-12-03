@@ -164,7 +164,7 @@ class ComebackMatch extends ChangeNotifier {
   /// The most an attack can last before they win the ball back (as long as
   /// a Hat-Trick in the party game), then a corner or a save.
   static const attackSeconds = 45.0;
-  static const quickSeconds = 12.0; // a penalty or a save
+  static const quickSeconds = 15.0; // a penalty or a save
   static const keeperSeconds = 20.0; // Keeper Up: the clock's stopped
 
   /// An answer in this many seconds or fewer counts as quick (shown).
