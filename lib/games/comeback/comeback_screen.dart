@@ -529,76 +529,79 @@ class _ComebackScreenState extends State<ComebackScreen> with SingleTickerProvid
   Widget _intro() {
     final r = _record;
     final season = (r['season'] as Map?) ?? const {};
-    return ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
-      _back(),
-      Text('THE COMEBACK', textAlign: TextAlign.center, style: AppText.headline(46, color: Palette.yellow)),
-      Text(widget.practice ? 'PRACTICE MATCH · WON’T COUNT' : 'MATCH #${m.day + 1} · A NEW ONE EVERY DAY',
-          textAlign: TextAlign.center, style: AppText.label(14)),
-      const SizedBox(height: 18),
-      _Card(
-        child: Column(children: [
-          Text(m.scenario.name, style: AppText.headline(30, color: Palette.gold)),
-          const SizedBox(height: 6),
-          Text("${m.scenario.minute}'", style: AppText.headline(26)),
-          Text('YOU ${m.scenario.us} – ${m.scenario.them} OPP', style: AppText.headline(44, color: Palette.yellow)),
-          const SizedBox(height: 6),
-          if (m.scenario.tenMen)
+    // The rules in four short lines, and Kick off always on screen (no scrolling).
+    return Column(children: [
+      Expanded(
+        child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 12), children: [
+          _back(),
+          Text('THE COMEBACK', textAlign: TextAlign.center, style: AppText.headline(46, color: Palette.yellow)),
+          Text(widget.practice ? 'PRACTICE MATCH · WON’T COUNT' : 'MATCH #${m.day + 1} · A NEW ONE EVERY DAY',
+              textAlign: TextAlign.center, style: AppText.label(14)),
+          const SizedBox(height: 18),
+          _Card(
+            child: Column(children: [
+              Text(m.scenario.name, style: AppText.headline(30, color: Palette.gold)),
+              const SizedBox(height: 6),
+              Text("${m.scenario.minute}'", style: AppText.headline(26)),
+              Text('YOU ${m.scenario.us} – ${m.scenario.them} OPP', style: AppText.headline(44, color: Palette.yellow)),
+              const SizedBox(height: 6),
+              if (m.scenario.tenMen)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text('🟥 DOWN TO TEN MEN', style: AppText.label(14, color: Palette.danger)),
+                ),
+              Text(m.scenario.tagline, textAlign: TextAlign.center, style: AppText.label(15, color: Palette.text)),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          for (final rule in const [
+            'Pick each attack: easy, medium or hard questions. Harder gets you closer to goal.',
+            'Miss and they counter - make the save or they score.',
+            'The clock runs while you answer. ⭐ Top answers add injury time.',
+            'Everyone gets the same match today.',
+          ])
             Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text('🟥 DOWN TO TEN MEN', style: AppText.label(14, color: Palette.danger)),
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.sports_soccer, color: Palette.yellow, size: 18)),
+                const SizedBox(width: 10),
+                Expanded(child: Text(rule, style: const TextStyle(color: Palette.text, fontSize: 15))),
+              ]),
             ),
-          Text(m.scenario.tagline, textAlign: TextAlign.center, style: AppText.label(15, color: Palette.text)),
+          if ((season['p'] as num?) != null) ...[
+            const SizedBox(height: 6),
+            _seasonLine(season),
+          ],
         ]),
       ),
-      const SizedBox(height: 16),
-      for (final rule in const [
-        'BUILD-UP PLAY: easy questions. Three correct in a row is a goal - but the clock flies.',
-        'QUICK ATTACK: medium questions. A correct answer wins a penalty - one more question to score.',
-        'ROUTE ONE: hard questions. A correct answer is a goal.',
-        'Miss on a Quick Attack or Route One and they counter - make the save or they score.',
-        'The clock runs while you answer: quick answers mean more attacks before 90.',
-        '⭐ Rare/top answers - a rare name, a top 3 answer, all three clubs, a career named on the first club - add 2 minutes of injury time.',
-        'Not winning in injury time? Send the KEEPER UP: the ref waits while you answer one last, very hard question.',
-        'Everyone gets the same questions today - compare with your mates.',
-      ])
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.sports_soccer, color: Palette.yellow, size: 18)),
-            const SizedBox(width: 10),
-            Expanded(child: Text(rule, style: const TextStyle(color: Palette.text, fontSize: 15))),
-          ]),
-        ),
-      const SizedBox(height: 8),
-      if (_playedToday)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Text('Today’s result: ${r['score']} · this one’s for practice - it won’t count',
-              textAlign: TextAlign.center, style: AppText.label(14, color: Palette.gold)),
-        ),
-      BigButton(
-        label: widget.practice ? 'Kick off (practice)' : (_playedToday ? 'Play again' : 'Kick off'),
-        icon: Icons.sports_soccer,
-        onPressed: _kickOff,
-      ),
-      if (_playedToday || widget.practice)
-        Center(
-          child: TextButton.icon(
-            // Another day's set of questions and scenario - for practice.
-            onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-              builder: (_) => ComebackScreen(
-                practice: true,
-                match: ComebackMatch(day: 1000 + Random().nextInt(100000)),
-              ),
-            )),
-            icon: const Icon(Icons.shuffle_rounded, color: Palette.gold, size: 18),
-            label: Text('PRACTICE: A DIFFERENT MATCH', style: AppText.label(14, color: Palette.gold)),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (_playedToday)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text('Today’s result: ${r['score']} · this one’s for practice - it won’t count',
+                  textAlign: TextAlign.center, style: AppText.label(14, color: Palette.gold)),
+            ),
+          BigButton(
+            label: widget.practice ? 'Kick off (practice)' : (_playedToday ? 'Play again' : 'Kick off'),
+            icon: Icons.sports_soccer,
+            onPressed: _kickOff,
           ),
-        ),
-      if ((season['p'] as num?) != null) ...[
-        const SizedBox(height: 14),
-        _seasonLine(season),
-      ],
+          if (_playedToday || widget.practice)
+            TextButton.icon(
+              // Another day's set of questions and scenario - for practice.
+              onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+                builder: (_) => ComebackScreen(
+                  practice: true,
+                  match: ComebackMatch(day: 1000 + Random().nextInt(100000)),
+                ),
+              )),
+              icon: const Icon(Icons.shuffle_rounded, color: Palette.gold, size: 18),
+              label: Text('PRACTICE: A DIFFERENT MATCH', style: AppText.label(14, color: Palette.gold)),
+            ),
+        ]),
+      ),
     ]);
   }
 
