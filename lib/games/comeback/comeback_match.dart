@@ -385,7 +385,7 @@ class ComebackMatch extends ChangeNotifier {
         passes = 0;
         lastOutcome = Outcome.counter;
         headline = 'MOVE BROKEN DOWN';
-        reasons.insert(0, 'Build-up play: they couldn’t hurt you on the break. Start again.');
+        reasons.insert(0, 'Wrong answer - back to pass 1. No danger, though.');
       }
     } else if (right && r == AttackRoute.routeOne) {
       _goal(answer, 'GOAL!');
@@ -394,17 +394,17 @@ class ComebackMatch extends ChangeNotifier {
       _penalty = true;
       headline = 'PENALTY!';
       moments.add(MatchMoment(_minute, '🎯', 'Penalty'));
-      reasons.insert(0, 'One more correct answer from the spot and it’s a goal.');
+      reasons.insert(0, 'Correct! One more right answer from the spot and it’s a goal.');
     } else if (o == Outcome.possession) {
       lastOutcome = Outcome.possession;
       headline = 'KEPT THE BALL';
-      reasons.insert(0, 'Not enough for a shot - but no danger.');
+      reasons.insert(0, 'Half right - not enough for a shot, but no danger.');
     } else {
       lastOutcome = Outcome.counter;
       headline = 'COUNTER-ATTACK!';
       reasons.insert(0, r == AttackRoute.routeOne
-          ? 'You’re wide open - a hard save to stop them scoring.'
-          : 'Make the save to stop them scoring.');
+          ? 'Wrong answer - you’re wide open. Make a hard save to stop them scoring.'
+          : 'Wrong answer - make the save to stop them scoring.');
     }
     phase = ComebackPhase.outcome;
     notifyListeners();
