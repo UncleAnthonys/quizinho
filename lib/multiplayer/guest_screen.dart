@@ -1098,7 +1098,7 @@ class _AppNudge extends StatelessWidget {
             const Icon(Icons.download_rounded, size: 15, color: Palette.gold),
             const SizedBox(width: 4),
             Expanded(
-              child: Text('Get the app: better voice recognition, and it remembers every question you’ve had',
+              child: Text('Download the app free for better voice recognition, and it remembers every question you’ve had',
                   style: AppText.label(12, color: Palette.gold)),
             ),
           ]),
