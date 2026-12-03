@@ -15,7 +15,7 @@ import '../../data/models.dart';
 /// test/comeback_test.dart's balance table).
 enum AttackRoute {
   buildUp('BUILD-UP PLAY', 'Easy questions. Three correct in a row = GOAL. Safe, but the clock flies.', Difficulty.easy, 2.5, 1.5),
-  quick('QUICK ATTACK', 'Medium questions. A correct answer wins a PENALTY. Miss and they counter.', Difficulty.medium, 2, 1.0),
+  quick('QUICK ATTACK', 'Medium questions. Two correct in a row = GOAL - the first wins a penalty. Miss and they counter.', Difficulty.medium, 2, 1.0),
   routeOne('ROUTE ONE', 'Hard questions. A correct answer = GOAL. Miss and you face a hard save.', Difficulty.hard, 2, 2 / 3),
 
   /// The last throw of the dice, after 90 when you're not winning.
