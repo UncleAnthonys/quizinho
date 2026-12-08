@@ -354,10 +354,10 @@ class BuzzGameView extends StatelessWidget {
       ]);
     }
 
-    // A big sideways tablet with 3 or more buzzers: a row along the bottom
-    // edge (nearest everyone, no hands over the question), the question
-    // across the full width above.
-    if (big && here.length > 2) {
+    // A big sideways tablet: the buzzers in a row along the bottom edge,
+    // edge to edge (nearest everyone, no hands over the question), the
+    // question across the full width above.
+    if (big && here.isNotEmpty) {
       return Column(children: [
         Expanded(child: centre()),
         SizedBox(
