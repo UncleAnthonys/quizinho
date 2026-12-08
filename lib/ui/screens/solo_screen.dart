@@ -547,7 +547,7 @@ class _SoloIntroState extends State<_SoloIntro> {
                                   Text('FREE SOLO GAME', style: AppText.headline(22, color: Palette.gold)),
                                   const SizedBox(height: 4),
                                   const Text(
-                                    'Three quick rounds to test your football knowledge. The full game has 10 games to play against your mates.',
+                                    'Three quick rounds to test your football knowledge. The full game has 10 games, solo or against your mates.',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(color: Palette.text, fontSize: 15, height: 1.35),
                                   ),
