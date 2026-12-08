@@ -469,7 +469,8 @@ void main() {
     addTearDown(tester.view.reset);
     final real = await tester.runAsync(() async => parseFootballJson(File('assets/db/football.json').readAsStringSync()));
     final s = AppServices(repo: real!, settings: services.settings, sound: services.sound);
-    for (final mode in GameModeId.values.where((m) => m.playable && m != GameModeId.wildcard)) {
+    // (On Your Head needs the phone's motion sensor, which tests don't have.)
+    for (final mode in GameModeId.values.where((m) => m.playable && m != GameModeId.wildcard && m != GameModeId.headsUp)) {
       final t = Tournament(TournamentConfig(teams: [
         TeamSetup(name: 'Home', colorIndex: 0, players: ['Gav', 'Sam']),
         TeamSetup(name: 'Away', colorIndex: 1, players: ['Alex', 'Jo']),
