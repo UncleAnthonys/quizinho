@@ -525,58 +525,71 @@ class _SoloIntroState extends State<_SoloIntro> {
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                 ),
-                const Spacer(),
-                if (widget.welcome)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Palette.gold.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Palette.gold, width: 1.5),
-                    ),
-                    child: Column(children: [
-                      Text('FREE SOLO GAME', style: AppText.headline(22, color: Palette.gold)),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Three quick rounds to test your football knowledge. The full game has 10 games to play against your mates.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Palette.text, fontSize: 15, height: 1.35),
+                // Rules and all: centred, and scaled down on a small phone
+                // rather than overflowing.
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) => FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(
+                        width: box.maxWidth,
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                            if (widget.welcome)
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
+                                  color: Palette.gold.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: Palette.gold, width: 1.5),
+                                ),
+                                child: Column(children: [
+                                  Text('FREE SOLO GAME', style: AppText.headline(22, color: Palette.gold)),
+                                  const SizedBox(height: 4),
+                                  const Text(
+                                    'Three quick rounds to test your football knowledge. The full game has 10 games to play against your mates.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(color: Palette.text, fontSize: 15, height: 1.35),
+                                  ),
+                                ]),
+                              )
+                            else
+                              Text(widget.step, style: AppText.label(15, color: Palette.text)),
+                            const SizedBox(height: 12),
+                            Icon(mode.icon, color: mode.color, size: 56),
+                            const SizedBox(height: 8),
+                            Text(mode.soloTitle.toUpperCase(), textAlign: TextAlign.center, style: AppText.headline(44, color: mode.color)),
+                            Text(mode.tagline, textAlign: TextAlign.center, style: const TextStyle(color: Palette.muted, fontSize: 16)),
+                            const SizedBox(height: 20),
+                            if (_showRules)
+                              for (final (i, r) in soloRules(mode, n: widget.count).indexed)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                    CircleAvatar(
+                                        radius: 13,
+                                        backgroundColor: mode.color,
+                                        child: Text('${i + 1}', style: AppText.headline(15, color: Palette.pitchDeep))),
+                                    const SizedBox(width: 12),
+                                    Expanded(child: RuleText(r, style: const TextStyle(fontSize: 17, height: 1.4))),
+                                  ]),
+                                )
+                            else
+                              TextButton.icon(
+                                onPressed: () => setState(() => _showRules = true),
+                                icon: const Icon(Icons.menu_book_rounded, color: Palette.yellow),
+                                label: Text('RULES', style: AppText.label(16, color: Palette.yellow)),
+                              ),
+                            if (widget.taster && !widget.welcome && _withMates(mode) != null) ...[
+                              const SizedBox(height: 8),
+                              _MatesCard(_withMates(mode)!),
+                            ],
+                        ]),
                       ),
-                    ]),
-                  )
-                else
-                  Text(widget.step, style: AppText.label(15, color: Palette.text)),
-                const SizedBox(height: 12),
-                Icon(mode.icon, color: mode.color, size: 56),
-                const SizedBox(height: 8),
-                Text(mode.soloTitle.toUpperCase(), textAlign: TextAlign.center, style: AppText.headline(44, color: mode.color)),
-                Text(mode.tagline, textAlign: TextAlign.center, style: const TextStyle(color: Palette.muted, fontSize: 16)),
-                const SizedBox(height: 20),
-                if (_showRules)
-                  for (final (i, r) in soloRules(mode, n: widget.count).indexed)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        CircleAvatar(
-                            radius: 13,
-                            backgroundColor: mode.color,
-                            child: Text('${i + 1}', style: AppText.headline(15, color: Palette.pitchDeep))),
-                        const SizedBox(width: 12),
-                        Expanded(child: RuleText(r, style: const TextStyle(fontSize: 17, height: 1.4))),
-                      ]),
-                    )
-                else
-                  TextButton.icon(
-                    onPressed: () => setState(() => _showRules = true),
-                    icon: const Icon(Icons.menu_book_rounded, color: Palette.yellow),
-                    label: Text('RULES', style: AppText.label(16, color: Palette.yellow)),
+                    ),
                   ),
-                if (widget.taster && !widget.welcome && _withMates(mode) != null) ...[
-                  const SizedBox(height: 8),
-                  _MatesCard(_withMates(mode)!),
-                ],
-                const Spacer(flex: 2),
+                ),
+                const SizedBox(height: 12),
                 BigButton(
                   label: 'Kick off',
                   icon: Icons.sports_soccer,
