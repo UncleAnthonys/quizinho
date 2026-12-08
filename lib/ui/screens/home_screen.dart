@@ -102,7 +102,7 @@ class HomeScreen extends StatelessWidget {
                   icon: const Icon(Icons.person_rounded, color: Palette.yellow, size: 20),
                   // Before buying, the button is the free solo game and
                   // starts it straight away.
-                  label: Text(locked ? 'TRY SOLO FOR FREE' : 'PLAY SOLO', style: AppText.headline(18)),
+                  label: Text(locked ? 'TRY SOLO' : 'PLAY SOLO', style: AppText.headline(18)),
                   onPressed: () => locked
                       ? SoloScreen.playFree(context)
                       : Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SoloScreen())),
