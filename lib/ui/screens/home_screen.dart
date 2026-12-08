@@ -62,7 +62,7 @@ class HomeScreen extends StatelessWidget {
                       Text('THE FOOTBALL PARTY GAME', style: AppText.label(18, color: Palette.yellow)),
                       const SizedBox(height: 18),
                       const Text(
-                        'Settle who’s got the best football knowledge.',
+                        'Everyone’s a pundit until the buzzer goes.',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: Palette.muted, fontSize: 16, height: 1.4),
                       ),
@@ -100,16 +100,14 @@ class HomeScreen extends StatelessWidget {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   icon: const Icon(Icons.person_rounded, color: Palette.yellow, size: 20),
-                  label: Text('PLAY SOLO', style: AppText.headline(18)),
-                  // Always open: before buying, Solo has the free taster.
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SoloScreen())),
+                  // Before buying, the button is the free solo game and
+                  // starts it straight away.
+                  label: Text(locked ? 'TRY SOLO FOR FREE' : 'PLAY SOLO', style: AppText.headline(18)),
+                  onPressed: () => locked
+                      ? SoloScreen.playFree(context)
+                      : Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SoloScreen())),
                 ),
               ),
-              if (locked)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text('FREE SOLO TASTER INSIDE', style: AppText.label(13, color: Palette.gold)),
-                ),
               const SizedBox(height: 6),
               // For someone with the app joining a friend's game by code (most
               // join by scanning the QR) — a quiet link, not a button.
