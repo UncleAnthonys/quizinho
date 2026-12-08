@@ -357,6 +357,9 @@ class BuzzGameView extends StatelessWidget {
     // A big sideways tablet: the buzzers in a row along the bottom edge,
     // edge to edge (nearest everyone, no hands over the question), the
     // question across the full width above.
+    // Face-off intro: just the two names (left and right, where their
+    // buzzers will be) and the Ready button - no buzzers yet.
+    if (big && awaitingFaceOff && faceOff != null) return centre();
     if (big && here.isNotEmpty) {
       return Column(children: [
         Expanded(child: centre()),
