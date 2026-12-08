@@ -32,9 +32,10 @@ def patch_ios() -> None:
         "UIInterfaceOrientationLandscapeLeft",
         "UIInterfaceOrientationLandscapeRight",
     ]
+    # iPad: always on its side (on a stand or a case), and it opens that way.
     p["UISupportedInterfaceOrientations~ipad"] = [
-        "UIInterfaceOrientationPortrait",
-        "UIInterfaceOrientationPortraitUpsideDown",
+        "UIInterfaceOrientationLandscapeLeft",
+        "UIInterfaceOrientationLandscapeRight",
     ]
     p["UIRequiresFullScreen"] = True
     # No custom encryption → skips the export-compliance question on every TestFlight build.

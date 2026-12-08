@@ -49,7 +49,7 @@ import 'package:quizinho/ui/widgets/logo.dart';
 import 'package:quizinho/ui/widgets/match_table.dart';
 import 'package:quizinho/ui/widgets/player_picker.dart';
 import 'package:quizinho/multiplayer/guest_screen.dart' show guestGamePreview, guestAppNudgeForTests;
-import 'package:quizinho/ui/match_flow.dart' show GameModeStyle;
+import 'package:quizinho/ui/match_flow.dart' show GameModeStyle, MatchFlow;
 import 'package:quizinho/multiplayer/host_lobby.dart' show RoomSheet;
 import 'package:quizinho/multiplayer/memory_room_link.dart';
 import 'package:quizinho/multiplayer/room.dart' show GuestRoom, HostRoom, RoomMember;
@@ -411,6 +411,90 @@ void main() {
       ));
       await tester.pump(const Duration(seconds: 2));
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/ipad_$name.png'));
+    }
+  }, skip: !_shots);
+
+  // An 11-inch iPad on its side (on a stand, or flat on the table): buzzer
+  // games across the whole screen, everything else big in the middle.
+  testWidgets('iPad sideways', (tester) async {
+    tester.view.physicalSize = const Size(2360, 1640);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    BuzzGameView buzz(int teams, ClubConnectionsController c) {
+      const names = ['Home', 'Away', 'Reds', 'Blues'];
+      final t = Tournament(TournamentConfig(teams: [
+        for (var i = 0; i < teams; i++) TeamSetup(name: names[i], colorIndex: i, players: const []),
+      ]));
+      return BuzzGameView(
+        round: RoundContext(tournament: t, multiplier: 1, onComplete: (_) {}),
+        controller: c,
+        question: (compact) => ClubsCard(a: 'Southampton', b: 'Bayern Munich', compact: compact),
+        resolvedDetail: const SizedBox(),
+        timerLabel: 'BUZZ IN',
+        commentary: null,
+        onFinished: () {},
+      );
+    }
+
+    final answering = ClubConnectionsController(teamCount: 2, questions: [arsenalBarca()]);
+    for (final (name, screen, then) in <(String, Widget, void Function()?)>[
+      ('home', const HomeScreen(), null),
+      ('setup', const SetupScreen(), null),
+      ('buzz', buzz(2, ClubConnectionsController(teamCount: 2, questions: [arsenalBarca()])), null),
+      ('buzz_4_teams', buzz(4, ClubConnectionsController(teamCount: 4, questions: [arsenalBarca()])), null),
+      ('answering', buzz(2, answering..buzz(0)), null),
+    ]) {
+      await tester.pumpWidget(AppScope(
+        services: services,
+        child: MaterialApp(
+          key: ValueKey('side-$name'),
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(),
+          builder: (context, child) => PhoneFrame(child: child!),
+          home: screen,
+        ),
+      ));
+      await tester.pump();
+      await tester.pump();
+      then?.call();
+      await tester.pump(const Duration(seconds: 2));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/ipad_side_$name.png'));
+    }
+  }, skip: !_shots);
+
+  // Every party game on an iPad on its side, with the real football data.
+  testWidgets('iPad sideways: every game', (tester) async {
+    tester.view.physicalSize = const Size(2360, 1640);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final real = await tester.runAsync(() async => parseFootballJson(File('assets/db/football.json').readAsStringSync()));
+    final s = AppServices(repo: real!, settings: services.settings, sound: services.sound);
+    // (On Your Head needs the phone's motion sensor, which tests don't have.)
+    for (final mode in GameModeId.values.where((m) => m.playable && m != GameModeId.wildcard && m != GameModeId.headsUp)) {
+      final t = Tournament(TournamentConfig(teams: [
+        TeamSetup(name: 'Home', colorIndex: 0, players: ['Gav', 'Sam']),
+        TeamSetup(name: 'Away', colorIndex: 1, players: ['Alex', 'Jo']),
+      ]));
+      await tester.pumpWidget(AppScope(
+        services: s,
+        child: MaterialApp(
+          key: ValueKey('side-game-${mode.name}'),
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(),
+          builder: (context, child) => PhoneFrame(child: child!),
+          home: Builder(
+              builder: (_) => MatchFlow.gameFor(mode, RoundContext(tournament: t, multiplier: 1, onComplete: (_) {}))),
+        ),
+      ));
+      // Let it load its questions from the data.
+      await tester.runAsync(() async {
+        for (var i = 0; i < 20; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 150));
+          await tester.pump();
+        }
+      });
+      await tester.pump(const Duration(seconds: 1));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/ipad_game_${mode.name}.png'));
     }
   }, skip: !_shots);
 
