@@ -317,8 +317,9 @@ void main() {
   // The free solo taster: Solo before buying, a round's intro with the
   // "with your mates" card, its Pack the Box grid, and the end screen.
   testWidgets('Solo taster', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
+    // At the phone's own 3x, so text is as sharp as on the device.
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final real = await tester.runAsync(() async => parseFootballJson(File('assets/db/football.json').readAsStringSync()));
     final s = AppServices(repo: real!, settings: services.settings, sound: services.sound, purchases: Purchases(services.settings));
@@ -348,9 +349,13 @@ void main() {
       }
     });
     await snap('3_grid');
+    final run = SoloRun(
+        config: TournamentConfig(
+            teams: [TeamSetup(name: 'You', colorIndex: 0, players: const [])], difficulty: Difficulty.easy, warmUp: true),
+        games: WarmUpCup.solo.games,
+        cup: true);
     await tester.pumpWidget(app(
-        const Scaffold(body: PitchBackground(child: SafeArea(child: Padding(padding: EdgeInsets.all(20), child: SoloTasterEnd())))),
-        'end'));
+        run.resultsFor({GameModeId.clubConnections: 74, GameModeId.careerPath: 60, GameModeId.ticTacToe: 81}), 'end'));
     await snap('4_end');
   }, skip: !_shots);
 

@@ -439,6 +439,15 @@ class SoloRun {
     );
   }
 
+  /// Screenshots: the results screen for a run with these [scores].
+  @visibleForTesting
+  Widget resultsFor(Map<GameModeId, int> scores) {
+    for (final e in scores.entries) {
+      _scores[e.key] = [e.value];
+    }
+    return _SoloResults(run: this);
+  }
+
   /// Each game's score out of 100 (Pointless: the average of its categories).
   Map<GameModeId, int> get scores => {
         for (final e in _scores.entries) e.key: (e.value.reduce((a, b) => a + b) / e.value.length).round(),
