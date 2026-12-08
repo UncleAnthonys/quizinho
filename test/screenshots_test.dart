@@ -442,7 +442,7 @@ void main() {
       ('setup', const SetupScreen(), null),
       ('buzz', buzz(2, ClubConnectionsController(teamCount: 2, questions: [arsenalBarca()])), null),
       ('buzz_4_teams', buzz(4, ClubConnectionsController(teamCount: 4, questions: [arsenalBarca()])), null),
-      ('answering', buzz(2, answering), () => answering.buzz(0)),
+      ('answering', buzz(2, answering..buzz(0)), null),
     ]) {
       await tester.pumpWidget(AppScope(
         services: services,
