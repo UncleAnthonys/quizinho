@@ -32,10 +32,8 @@ def patch_ios() -> None:
         "UIInterfaceOrientationLandscapeLeft",
         "UIInterfaceOrientationLandscapeRight",
     ]
-    # iPad: every way up (on a stand, sideways is the table layout).
+    # iPad: always on its side (on a stand or a case), and it opens that way.
     p["UISupportedInterfaceOrientations~ipad"] = [
-        "UIInterfaceOrientationPortrait",
-        "UIInterfaceOrientationPortraitUpsideDown",
         "UIInterfaceOrientationLandscapeLeft",
         "UIInterfaceOrientationLandscapeRight",
     ]

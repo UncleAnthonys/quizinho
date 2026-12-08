@@ -3,11 +3,10 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// iPad (and other tablets) in the app: both ways up. Upright, the app is the
-/// phone layout scaled up to fill the screen. Sideways (on a stand or flat on
-/// the table), buzzer games spread across the whole screen - question in the
-/// middle, a buzzer down each side - and every other screen sits big in the
-/// middle (see PhoneFrame in main.dart).
+/// iPad (and other tablets) in the app: always on its side, the way it sits
+/// on a stand or a case. Buzzer games spread across the whole screen -
+/// question in the middle, buzzers down the sides or along the bottom - and
+/// every other screen sits big in the middle (see PhoneFrame in main.dart).
 abstract final class TabletLayout {
   /// A tablet: its short side is 600 points or more.
   static bool get isTablet {
@@ -18,11 +17,11 @@ abstract final class TabletLayout {
   }
 
   /// The orientations the app allows outside buzzer games: phones upright,
-  /// tablets any way.
+  /// tablets on their side (either way round).
   static Future<void> applyOrientations() async {
     if (kIsWeb) return;
     await SystemChrome.setPreferredOrientations(isTablet
-        ? DeviceOrientation.values
+        ? [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]
         : [DeviceOrientation.portraitUp]);
   }
 
