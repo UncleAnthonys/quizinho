@@ -405,6 +405,8 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
           _NextGameIn(from: _holdFrom!),
         ] else if (teaser.isNotEmpty)
           Text('YOUR TEAM’S HAD ITS GUESS', style: AppText.label(13)),
+        // Full time is when they're most into it: the app's pitch here too.
+        if (full && _AppNudge.shows) const _AppNudge(),
         if (full) Text('Thanks for playing!', style: AppText.label(14)),
         if (full) _homeButton(),
       ]),
