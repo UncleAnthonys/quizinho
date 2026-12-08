@@ -181,7 +181,7 @@ class _SoloScreenState extends State<SoloScreen> {
                     Expanded(child: Text('FREE TASTER', style: AppText.headline(30, color: Palette.gold))),
                   ]),
                   const SizedBox(height: 4),
-                  const Text('Three quick rounds: Club Connections, Career Path and Pack the Box. Play it as often as you like.',
+                  const Text('Three quick rounds: Club Connections, Career Path and Pack the Box.',
                       style: TextStyle(color: Palette.text, fontSize: 15, height: 1.35)),
                   const SizedBox(height: 12),
                   BigButton(label: 'Play the free taster', icon: Icons.sports_soccer, onPressed: _playTaster),
