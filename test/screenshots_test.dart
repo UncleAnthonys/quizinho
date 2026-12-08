@@ -398,6 +398,26 @@ void main() {
       ('home', const HomeScreen() as Widget),
       ('setup', const SetupScreen()),
       ('comeback', ComebackScreen(match: ComebackMatch(day: 7, scenario: Scenario.all.first))),
+      for (final table in [false, true])
+        (
+          table ? 'table_mode' : 'buzz',
+          Builder(builder: (_) {
+            final t = Tournament(TournamentConfig(teams: [
+              TeamSetup(name: 'Home', colorIndex: 0, players: ['Gav', 'Sam']),
+              TeamSetup(name: 'Away', colorIndex: 1, players: ['Alex', 'Jo']),
+            ]))
+              ..tableMode = table;
+            return BuzzGameView(
+              round: RoundContext(tournament: t, multiplier: 1, onComplete: (_) {}),
+              controller: ClubConnectionsController(teamCount: 2, questions: [arsenalBarca()]),
+              question: (compact) => ClubsCard(a: 'Southampton', b: 'Bayern Munich', compact: compact),
+              resolvedDetail: const SizedBox(),
+              timerLabel: 'BUZZ IN',
+              commentary: null,
+              onFinished: () {},
+            );
+          }),
+        ),
     ]) {
       await tester.pumpWidget(AppScope(
         services: services,
