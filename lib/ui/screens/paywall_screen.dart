@@ -100,7 +100,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          widget.afterWarmUp
+                          widget.afterWarmUp || AppScope.of(context).settings.warmUpPlayed
                               ? 'The mini tournament was just the beginning.'
                               : 'Try the free mini tournament first - or unlock everything now.',
                           textAlign: TextAlign.center,

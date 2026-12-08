@@ -33,6 +33,7 @@ class HomeScreen extends StatelessWidget {
     // open the paywall straight away (before setting up the teams).
     final warmUp = MatchAccess.warmUpNext(services);
     final locked = !services.fullGame;
+    final soloUsed = services.settings.freeSoloPlayed;
     final demo = services.repo.dataStatus == 'demo_unverified';
     // An iPad on its side: the pitch right across, the buttons in the middle
     // and the settings cog up in the corner.
@@ -100,13 +101,16 @@ class HomeScreen extends StatelessWidget {
                     side: const BorderSide(color: Palette.line, width: 1.5),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                  icon: const Icon(Icons.person_rounded, color: Palette.yellow, size: 20),
                   // Before buying, the button is the free solo game and
-                  // starts it straight away.
-                  label: Text(locked ? 'TRY SOLO' : 'PLAY SOLO', style: AppText.headline(18)),
-                  onPressed: () => locked
-                      ? SoloScreen.playFree(context)
-                      : Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SoloScreen())),
+                  // starts it straight away - once; after that it's locked.
+                  icon: Icon(locked && soloUsed ? Icons.lock_rounded : Icons.person_rounded, color: Palette.yellow, size: 20),
+                  label: Text(locked && !soloUsed ? 'TRY SOLO' : 'PLAY SOLO', style: AppText.headline(18)),
+                  onPressed: () async {
+                    if (locked && !soloUsed) return SoloScreen.playFree(context);
+                    if (locked && !await PaywallScreen.show(context)) return;
+                    if (!context.mounted) return;
+                    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SoloScreen()));
+                  },
                 ),
               ),
               const SizedBox(height: 6),

@@ -86,6 +86,11 @@ class AppSettings extends ChangeNotifier {
   bool get warmUpPlayed => _prefs.getBool('warmUpPlayed') ?? false;
   void markWarmUpPlayed() => _setBool('warmUpPlayed', true);
 
+  /// The free solo game has been played to the end (it's the same questions
+  /// every time, so once is enough - after that Solo is locked).
+  bool get freeSoloPlayed => _prefs.getBool('freeSoloPlayed') ?? false;
+  void markFreeSoloPlayed() => _setBool('freeSoloPlayed', true);
+
   /// The match in progress (see Tournament.toJson), so closing the app — or
   /// iPhone closing it in the background — doesn't lose it. Old ones expire.
   Map<String, Object?>? get savedMatch {
