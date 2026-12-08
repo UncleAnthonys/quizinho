@@ -10,6 +10,7 @@ import '../domain/tournament.dart';
 import '../ui/widgets/buzzer_pad.dart';
 import '../ui/widgets/common.dart';
 import '../ui/widgets/player_picker.dart';
+import '../ui/widgets/tablet_layout.dart';
 import 'buzz_race_controller.dart';
 import 'game_screen_support.dart';
 
@@ -81,11 +82,21 @@ class BuzzGameView extends StatelessWidget {
   final VoidCallback? onFaceOffReady;
 
   @override
-  Widget build(BuildContext context) =>
-      ListenableBuilder(
-        listenable: Listenable.merge([round.tournament, answerTyping]),
-        builder: (context, _) => _build(context),
-      );
+  Widget build(BuildContext context) {
+    final view = ListenableBuilder(
+      listenable: Listenable.merge([round.tournament, answerTyping]),
+      builder: (context, _) => _build(context),
+    );
+    // A tablet on its side: teams get the whole screen (buzzers down each
+    // side). Solo stays the upright layout in the middle.
+    return round.tournament.teamCount > 1 ? WideOnTablet(child: view) : view;
+  }
+
+  /// Answering on a sideways tablet: the upright layout, centred, not
+  /// stretched across the whole screen.
+  Widget _centred(BuildContext context, Widget child) => TabletLayout.sidewaysTablet(context)
+      ? Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 620), child: child))
+      : child;
 
   /// The question card shakes on a wrong answer ([MissShake]).
   Widget _shaking(Widget q) => MissShake(
@@ -112,7 +123,7 @@ class BuzzGameView extends StatelessWidget {
       return Scaffold(
         body: PitchBackground(
           child: SafeArea(
-            child: Column(children: [
+            child: _centred(context, Column(children: [
               Scoreboard(tournament: t, highlightTeam: c.answeringTeam),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -128,7 +139,7 @@ class BuzzGameView extends StatelessWidget {
                 ]),
               ),
               Expanded(child: SingleChildScrollView(child: _shaking(question(false)))),
-            ]),
+            ])),
           ),
         ),
       );
@@ -142,7 +153,7 @@ class BuzzGameView extends StatelessWidget {
             // answer box with its drop-down, all above where the keyboard comes
             // up. The question stays put while typing (never swapped in and
             // out), so the answer box is never rebuilt and the keyboard stays up.
-            child: Column(children: [
+            child: _centred(context, Column(children: [
               ConstrainedBox(
                 // Typing: smaller still, so the names under the answer box
                 // aren't hidden by the keyboard (phone browsers don't make
@@ -156,7 +167,7 @@ class BuzzGameView extends StatelessWidget {
                 child: TimerBar(fraction: c.secondsLeft / c.phaseSeconds, seconds: c.secondsLeft, height: 10),
               ),
               Flexible(fit: FlexFit.loose, child: _bottom(context, services)),
-            ]),
+            ])),
           ),
         ),
       );
@@ -246,9 +257,12 @@ class BuzzGameView extends StatelessWidget {
     final here = [for (var i = 0; i < t.teamCount; i++) if (!phoneTeams.contains(i)) i];
     final left = [for (var i = 0; i < here.length; i += 2) here[i]];
     final right = [for (var i = 1; i < here.length; i += 2) here[i]];
+    // A tablet on a stand or flat on the table, everyone looking at it from
+    // the front: buzzers upright and wide, the question full size.
+    final big = TabletLayout.sidewaysTablet(context);
 
     Widget side(List<int> teams, int quarterTurns) => SizedBox(
-          width: 118,
+          width: big ? MediaQuery.sizeOf(context).width * 0.22 : 118,
           child: Column(children: [
             for (final team in teams)
               Expanded(
@@ -267,7 +281,7 @@ class BuzzGameView extends StatelessWidget {
                       primeKeyboardIfTyping(services.voice);
                       c.buzz(team);
                     },
-                    quarterTurns: quarterTurns,
+                    quarterTurns: big ? 0 : quarterTurns,
                   ),
                 ),
               ),
@@ -321,7 +335,7 @@ class BuzzGameView extends StatelessWidget {
           child: c.phase == BuzzPhase.open
               ? SingleChildScrollView(
                   child: Column(children: [
-                    _shaking(question(true)),
+                    _shaking(question(!big)),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 2, 12, 0),
                       child: TimerBar(fraction: c.secondsLeft / c.phaseSeconds, seconds: c.secondsLeft, height: 10),

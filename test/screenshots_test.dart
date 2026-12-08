@@ -414,6 +414,54 @@ void main() {
     }
   }, skip: !_shots);
 
+  // An 11-inch iPad on its side (on a stand, or flat on the table): buzzer
+  // games across the whole screen, everything else big in the middle.
+  testWidgets('iPad sideways', (tester) async {
+    tester.view.physicalSize = const Size(2360, 1640);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    BuzzGameView buzz(int teams, ClubConnectionsController c) {
+      const names = ['Home', 'Away', 'Reds', 'Blues'];
+      final t = Tournament(TournamentConfig(teams: [
+        for (var i = 0; i < teams; i++) TeamSetup(name: names[i], colorIndex: i, players: const []),
+      ]));
+      return BuzzGameView(
+        round: RoundContext(tournament: t, multiplier: 1, onComplete: (_) {}),
+        controller: c,
+        question: (compact) => ClubsCard(a: 'Southampton', b: 'Bayern Munich', compact: compact),
+        resolvedDetail: const SizedBox(),
+        timerLabel: 'BUZZ IN',
+        commentary: null,
+        onFinished: () {},
+      );
+    }
+
+    final answering = ClubConnectionsController(teamCount: 2, questions: [arsenalBarca()]);
+    for (final (name, screen, then) in <(String, Widget, void Function()?)>[
+      ('home', const HomeScreen(), null),
+      ('setup', const SetupScreen(), null),
+      ('buzz', buzz(2, ClubConnectionsController(teamCount: 2, questions: [arsenalBarca()])), null),
+      ('buzz_4_teams', buzz(4, ClubConnectionsController(teamCount: 4, questions: [arsenalBarca()])), null),
+      ('answering', buzz(2, answering), () => answering.buzz(0)),
+    ]) {
+      await tester.pumpWidget(AppScope(
+        services: services,
+        child: MaterialApp(
+          key: ValueKey('side-$name'),
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(),
+          builder: (context, child) => PhoneFrame(child: child!),
+          home: screen,
+        ),
+      ));
+      await tester.pump();
+      await tester.pump();
+      then?.call();
+      await tester.pump(const Duration(seconds: 2));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/ipad_side_$name.png'));
+    }
+  }, skip: !_shots);
+
   testWidgets('The Comeback: build-up play', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;

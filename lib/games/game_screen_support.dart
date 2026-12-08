@@ -10,6 +10,7 @@ import '../core/commentary.dart' show Commentary, PunditMoment;
 import '../core/sound_service.dart';
 import '../domain/tournament.dart';
 import '../multiplayer/room.dart' show HostRoom;
+import '../ui/widgets/tablet_layout.dart';
 import 'buzz_race_controller.dart' show GameEvent;
 
 /// What every game screen receives from the tournament flow.
@@ -156,7 +157,7 @@ mixin GameScreenSupport<W extends StatefulWidget> on State<W>, TickerProviderSta
   /// the app stays portrait). Browsers rotate on their own.
   void allowTableMode() {
     _tableMode = true;
-    if (!kIsWeb) {
+    if (!kIsWeb && !TabletLayout.isTablet) {
       SystemChrome.setPreferredOrientations([
         DeviceOrientation.portraitUp,
         DeviceOrientation.landscapeLeft,
@@ -166,7 +167,7 @@ mixin GameScreenSupport<W extends StatefulWidget> on State<W>, TickerProviderSta
   }
 
   void disposeGameSupport() {
-    if (_tableMode && !kIsWeb) SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    if (_tableMode && !kIsWeb) TabletLayout.applyOrientations();
     _ticker?.dispose();
     _commentaryTimer?.cancel();
   }
