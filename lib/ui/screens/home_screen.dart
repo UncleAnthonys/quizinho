@@ -84,10 +84,12 @@ class HomeScreen extends StatelessWidget {
                   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SetupScreen()));
                 },
               ),
-              const SizedBox(height: 6),
+              // Tucked under the tournament button, with a clear gap before
+              // solo, so it reads as the tournament's line.
+              const SizedBox(height: 4),
               Text('For 2 or more players',
                   style: AppText.label(15, color: Palette.text)),
-              const SizedBox(height: 12),
+              const SizedBox(height: 28),
               // The Comeback (the daily game) is shelved for launch: its code
               // stays in lib/games/comeback, with no way in from here.
               // Solo is the side door: smaller and outlined, so the party game leads.
@@ -102,7 +104,7 @@ class HomeScreen extends StatelessWidget {
                   icon: const Icon(Icons.person_rounded, color: Palette.yellow, size: 20),
                   // Before buying, the button is the free solo game and
                   // starts it straight away.
-                  label: Text(locked ? 'TRY SOLO FOR FREE' : 'PLAY SOLO', style: AppText.headline(18)),
+                  label: Text(locked ? 'TRY SOLO' : 'PLAY SOLO', style: AppText.headline(18)),
                   onPressed: () => locked
                       ? SoloScreen.playFree(context)
                       : Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SoloScreen())),
