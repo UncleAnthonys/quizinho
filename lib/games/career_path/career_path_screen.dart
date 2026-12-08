@@ -42,7 +42,7 @@ class _CareerPathScreenState extends State<CareerPathScreen>
     final qs = <CareerPath>[];
     for (var i = 0; i < t.config.questionsPerRound; i++) {
       final q = t.config.warmUp
-          ? (i < WarmUpCup.careers.length ? await source.fixedCareer(WarmUpCup.careers[i]) : null)
+          ? (i < WarmUpCup.of(t.teamCount).careers.length ? await source.fixedCareer(WarmUpCup.of(t.teamCount).careers[i]) : null)
           // Not a player who's already come up this match (named, or an answer).
           : await source.leastRepeating<CareerPath>(
               'career',

@@ -97,7 +97,7 @@ class TournamentConfig {
   TournamentConfig asWarmUp() => TournamentConfig(
         teams: teams,
         difficulty: Difficulty.easy,
-        modes: WarmUpCup.games.toSet(),
+        modes: WarmUpCup.group.games.toSet(),
         answerSeconds: answerSeconds,
         gender: FootballGender.men,
         warmUp: true,
@@ -215,7 +215,7 @@ class Tournament extends ChangeNotifier {
   int get teamCount => config.teams.length;
   String teamName(int i) => config.teams[i].name;
   int get roundNumber => rounds.length + 1;
-  int get totalRounds => config.rounds ?? (config.warmUp ? WarmUpCup.games.length : config.length.rounds);
+  int get totalRounds => config.rounds ?? (config.warmUp ? WarmUpCup.of(teamCount).games.length : config.length.rounds);
   bool get isFinished => rounds.length >= totalRounds;
   bool get isFinalRound => rounds.length == totalRounds - 1;
 
@@ -467,7 +467,10 @@ class Tournament extends ChangeNotifier {
   /// Picks where the wheel lands. Avoids the same game twice in a row when
   /// there is a choice, and never opens a match on the double-points wildcard.
   GameModeId spin() {
-    if (config.warmUp) return WarmUpCup.games[min(rounds.length, WarmUpCup.games.length - 1)];
+    if (config.warmUp) {
+      final games = WarmUpCup.of(teamCount).games;
+      return games[min(rounds.length, games.length - 1)];
+    }
     var segs = wheelSegments;
     if (rounds.isEmpty && segs.length > 1) segs = segs.where((m) => m != GameModeId.wildcard).toList();
     final options = _fresh(segs);

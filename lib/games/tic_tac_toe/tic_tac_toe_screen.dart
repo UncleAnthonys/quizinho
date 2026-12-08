@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../../data/models.dart';
 import '../../domain/game_mode.dart';
 import '../../domain/text_normaliser.dart';
+import '../../domain/warm_up_cup.dart';
 import '../../domain/tournament.dart';
 import '../../multiplayer/turn_bridge.dart';
 import '../../ui/widgets/common.dart';
@@ -54,6 +55,34 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
     _load();
   }
 
+  /// A hand-picked grid from its headers (club ids or grid categories);
+  /// null if any square has no answers in the data.
+  static TicTacToeGrid? _fixedGrid(List<ClubConnection> all, List<String> rows, List<String> cols) {
+    ClubConnection? square(String a, String b) {
+      for (final c in all) {
+        if ((c.clubA.id == a && c.clubB.id == b) || (c.clubA.id == b && c.clubB.id == a)) return c;
+      }
+      return null;
+    }
+
+    Club? header(String id) {
+      for (final c in all) {
+        if (c.clubA.id == id) return c.clubA;
+        if (c.clubB.id == id) return c.clubB;
+      }
+      return null;
+    }
+
+    final r = [for (final id in rows) header(id)];
+    final k = [for (final id in cols) header(id)];
+    final answers = [
+      for (final a in rows)
+        for (final b in cols) square(a, b)?.answerIds,
+    ];
+    if (r.contains(null) || k.contains(null) || answers.any((a) => a == null || a.isEmpty)) return null;
+    return TicTacToeGrid(rows: [for (final c in r) c!], cols: [for (final c in k) c!], answers: [for (final a in answers) {...a!}]);
+  }
+
   Future<void> _load() async {
     final repo = services.repo;
     final used = _t.usedIds(_mode);
@@ -65,6 +94,14 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
       ...await repo.allClubConnections(eras: _t.config.eraMask, genders: genders),
       ...await repo.categoryClubPairs(eras: _t.config.eraMask, genders: genders),
     ];
+    // The free taster: its hand-picked grid.
+    final spec = _t.config.warmUp ? WarmUpCup.of(_t.teamCount).grid : null;
+    final fixed = spec == null
+        ? null
+        : _fixedGrid([
+            ...await repo.allClubConnections(genders: genders),
+            ...await repo.categoryClubPairs(genders: genders),
+          ], spec.rows, spec.cols);
     // Grids this phone has played before come last.
     final history = services.challenges.history;
     final unseen = {...used, ...history.seen('ttt')};
@@ -88,14 +125,14 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
         _t.repeats(players: stars(g), clubs: [for (final c in [...g.rows, ...g.cols]) if (!isGridCategory(c)) c.id]);
     // Of a few grids, the one sharing least with what this match has had.
     TicTacToeGrid? best;
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; fixed == null && i < 5; i++) {
       final g = make(inEras);
       if (g == null) break;
       if (best == null || repeats(g) < repeats(best)) best = g;
       if (repeats(best) == 0) break;
     }
     // Not enough in the chosen eras at this difficulty — widen rather than stall.
-    var grid = best;
+    var grid = fixed ?? best;
     if (grid == null) {
       final all = [
         ...await repo.allClubConnections(genders: genders),

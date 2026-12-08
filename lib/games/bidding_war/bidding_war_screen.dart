@@ -41,8 +41,9 @@ class _BiddingWarScreenState extends State<BiddingWarScreen>
   }
 
   Future<void> _load() async {
-    final b = _t.config.warmUp
-        ? await services.challenges.fixedBidding(WarmUpCup.bidding)
+    final fixed = _t.config.warmUp ? WarmUpCup.of(_t.teamCount).bidding : null;
+    final b = fixed != null
+        ? await services.challenges.fixedBidding(fixed)
         : await services.challenges.bidding(_t.config.difficulty, _t.usedIds(_mode), eras: _t.config.eraMask, genders: _t.config.genderMask);
     if (!mounted) return;
     if (b == null) {

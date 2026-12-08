@@ -19,6 +19,7 @@ dependencies:
   app_links: ^6.3.3
   shared_preferences: ^2.3.2
   sensors_plus: ^6.1.0
+  share_plus: ^11.0.0
   speech_to_text: ^7.0.0
   quizinho_speech:
     path: packages/quizinho_speech

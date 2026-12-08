@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/app_services.dart';
 import '../../core/theme.dart';
 import '../../domain/tournament.dart';
-import '../../games/comeback/comeback_screen.dart';
 import '../../multiplayer/guest_screen.dart';
 import '../../multiplayer/rooms_config.dart';
 import '../match_access.dart';
@@ -89,22 +88,8 @@ class HomeScreen extends StatelessWidget {
               Text('For 2 or more players',
                   style: AppText.label(15, color: Palette.text)),
               const SizedBox(height: 12),
-              // The free daily game: today's match, against the computer.
-              SizedBox(
-                height: 52,
-                width: 300,
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Palette.blue,
-                    foregroundColor: Palette.text,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                  icon: const Icon(Icons.sports_soccer, size: 22),
-                  label: Text('THE COMEBACK · TODAY’S MATCH', style: AppText.headline(18, color: Palette.text)),
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ComebackScreen())),
-                ),
-              ),
-              const SizedBox(height: 10),
+              // The Comeback (the daily game) is shelved for launch: its code
+              // stays in lib/games/comeback, with no way in from here.
               // Solo is the side door: smaller and outlined, so the party game leads.
               SizedBox(
                 height: 46,
@@ -114,15 +99,17 @@ class HomeScreen extends StatelessWidget {
                     side: const BorderSide(color: Palette.line, width: 1.5),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                  icon: Icon(locked ? Icons.lock_rounded : Icons.person_rounded, color: Palette.yellow, size: 20),
+                  icon: const Icon(Icons.person_rounded, color: Palette.yellow, size: 20),
                   label: Text('PLAY SOLO', style: AppText.headline(18)),
-                  onPressed: () async {
-                    if (locked && !await PaywallScreen.show(context)) return;
-                    if (!context.mounted) return;
-                    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SoloScreen()));
-                  },
+                  // Always open: before buying, Solo has the free taster.
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SoloScreen())),
                 ),
               ),
+              if (locked)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text('FREE SOLO TASTER INSIDE', style: AppText.label(13, color: Palette.gold)),
+                ),
               const SizedBox(height: 6),
               // For someone with the app joining a friend's game by code (most
               // join by scanning the QR) — a quiet link, not a button.
