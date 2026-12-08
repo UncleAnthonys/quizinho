@@ -338,6 +338,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     await snap('2_intro');
+    // The same on an iPhone SE: it must still fit.
+    tester.view.physicalSize = const Size(1125, 2001);
+    await tester.pump(const Duration(milliseconds: 300));
+    await snap('2_intro_se');
+    tester.view.physicalSize = const Size(1170, 2532);
     final t = Tournament(TournamentConfig(
         teams: [TeamSetup(name: 'You', colorIndex: 0, players: const [])], difficulty: Difficulty.easy, warmUp: true));
     await tester.pumpWidget(app(

@@ -407,6 +407,7 @@ class SoloRun {
       mode: mode,
       count: config.questionsPerRound,
       taster: config.warmUp,
+      welcome: config.warmUp && i == 0,
       step: config.warmUp
           ? 'FREE SOLO GAME · ROUND ${games.indexOf(mode) + 1} OF ${games.length}'
           : cup
@@ -487,13 +488,18 @@ class _MatesCard extends StatelessWidget {
 /// Before a solo game: its rules (folded away behind "Rules" once you've
 /// played it alone before), then Kick off.
 class _SoloIntro extends StatefulWidget {
-  const _SoloIntro({required this.mode, required this.step, required this.onGo, this.count = 5, this.taster = false});
+  const _SoloIntro(
+      {required this.mode, required this.step, required this.onGo, this.count = 5, this.taster = false, this.welcome = false});
   final GameModeId mode;
   final String step;
   final int count;
 
   /// The free taster: always the rules, and how it plays with mates.
   final bool taster;
+
+  /// The free solo game's first round: say what it is before kick-off
+  /// (in place of the step line and the mates card).
+  final bool welcome;
   final void Function(BuildContext context) onGo;
 
   @override
@@ -520,7 +526,27 @@ class _SoloIntroState extends State<_SoloIntro> {
                   ),
                 ),
                 const Spacer(),
-                Text(widget.step, style: AppText.label(15, color: Palette.text)),
+                if (widget.welcome)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Palette.gold.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: Palette.gold, width: 1.5),
+                    ),
+                    child: Column(children: [
+                      Text('FREE SOLO GAME', style: AppText.headline(22, color: Palette.gold)),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Three quick rounds to test your football knowledge. The full game has 10 games to play against your mates.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Palette.text, fontSize: 15, height: 1.35),
+                      ),
+                    ]),
+                  )
+                else
+                  Text(widget.step, style: AppText.label(15, color: Palette.text)),
                 const SizedBox(height: 12),
                 Icon(mode.icon, color: mode.color, size: 56),
                 const SizedBox(height: 8),
@@ -546,7 +572,7 @@ class _SoloIntroState extends State<_SoloIntro> {
                     icon: const Icon(Icons.menu_book_rounded, color: Palette.yellow),
                     label: Text('RULES', style: AppText.label(16, color: Palette.yellow)),
                   ),
-                if (widget.taster && _withMates(mode) != null) ...[
+                if (widget.taster && !widget.welcome && _withMates(mode) != null) ...[
                   const SizedBox(height: 8),
                   _MatesCard(_withMates(mode)!),
                 ],
