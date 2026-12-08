@@ -46,11 +46,13 @@ String soloScoring(GameModeId m) => switch (m) {
 List<String> soloRules(GameModeId m, {int n = 5}) => switch (m) {
       GameModeId.clubConnections => [
           'Two clubs appear. Name a player who has played for both.',
-          '$n pairs. Quicker answers and rarer picks score more.',
+          '$n pairs, 30 seconds each, one answer. Wrong or out of time scores nothing.',
+          'The quicker you answer, the more you score - and a rare pick, a player most people wouldn’t think of, earns a bonus.',
         ],
       GameModeId.careerPath => [
-          'A player’s clubs appear one at a time. Name the player.',
-          '$n careers. The fewer clubs you need, the more you score.',
+          'A player’s clubs appear one at a time, in career order. Name the player.',
+          '$n careers, one answer each. Wrong or out of time scores nothing.',
+          'The fewer clubs you need, the more you score - guess on the first club for full marks.',
         ],
       GameModeId.pointless => [
           'A category appears. Give one answer.',
@@ -66,7 +68,8 @@ List<String> soloRules(GameModeId m, {int n = 5}) => switch (m) {
         ],
       GameModeId.ticTacToe => [
           'Pick a square, then name a player who fits both its headers.',
-          'One 3-minute clock for the whole grid, and 3 lives. A player can only be named once.',
+          'One 3-minute clock for the whole grid - no clock on each answer. A player can only be named once.',
+          'A wrong answer or a pass costs a life. 3 lives.',
           'Every square scores; finishing fast and keeping lives scores more. A perfect grid is 100.',
         ],
       GameModeId.top10 => [
@@ -186,7 +189,29 @@ class _SoloScreenState extends State<SoloScreen> {
               ),
               const SizedBox(height: 18),
             ],
-            // Solo Cup
+            // Solo Cup: the headline once bought; before that, one more
+            // locked row so nothing competes with the free taster.
+            if (locked) ...[
+              Text('WITH THE FULL GAME', style: AppText.label(14, color: Palette.yellow)),
+              const SizedBox(height: 8),
+              _Card(
+                color: Palette.yellow.withValues(alpha: 0.6),
+                onTap: () => _play([..._games]..shuffle(), cup: true),
+                child: Row(children: [
+                  const Icon(Icons.emoji_events_rounded, color: Palette.yellow, size: 28),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('SOLO CUP', style: AppText.headline(22, color: Palette.yellow)),
+                      Text('All ${_games.length} games, one round each.', style: const TextStyle(color: Palette.muted, fontSize: 13)),
+                    ]),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.lock_rounded, color: Palette.muted, size: 20),
+                ]),
+              ),
+              const SizedBox(height: 8),
+            ] else
             _Card(
               color: Palette.yellow,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -207,9 +232,11 @@ class _SoloScreenState extends State<SoloScreen> {
                 ),
               ]),
             ),
-            const SizedBox(height: 18),
-            Text('PICK A GAME', style: AppText.label(14, color: Palette.yellow)),
-            const SizedBox(height: 8),
+            if (!locked) ...[
+              const SizedBox(height: 18),
+              Text('PICK A GAME', style: AppText.label(14, color: Palette.yellow)),
+              const SizedBox(height: 8),
+            ],
             for (final g in _games)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -246,6 +273,8 @@ class _SoloScreenState extends State<SoloScreen> {
                 ]),
               ),
             ),
+            // Difficulty, football and eras don't apply to the fixed taster.
+            if (!locked) ...[
             const SizedBox(height: 14),
             Text('DIFFICULTY', style: AppText.label(14, color: Palette.yellow)),
             const SizedBox(height: 8),
@@ -286,6 +315,7 @@ class _SoloScreenState extends State<SoloScreen> {
                   }),
                 ),
             ]),
+            ],
           ]),
         ),
       ),
@@ -418,9 +448,9 @@ class SoloRun {
 /// The free taster's "with your mates" line for each of its games: what
 /// the party version adds that you can't get alone.
 String? _withMates(GameModeId m) => switch (m) {
-      GameModeId.clubConnections => 'First to buzz gets to answer. Get it wrong and the other team can steal it.',
-      GameModeId.careerPath => 'Buzz in the moment you know him - but a wrong guess hands it to your mates.',
-      GameModeId.ticTacToe => 'It’s Noughts & Crosses: claim squares, block your mates, and steal a square with a different player.',
+      GameModeId.clubConnections => 'With your mates: first to buzz answers. Get it wrong and they steal it.',
+      GameModeId.careerPath => 'With your mates: buzz the moment you know him. Guess wrong and you’re locked out.',
+      GameModeId.ticTacToe => 'With your mates it’s Noughts & Crosses: take turns, block their lines, steal their squares.',
       _ => null,
     };
 
@@ -432,21 +462,11 @@ class _MatesCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: double.infinity,
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Palette.card,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Palette.gold, width: 1.5),
-        ),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.groups_rounded, color: Palette.gold, size: 26),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('WITH YOUR MATES', style: AppText.headline(18, color: Palette.gold)),
-              const SizedBox(height: 2),
-              Text(text, style: const TextStyle(color: Palette.text, fontSize: 15, height: 1.35)),
-            ]),
-          ),
+        decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(14)),
+        child: Row(children: [
+          const Icon(Icons.people_alt_rounded, color: Palette.gold),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 16, color: Palette.text))),
         ]),
       );
 }
@@ -682,13 +702,14 @@ class SoloTasterEnd extends StatelessWidget {
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('THINK YOU KNOW BALL?', textAlign: TextAlign.center, style: AppText.headline(30, color: Palette.gold)),
-          const Text('Now prove it against your mates.',
+          const Text('Alone it’s a quiz. With your mates it’s war.',
               textAlign: TextAlign.center, style: TextStyle(color: Palette.text, fontSize: 17, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           for (final (icon, line) in const [
-            (Icons.touch_app_rounded, 'A buzzer on every phone - they join free'),
-            (Icons.swap_horiz_rounded, 'Steals, face-offs and double-points wildcards'),
-            (Icons.emoji_events_rounded, 'A tournament, a table and a winner'),
+            (Icons.touch_app_rounded, 'Everyone buzzes on their own phone - only you need the app'),
+            (Icons.swap_horiz_rounded, 'Get one wrong and your mates steal your points'),
+            (Icons.casino_rounded, 'Face-offs, double-points wildcards, penalties if it’s level'),
+            (Icons.emoji_events_rounded, 'One table, one winner, weeks of bragging rights'),
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
