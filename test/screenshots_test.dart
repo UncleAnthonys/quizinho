@@ -48,7 +48,7 @@ import 'package:quizinho/ui/widgets/common.dart';
 import 'package:quizinho/ui/widgets/logo.dart';
 import 'package:quizinho/ui/widgets/match_table.dart';
 import 'package:quizinho/ui/widgets/player_picker.dart';
-import 'package:quizinho/multiplayer/guest_screen.dart' show guestGamePreview;
+import 'package:quizinho/multiplayer/guest_screen.dart' show guestGamePreview, guestAppNudgeForTests;
 import 'package:quizinho/ui/match_flow.dart' show GameModeStyle;
 import 'package:quizinho/multiplayer/host_lobby.dart' show RoomSheet;
 import 'package:quizinho/multiplayer/memory_room_link.dart';
@@ -1552,6 +1552,38 @@ void main() {
       }..remove('left')..remove('total'),
     };
     await shot(tester, 'guest_table_teaser', phone(table));
+  }, skip: !_shots);
+
+  // A phone that joined in its browser: the "Download the app" box where it
+  // shows - waiting after scanning the QR, and once the host ends the game -
+  // and the full-time table between them.
+  testWidgets('Joined phone: download the app', (tester) async {
+    guestAppNudgeForTests = true;
+    addTearDown(() => guestAppNudgeForTests = false);
+    const me = RoomMember(device: 'me', name: 'Alex', team: 0);
+    Widget phone(Map<String, Object?> view) => guestGamePreview(
+        GuestRoom(MemoryRoomLink(), 'ABCD', 'me')
+          ..teams = [TeamSetup(name: 'Home', colorIndex: 0, players: ['Alex']), TeamSetup(name: 'Away', colorIndex: 1)]
+          ..view = view,
+        me);
+    Future<void> sharp(String name, Map<String, Object?> view) async {
+      await shot(tester, name, phone(view));
+    }
+
+    await sharp('nudge_1_joined', {'kind': 'lobby'});
+    await sharp('nudge_2_full_time', {
+      'kind': 'table',
+      'full': true,
+      'leaders': [
+        {'name': 'Home', 'colour': 0},
+      ],
+      'potm': {'name': 'Alex', 'colour': 0, 'points': 9, 'others': 'Sam 7  ·  Jo 5'},
+      'rows': [
+        {'name': 'Home', 'colour': 0, 'score': 14, 'plus': 0},
+        {'name': 'Away', 'colour': 1, 'score': 11, 'plus': 0},
+      ],
+    });
+    await sharp('nudge_3_closed', {'kind': 'closed'});
   }, skip: !_shots);
 
   // Full time with the teaser unsolved: one last go, or straight to the answers.
