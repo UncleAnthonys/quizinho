@@ -8,6 +8,7 @@ import '../../multiplayer/rooms_config.dart';
 import '../match_access.dart';
 import '../match_flow.dart';
 import '../widgets/common.dart';
+import '../widgets/tablet_layout.dart';
 import '../widgets/logo.dart';
 import 'paywall_screen.dart';
 import 'settings_screen.dart';
@@ -33,19 +34,17 @@ class HomeScreen extends StatelessWidget {
     final warmUp = MatchAccess.warmUpNext(services);
     final locked = !services.fullGame;
     final demo = services.repo.dataStatus == 'demo_unverified';
-    return Scaffold(
-      body: PitchBackground(
-        child: SafeArea(
-          child: Padding(
+    // An iPad on its side: the pitch right across, the buttons in the middle
+    // and the settings cog up in the corner.
+    final wide = TabletLayout.sidewaysTablet(context);
+    final cog = IconButton(
+      icon: const Icon(Icons.settings_rounded, color: Palette.muted, size: 28),
+      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
+    );
+    final content = Padding(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
             child: Column(children: [
-              Align(
-                alignment: Alignment.topRight,
-                child: IconButton(
-                  icon: const Icon(Icons.settings_rounded, color: Palette.muted, size: 28),
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
-                ),
-              ),
+              if (wide) const SizedBox(height: 48) else Align(alignment: Alignment.topRight, child: cog),
               const Spacer(flex: 1),
               // Logo block shrinks to fit short screens rather than overflowing.
               Flexible(
@@ -129,6 +128,18 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
             ]),
+          );
+    return WideOnTablet(
+      height: 747,
+      child: Scaffold(
+        body: PitchBackground(
+          child: SafeArea(
+            child: wide
+                ? Stack(children: [
+                    Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: content)),
+                    Positioned(top: 8, right: 16, child: cog),
+                  ])
+                : content,
           ),
         ),
       ),

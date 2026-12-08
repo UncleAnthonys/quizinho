@@ -16,6 +16,7 @@ import 'multiplayer/guest_screen.dart';
 import 'multiplayer/room.dart' show normaliseRoomCode;
 import 'multiplayer/rooms_config.dart';
 import 'ui/screens/home_screen.dart';
+import 'ui/widgets/common.dart' show PitchBackground;
 import 'ui/widgets/tablet_layout.dart';
 
 Future<void> main() async {
@@ -132,9 +133,6 @@ class PhoneFrame extends StatelessWidget {
   /// up to fill the whole screen (the way phone-first party games look on iPad).
   static const tabletWidth = 560.0;
 
-  /// Sideways, a buzzer game is laid out this tall, then scaled to fill.
-  static const sidewaysHeight = 560.0;
-
   /// Sideways, every other screen: the upright layout (an 11-inch iPad's
   /// shape), as big as the screen's height allows, in the middle.
   static const uprightShape = Size(tabletWidth, 747);
@@ -147,7 +145,7 @@ class PhoneFrame extends StatelessWidget {
     if (size.width <= 520 || size.height < 600) return child;
     final sideways = size.width > size.height;
     if (!sideways || !kIsWeb) {
-      return ValueListenableBuilder<int>(
+      return ValueListenableBuilder<double>(
         valueListenable: TabletLayout.wideRequests,
         builder: (context, wide, _) {
           // On screen (physical points) and laid out at (logical): one
@@ -160,15 +158,16 @@ class PhoneFrame extends StatelessWidget {
             logical = Size(tabletWidth, size.height * tabletWidth / size.width);
           } else if (wide > 0) {
             onScreen = size;
-            logical = Size(size.width * sidewaysHeight / size.height, sidewaysHeight);
+            logical = Size(size.width * wide / size.height, wide);
           } else {
             final k = size.height / uprightShape.height;
             onScreen = Size(uprightShape.width * k, size.height);
             logical = uprightShape;
           }
           final k = onScreen.height / logical.height;
-          return ColoredBox(
-            color: const Color(0xFF020C08),
+          // The pitch right across, behind the screen in the middle (same
+          // height, so the stripes and halfway line run straight through).
+          return PitchBackground(
             child: Center(
               child: SizedBox.fromSize(
                 size: onScreen,

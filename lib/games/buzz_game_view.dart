@@ -261,12 +261,7 @@ class BuzzGameView extends StatelessWidget {
     // the front: buzzers upright and wide, the question full size.
     final big = TabletLayout.sidewaysTablet(context);
 
-    Widget side(List<int> teams, int quarterTurns) => SizedBox(
-          width: big ? MediaQuery.sizeOf(context).width * 0.22 : 118,
-          child: Column(children: [
-            for (final team in teams)
-              Expanded(
-                child: Padding(
+    Widget pad(int team, int quarterTurns) => Padding(
                   padding: const EdgeInsets.all(5),
                   child: TeamBuzzer(
                     name: faceOff == null
@@ -283,8 +278,12 @@ class BuzzGameView extends StatelessWidget {
                     },
                     quarterTurns: big ? 0 : quarterTurns,
                   ),
-                ),
-              ),
+                );
+
+    Widget side(List<int> teams, int quarterTurns) => SizedBox(
+          width: big ? MediaQuery.sizeOf(context).width * 0.22 : 118,
+          child: Column(children: [
+            for (final team in teams) Expanded(child: pad(team, quarterTurns)),
           ]),
         );
 
@@ -355,6 +354,18 @@ class BuzzGameView extends StatelessWidget {
       ]);
     }
 
+    // A big sideways tablet with 3 or more buzzers: a row along the bottom
+    // edge (nearest everyone, no hands over the question), the question
+    // across the full width above.
+    if (big && here.length > 2) {
+      return Column(children: [
+        Expanded(child: centre()),
+        SizedBox(
+          height: MediaQuery.sizeOf(context).height * 0.3,
+          child: Row(children: [for (final team in here) Expanded(child: pad(team, 0))]),
+        ),
+      ]);
+    }
     return Row(children: [
       if (left.isNotEmpty) side(left, 1),
       Expanded(child: centre()),
