@@ -702,14 +702,13 @@ class SoloTasterEnd extends StatelessWidget {
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('THINK YOU KNOW BALL?', textAlign: TextAlign.center, style: AppText.headline(30, color: Palette.gold)),
-          const Text('Alone it’s a quiz. With your mates it’s war.',
+          const Text('Prove it against your mates.',
               textAlign: TextAlign.center, style: TextStyle(color: Palette.text, fontSize: 17, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           for (final (icon, line) in const [
-            (Icons.touch_app_rounded, 'Everyone buzzes on their own phone - only you need the app'),
-            (Icons.swap_horiz_rounded, 'Get one wrong and your mates steal the points'),
-            (Icons.casino_rounded, 'Face-offs, double-points wildcards, penalties if it’s level'),
-            (Icons.emoji_events_rounded, 'One table, one winner, weeks of bragging rights'),
+            (Icons.touch_app_rounded, 'A buzzer on every phone'),
+            (Icons.swap_horiz_rounded, 'Get it wrong, they steal it'),
+            (Icons.emoji_events_rounded, 'One winner. All the bragging rights.'),
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
