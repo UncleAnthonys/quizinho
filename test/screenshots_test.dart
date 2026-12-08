@@ -237,8 +237,8 @@ void main() {
 
   // Before buying: the free cup first, then locks on the party game and solo.
   testWidgets('Home before the unlock', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final s = AppServices(repo: services.repo, settings: services.settings, sound: services.sound, purchases: Purchases(services.settings));
     for (final (name, played) in [('home_free_cup', false), ('home_locked', true)]) {
@@ -334,7 +334,7 @@ void main() {
         );
     await tester.pumpWidget(app(const SoloScreen(), 'solo'));
     await snap('1_solo');
-    await tester.tap(find.text('PLAY THE FREE TASTER'));
+    await tester.tap(find.text('PLAY THE FREE SOLO GAME'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     await snap('2_intro');

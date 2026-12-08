@@ -91,6 +91,23 @@ class SoloScreen extends StatefulWidget {
 
   @override
   State<SoloScreen> createState() => _SoloScreenState();
+
+  /// The free solo game: three hand-picked rounds, the same for everyone.
+  /// Home's Play Solo button starts it straight away before buying.
+  static Future<void> playFree(BuildContext context) async {
+    final base = AppScope.read(context).settings.lastConfig();
+    final config = TournamentConfig(
+      teams: [TeamSetup(name: 'You', colorIndex: 0, players: const [])],
+      difficulty: Difficulty.easy,
+      modes: WarmUpCup.solo.games.toSet(),
+      questionsPerRound: 3,
+      answerSeconds: base.answerSeconds,
+      bombLives: 3,
+      rounds: WarmUpCup.solo.games.length,
+      warmUp: true,
+    );
+    await SoloRun(config: config, games: WarmUpCup.solo.games, cup: true).start(context);
+  }
 }
 
 class _SoloScreenState extends State<SoloScreen> {
@@ -124,20 +141,7 @@ class _SoloScreenState extends State<SoloScreen> {
       [for (final g in soloGames) if (g.hasWomensGame || _gender == FootballGender.men) g];
 
   /// The free solo taster: three hand-picked rounds, free and replayable.
-  Future<void> _playTaster() async {
-    final base = AppScope.read(context).settings.lastConfig();
-    final config = TournamentConfig(
-      teams: [TeamSetup(name: 'You', colorIndex: 0, players: const [])],
-      difficulty: Difficulty.easy,
-      modes: WarmUpCup.solo.games.toSet(),
-      questionsPerRound: 3,
-      answerSeconds: base.answerSeconds,
-      bombLives: 3,
-      rounds: WarmUpCup.solo.games.length,
-      warmUp: true,
-    );
-    await SoloRun(config: config, games: WarmUpCup.solo.games, cup: true).start(context);
-  }
+  Future<void> _playTaster() => SoloScreen.playFree(context);
 
   Future<void> _play(List<GameModeId> games, {required bool cup}) async {
     if (!await MatchAccess.allowed(context) || !mounted) return;
@@ -178,13 +182,13 @@ class _SoloScreenState extends State<SoloScreen> {
                   Row(children: [
                     const Icon(Icons.card_giftcard_rounded, color: Palette.gold, size: 30),
                     const SizedBox(width: 8),
-                    Expanded(child: Text('FREE TASTER', style: AppText.headline(30, color: Palette.gold))),
+                    Expanded(child: Text('FREE SOLO GAME', style: AppText.headline(30, color: Palette.gold))),
                   ]),
                   const SizedBox(height: 4),
                   const Text('Three quick rounds: Club Connections, Career Path and Pack the Box.',
                       style: TextStyle(color: Palette.text, fontSize: 15, height: 1.35)),
                   const SizedBox(height: 12),
-                  BigButton(label: 'Play the free taster', icon: Icons.sports_soccer, onPressed: _playTaster),
+                  BigButton(label: 'Play the free solo game', icon: Icons.sports_soccer, onPressed: _playTaster),
                 ]),
               ),
               const SizedBox(height: 18),
@@ -404,7 +408,7 @@ class SoloRun {
       count: config.questionsPerRound,
       taster: config.warmUp,
       step: config.warmUp
-          ? 'FREE TASTER · ROUND ${games.indexOf(mode) + 1} OF ${games.length}'
+          ? 'FREE SOLO GAME · ROUND ${games.indexOf(mode) + 1} OF ${games.length}'
           : cup
               ? 'GAME ${games.indexOf(mode) + 1} OF ${games.length}'
               : 'SOLO',
@@ -616,7 +620,7 @@ class _SoloResultsState extends State<_SoloResults> {
                       child: SizedBox(
                         width: box.maxWidth,
                         child: Column(mainAxisSize: MainAxisSize.min, children: [
-                          Text('THAT’S THE TASTER', style: AppText.label(16, color: Palette.yellow)),
+                          Text('FULL TIME', style: AppText.label(16, color: Palette.yellow)),
                           const SizedBox(height: 14),
                           const SoloTasterEnd(),
                         ]),
@@ -649,7 +653,7 @@ class _SoloResultsState extends State<_SoloResults> {
       body: PitchBackground(
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.fromLTRB(20, 24, 20, 24), children: [
-            Text(run.config.warmUp ? 'FREE TASTER' : (cup ? 'SOLO CUP' : single!.key.soloTitle.toUpperCase()),
+            Text(run.config.warmUp ? 'FREE SOLO GAME' : (cup ? 'SOLO CUP' : single!.key.soloTitle.toUpperCase()),
                 textAlign: TextAlign.center, style: AppText.label(16, color: Palette.yellow)),
             const SizedBox(height: 8),
             Text('$headline', textAlign: TextAlign.center, style: AppText.headline(96, color: Palette.yellow)),
