@@ -1577,10 +1577,10 @@ void main() {
       'leaders': [
         {'name': 'Home', 'colour': 0},
       ],
-      'potm': {'name': 'Alex', 'colour': 0, 'points': 9, 'others': 'Sam 7  ·  Jo 5'},
+      'potm': {'name': 'Alex', 'colour': 0, 'points': 9, 'others': 'Sam 7  ·  Jo 5  ·  Dan 4'},
       'rows': [
-        {'name': 'Home', 'colour': 0, 'score': 14, 'plus': 0},
-        {'name': 'Away', 'colour': 1, 'score': 11, 'plus': 0},
+        {'name': 'Home', 'players': 'Alex · Dan', 'colour': 0, 'score': 14},
+        {'name': 'Away', 'players': 'Sam · Jo', 'colour': 1, 'score': 11},
       ],
     });
     await sharp('nudge_3_closed', {'kind': 'closed'});
