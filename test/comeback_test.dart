@@ -90,7 +90,7 @@ void main() {
   test('keeper up: offered in injury time when not winning; a goal or an empty net, then full time', () {
     final m = match();
     open(m, AttackRoute.quick);
-    m.tick(110); // 60 + 2 + 27.5 = 89.5
+    m.tick(149.33); // 61.5, then 0.1875 a second: 89.5
     m.attackResult(Outcome.possession);
     m.carryOn();
     expect(m.keeperUpOffered, isFalse, reason: 'not injury time yet');

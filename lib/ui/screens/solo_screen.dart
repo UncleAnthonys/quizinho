@@ -680,7 +680,7 @@ class SoloTasterEnd extends StatelessWidget {
           border: Border.all(color: Palette.gold, width: 2),
           boxShadow: [BoxShadow(color: Palette.gold.withValues(alpha: 0.35), blurRadius: 16)],
         ),
-        child: Column(children: [
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('THINK YOU KNOW BALL?', textAlign: TextAlign.center, style: AppText.headline(30, color: Palette.gold)),
           const Text('Now prove it against your mates.',
               textAlign: TextAlign.center, style: TextStyle(color: Palette.text, fontSize: 17, fontWeight: FontWeight.w700)),
