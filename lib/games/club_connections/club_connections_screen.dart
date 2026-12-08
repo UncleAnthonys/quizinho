@@ -39,7 +39,9 @@ class _ClubConnectionsScreenState extends State<ClubConnectionsScreen>
     final qs = <ClubConnection>[];
     for (var i = 0; i < t.config.questionsPerRound; i++) {
       final q = t.config.warmUp
-          ? (i < WarmUpCup.connections.length ? await source.fixedConnection(WarmUpCup.connections[i]) : null)
+          ? (i < WarmUpCup.of(t.teamCount).connections.length
+              ? await source.fixedConnection(WarmUpCup.of(t.teamCount).connections[i])
+              : null)
           // Steering clear of players and clubs that have already come up.
           : await source.leastRepeating<ClubConnection>(
               'conn',

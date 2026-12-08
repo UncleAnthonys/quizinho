@@ -314,6 +314,58 @@ void main() {
     await snap('6_full_time');
   }, skip: !_shots);
 
+  // The free solo taster: Solo before buying, a round's intro with the
+  // "with your mates" card, its Pack the Box grid, and the end screen.
+  testWidgets('Solo taster', (tester) async {
+    // At the phone's own 3x, so text is as sharp as on the device.
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final real = await tester.runAsync(() async => parseFootballJson(File('assets/db/football.json').readAsStringSync()));
+    final s = AppServices(repo: real!, settings: services.settings, sound: services.sound, purchases: Purchases(services.settings));
+    Future<void> snap(String name) async {
+      await tester.pump(const Duration(seconds: 1));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../docs/shots/taster_$name.png'));
+    }
+
+    Widget app(Widget home, String key) => AppScope(
+          services: s,
+          child: MaterialApp(key: ValueKey(key), debugShowCheckedModeBanner: false, theme: buildTheme(), home: home),
+        );
+    await tester.pumpWidget(app(const SoloScreen(), 'solo'));
+    await snap('1_solo');
+    await tester.tap(find.text('PLAY THE FREE TASTER'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await snap('2_intro');
+    final t = Tournament(TournamentConfig(
+        teams: [TeamSetup(name: 'You', colorIndex: 0, players: const [])], difficulty: Difficulty.easy, warmUp: true));
+    await tester.pumpWidget(app(
+        Scaffold(body: TicTacToeScreen(round: RoundContext(tournament: t, multiplier: 1, onComplete: (_) {}))), 'grid'));
+    await tester.runAsync(() async {
+      for (var i = 0; i < 30 && find.text('PSG').evaluate().isEmpty && find.textContaining('PARIS').evaluate().isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        await tester.pump();
+      }
+    });
+    await snap('3_grid');
+    final run = SoloRun(
+        config: TournamentConfig(
+            teams: [TeamSetup(name: 'You', colorIndex: 0, players: const [])], difficulty: Difficulty.easy, warmUp: true),
+        games: WarmUpCup.solo.games,
+        cup: true);
+    await tester.pumpWidget(app(
+        run.resultsFor({GameModeId.clubConnections: 74, GameModeId.careerPath: 60, GameModeId.ticTacToe: 81}), 'end'));
+    await snap('4_end');
+    // An iPhone SE: still one screen, no scrolling.
+    tester.view.physicalSize = const Size(1125, 2001);
+    await tester.pumpWidget(app(
+        SoloRun(config: run.config, games: run.games, cup: true)
+            .resultsFor({GameModeId.clubConnections: 74, GameModeId.careerPath: 60, GameModeId.ticTacToe: 81}),
+        'end_se'));
+    await snap('5_end_se');
+  }, skip: !_shots);
+
   // The paywall on a small, a normal and a big phone: always fits, no scrolling.
   testWidgets('Paywall sizes', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.fuchsia;

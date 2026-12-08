@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/app_services.dart';
 import '../../core/app_settings.dart';
@@ -7,10 +8,12 @@ import '../../core/theme.dart';
 import '../../data/models.dart';
 import '../../domain/game_mode.dart';
 import '../../domain/tournament.dart';
+import '../../domain/warm_up_cup.dart';
 import '../../games/game_screen_support.dart';
 import '../../games/survival/survival_screen.dart';
 import '../match_access.dart';
 import '../match_flow.dart';
+import 'setup_screen.dart';
 import '../widgets/common.dart';
 
 /// Games you can play on your own, in Solo Cup order.
@@ -39,14 +42,17 @@ String soloScoring(GameModeId m) => switch (m) {
     };
 
 /// The rules for each game played alone (the party rules talk about teams).
-List<String> soloRules(GameModeId m) => switch (m) {
+/// [n]: questions in the round.
+List<String> soloRules(GameModeId m, {int n = 5}) => switch (m) {
       GameModeId.clubConnections => [
           'Two clubs appear. Name a player who has played for both.',
-          '5 pairs. Quicker answers and rarer picks score more.',
+          '$n pairs, 30 seconds each, one answer. Wrong or out of time scores nothing.',
+          'The quicker you answer, the more you score - and a rare pick, a player most people wouldn’t think of, earns a bonus.',
         ],
       GameModeId.careerPath => [
-          'A player’s clubs appear one at a time. Name the player.',
-          '5 careers. The fewer clubs you need, the more you score.',
+          'A player’s clubs appear one at a time, in career order. Name the player.',
+          '$n careers, one answer each. Wrong or out of time scores nothing.',
+          'The fewer clubs you need, the more you score - guess on the first club for full marks.',
         ],
       GameModeId.pointless => [
           'A category appears. Give one answer.',
@@ -62,7 +68,8 @@ List<String> soloRules(GameModeId m) => switch (m) {
         ],
       GameModeId.ticTacToe => [
           'Pick a square, then name a player who fits both its headers.',
-          'One 3-minute clock for the whole grid, and 3 lives. A player can only be named once.',
+          'One 3-minute clock for the whole grid - no clock on each answer. A player can only be named once.',
+          'A wrong answer or a pass costs a life. 3 lives.',
           'Every square scores; finishing fast and keeping lives scores more. A perfect grid is 100.',
         ],
       GameModeId.top10 => [
@@ -116,6 +123,22 @@ class _SoloScreenState extends State<SoloScreen> {
   List<GameModeId> get _games =>
       [for (final g in soloGames) if (g.hasWomensGame || _gender == FootballGender.men) g];
 
+  /// The free solo taster: three hand-picked rounds, free and replayable.
+  Future<void> _playTaster() async {
+    final base = AppScope.read(context).settings.lastConfig();
+    final config = TournamentConfig(
+      teams: [TeamSetup(name: 'You', colorIndex: 0, players: const [])],
+      difficulty: Difficulty.easy,
+      modes: WarmUpCup.solo.games.toSet(),
+      questionsPerRound: 3,
+      answerSeconds: base.answerSeconds,
+      bombLives: 3,
+      rounds: WarmUpCup.solo.games.length,
+      warmUp: true,
+    );
+    await SoloRun(config: config, games: WarmUpCup.solo.games, cup: true).start(context);
+  }
+
   Future<void> _play(List<GameModeId> games, {required bool cup}) async {
     if (!await MatchAccess.allowed(context) || !mounted) return;
     final base = AppScope.read(context).settings.lastConfig();
@@ -140,13 +163,55 @@ class _SoloScreenState extends State<SoloScreen> {
     final settings = AppScope.of(context).settings;
     final d = _difficulty.name;
     final cupBest = settings.soloBest('cup', d);
+    final locked = !AppScope.of(context).fullGame;
     return Scaffold(
       appBar: AppBar(backgroundColor: Palette.pitch, title: Text('SOLO', style: AppText.headline(26))),
       body: PitchBackground(
         child: SafeArea(
           top: false,
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-            // Solo Cup
+            // Before buying: the free taster, three hand-picked rounds.
+            if (locked) ...[
+              _Card(
+                color: Palette.gold,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    const Icon(Icons.card_giftcard_rounded, color: Palette.gold, size: 30),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text('FREE TASTER', style: AppText.headline(30, color: Palette.gold))),
+                  ]),
+                  const SizedBox(height: 4),
+                  const Text('Three quick rounds: Club Connections, Career Path and Pack the Box.',
+                      style: TextStyle(color: Palette.text, fontSize: 15, height: 1.35)),
+                  const SizedBox(height: 12),
+                  BigButton(label: 'Play the free taster', icon: Icons.sports_soccer, onPressed: _playTaster),
+                ]),
+              ),
+              const SizedBox(height: 18),
+            ],
+            // Solo Cup: the headline once bought; before that, one more
+            // locked row so nothing competes with the free taster.
+            if (locked) ...[
+              Text('WITH THE FULL GAME', style: AppText.label(14, color: Palette.yellow)),
+              const SizedBox(height: 8),
+              _Card(
+                color: Palette.yellow.withValues(alpha: 0.6),
+                onTap: () => _play([..._games]..shuffle(), cup: true),
+                child: Row(children: [
+                  const Icon(Icons.emoji_events_rounded, color: Palette.yellow, size: 28),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('SOLO CUP', style: AppText.headline(22, color: Palette.yellow)),
+                      Text('All ${_games.length} games, one round each.', style: const TextStyle(color: Palette.muted, fontSize: 13)),
+                    ]),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.lock_rounded, color: Palette.muted, size: 20),
+                ]),
+              ),
+              const SizedBox(height: 8),
+            ] else
             _Card(
               color: Palette.yellow,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -162,19 +227,22 @@ class _SoloScreenState extends State<SoloScreen> {
                 const SizedBox(height: 12),
                 BigButton(
                   label: 'Play the Solo Cup',
-                  icon: Icons.sports_soccer,
+                  icon: locked ? Icons.lock_rounded : Icons.sports_soccer,
                   onPressed: () => _play([..._games]..shuffle(), cup: true),
                 ),
               ]),
             ),
-            const SizedBox(height: 18),
-            Text('PICK A GAME', style: AppText.label(14, color: Palette.yellow)),
-            const SizedBox(height: 8),
+            if (!locked) ...[
+              const SizedBox(height: 18),
+              Text('PICK A GAME', style: AppText.label(14, color: Palette.yellow)),
+              const SizedBox(height: 8),
+            ],
             for (final g in _games)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: _GameTile(
                   mode: g,
+                  locked: locked,
                   best: settings.soloBest(g.name, d),
                   onTap: () => _play([g], cup: false),
                 ),
@@ -198,11 +266,15 @@ class _SoloScreenState extends State<SoloScreen> {
                           style: TextStyle(color: Palette.muted, fontSize: 13)),
                     ]),
                   ),
-                  if (settings.survivalBest(_gender) > 0)
+                  if (locked)
+                    const Icon(Icons.lock_rounded, color: Palette.muted, size: 20)
+                  else if (settings.survivalBest(_gender) > 0)
                     Text('BEST ${settings.survivalBest(_gender)}', style: AppText.label(14, color: Palette.text)),
                 ]),
               ),
             ),
+            // Difficulty, football and eras don't apply to the fixed taster.
+            if (!locked) ...[
             const SizedBox(height: 14),
             Text('DIFFICULTY', style: AppText.label(14, color: Palette.yellow)),
             const SizedBox(height: 8),
@@ -243,6 +315,7 @@ class _SoloScreenState extends State<SoloScreen> {
                   }),
                 ),
             ]),
+            ],
           ]),
         ),
       ),
@@ -269,9 +342,10 @@ class _Card extends StatelessWidget {
 }
 
 class _GameTile extends StatelessWidget {
-  const _GameTile({required this.mode, required this.best, required this.onTap});
+  const _GameTile({required this.mode, required this.best, required this.onTap, this.locked = false});
   final GameModeId mode;
   final int best;
+  final bool locked;
   final VoidCallback onTap;
 
   @override
@@ -288,7 +362,10 @@ class _GameTile extends StatelessWidget {
             ]),
           ),
           const SizedBox(width: 8),
-          Text(best > 0 ? 'BEST $best' : 'PLAY', style: AppText.label(14, color: Palette.text)),
+          if (locked)
+            const Icon(Icons.lock_rounded, color: Palette.muted, size: 20)
+          else
+            Text(best > 0 ? 'BEST $best' : 'PLAY', style: AppText.label(14, color: Palette.text)),
         ]),
       );
 }
@@ -324,7 +401,13 @@ class SoloRun {
     if (continuing) return _game(i);
     return _SoloIntro(
       mode: mode,
-      step: cup ? 'GAME ${games.indexOf(mode) + 1} OF ${games.length}' : 'SOLO',
+      count: config.questionsPerRound,
+      taster: config.warmUp,
+      step: config.warmUp
+          ? 'FREE TASTER · ROUND ${games.indexOf(mode) + 1} OF ${games.length}'
+          : cup
+              ? 'GAME ${games.indexOf(mode) + 1} OF ${games.length}'
+              : 'SOLO',
       onGo: (context) => Navigator.of(context).pushReplacement(_route(_game(i))),
     );
   }
@@ -356,18 +439,57 @@ class SoloRun {
     );
   }
 
+  /// Screenshots: the results screen for a run with these [scores].
+  @visibleForTesting
+  Widget resultsFor(Map<GameModeId, int> scores) {
+    for (final e in scores.entries) {
+      _scores[e.key] = [e.value];
+    }
+    return _SoloResults(run: this);
+  }
+
   /// Each game's score out of 100 (Pointless: the average of its categories).
   Map<GameModeId, int> get scores => {
         for (final e in _scores.entries) e.key: (e.value.reduce((a, b) => a + b) / e.value.length).round(),
       };
 }
 
+/// The free taster's "with your mates" line for each of its games: what
+/// the party version adds that you can't get alone.
+String? _withMates(GameModeId m) => switch (m) {
+      GameModeId.clubConnections => 'With your mates: first to buzz answers. Get it wrong and they steal it.',
+      GameModeId.careerPath => 'With your mates: buzz the moment you know him. Guess wrong and you’re locked out.',
+      GameModeId.ticTacToe => 'With your mates it’s Noughts & Crosses: take turns, block their lines, steal their squares.',
+      _ => null,
+    };
+
+class _MatesCard extends StatelessWidget {
+  const _MatesCard(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(14)),
+        child: Row(children: [
+          const Icon(Icons.people_alt_rounded, color: Palette.gold),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 16, color: Palette.text))),
+        ]),
+      );
+}
+
 /// Before a solo game: its rules (folded away behind "Rules" once you've
 /// played it alone before), then Kick off.
 class _SoloIntro extends StatefulWidget {
-  const _SoloIntro({required this.mode, required this.step, required this.onGo});
+  const _SoloIntro({required this.mode, required this.step, required this.onGo, this.count = 5, this.taster = false});
   final GameModeId mode;
   final String step;
+  final int count;
+
+  /// The free taster: always the rules, and how it plays with mates.
+  final bool taster;
   final void Function(BuildContext context) onGo;
 
   @override
@@ -377,7 +499,7 @@ class _SoloIntro extends StatefulWidget {
 class _SoloIntroState extends State<_SoloIntro> {
   GameModeId get mode => widget.mode;
   String get _seenKey => 'solo_${mode.name}';
-  late bool _showRules = !AppScope.read(context).settings.rulesSeen(_seenKey);
+  late bool _showRules = widget.taster || !AppScope.read(context).settings.rulesSeen(_seenKey);
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -402,7 +524,7 @@ class _SoloIntroState extends State<_SoloIntro> {
                 Text(mode.tagline, textAlign: TextAlign.center, style: const TextStyle(color: Palette.muted, fontSize: 16)),
                 const SizedBox(height: 20),
                 if (_showRules)
-                  for (final (i, r) in soloRules(mode).indexed)
+                  for (final (i, r) in soloRules(mode, n: widget.count).indexed)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -420,6 +542,10 @@ class _SoloIntroState extends State<_SoloIntro> {
                     icon: const Icon(Icons.menu_book_rounded, color: Palette.yellow),
                     label: Text('RULES', style: AppText.label(16, color: Palette.yellow)),
                   ),
+                if (widget.taster && _withMates(mode) != null) ...[
+                  const SizedBox(height: 8),
+                  _MatesCard(_withMates(mode)!),
+                ],
                 const Spacer(flex: 2),
                 BigButton(
                   label: 'Kick off',
@@ -459,6 +585,7 @@ class _SoloResultsState extends State<_SoloResults> {
     super.initState();
     final s = AppScope.read(context);
     final d = widget.run.config.difficulty.name;
+    if (widget.run.config.warmUp) return; // the free taster keeps no bests
     for (final e in _scores.entries) {
       _oldBests[e.key.name] = s.settings.soloBest(e.key.name, d);
       if (s.settings.recordSolo(e.key.name, d, e.value)) _newBests.add(e.key.name);
@@ -473,6 +600,40 @@ class _SoloResultsState extends State<_SoloResults> {
     }
   }
 
+  /// The free taster's end: no score (it's the same questions every time,
+  /// so a number means nothing) - just the push to play it with mates, on
+  /// one screen, scaled down to fit a small phone rather than scrolling.
+  Widget _tasterEnd(BuildContext context) => Scaffold(
+        body: PitchBackground(
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: Column(children: [
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) => FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(
+                        width: box.maxWidth,
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          Text('THAT’S THE TASTER', style: AppText.label(16, color: Palette.yellow)),
+                          const SizedBox(height: 14),
+                          const SoloTasterEnd(),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text('DONE', style: AppText.label(16, color: Palette.text)),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final run = widget.run;
@@ -483,17 +644,19 @@ class _SoloResultsState extends State<_SoloResults> {
     final key = cup ? 'cup' : single!.key.name;
     final isNew = _newBests.contains(key);
     final oldBest = _oldBests[key] ?? 0;
+    if (run.config.warmUp) return _tasterEnd(context);
     return Scaffold(
       body: PitchBackground(
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.fromLTRB(20, 24, 20, 24), children: [
-            Text(cup ? 'SOLO CUP' : single!.key.soloTitle.toUpperCase(),
+            Text(run.config.warmUp ? 'FREE TASTER' : (cup ? 'SOLO CUP' : single!.key.soloTitle.toUpperCase()),
                 textAlign: TextAlign.center, style: AppText.label(16, color: Palette.yellow)),
             const SizedBox(height: 8),
             Text('$headline', textAlign: TextAlign.center, style: AppText.headline(96, color: Palette.yellow)),
-            Text('OUT OF $max · ${run.config.difficulty.label.toUpperCase()}',
+            Text(run.config.warmUp ? 'OUT OF $max' : 'OUT OF $max · ${run.config.difficulty.label.toUpperCase()}',
                 textAlign: TextAlign.center, style: AppText.label(15, color: Palette.text)),
             const SizedBox(height: 10),
+            if (!run.config.warmUp)
             Center(
               child: isNew
                   ? Container(
@@ -544,4 +707,66 @@ class _SoloResultsState extends State<_SoloResults> {
       ),
     );
   }
+}
+
+/// The end of the free taster: what playing with mates adds, then start a
+/// free game with them now, or send it to the group chat for later.
+class SoloTasterEnd extends StatelessWidget {
+  const SoloTasterEnd();
+
+  static const _message = 'Fancy a game of Quizinho? It\u2019s a football quiz we play on our phones - '
+      'buzzers, steals, bragging rights. Only one of us needs the app: https://quizinho.app';
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Palette.card,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Palette.gold, width: 2),
+          boxShadow: [BoxShadow(color: Palette.gold.withValues(alpha: 0.35), blurRadius: 16)],
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('THINK YOU KNOW BALL?', textAlign: TextAlign.center, style: AppText.headline(30, color: Palette.gold)),
+          const Text('Now prove it against your mates.',
+              textAlign: TextAlign.center, style: TextStyle(color: Palette.text, fontSize: 17, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 12),
+          for (final (icon, head, line) in const [
+            (Icons.touch_app_rounded, 'EVERYONE GETS A BUZZER', 'Your mates join on their phones. No app needed.'),
+            (Icons.swap_horiz_rounded, 'STEAL THE SHOW', 'Beat them to the buzzer. Steal their points.'),
+            (Icons.casino_rounded, 'ANYTHING CAN HAPPEN', 'Wildcards, head-to-head battles and penalty shootouts.'),
+            (Icons.emoji_events_rounded, 'BRAGGING RIGHTS ON THE LINE', 'One tournament. One winner. No excuses.'),
+          ])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Padding(padding: const EdgeInsets.only(top: 2), child: Icon(icon, color: Palette.yellow, size: 24)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(head, style: AppText.headline(18, color: Palette.text)),
+                    Text(line, style: const TextStyle(color: Palette.muted, fontSize: 14, height: 1.3)),
+                  ]),
+                ),
+              ]),
+            ),
+          const SizedBox(height: 10),
+          BigButton(
+            label: 'Play free with mates',
+            icon: Icons.groups_rounded,
+            onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => const SetupScreen())),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              side: const BorderSide(color: Palette.yellow, width: 2),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+            onPressed: () => SharePlus.instance.share(ShareParams(text: _message)),
+            icon: const Icon(Icons.send_rounded, color: Palette.yellow),
+            label: Text('SEND TO THE GROUP CHAT', style: AppText.headline(18, color: Palette.yellow)),
+          ),
+        ]),
+      );
 }

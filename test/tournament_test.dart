@@ -77,29 +77,49 @@ void main() {
     final t = Tournament(config(teams: 3).asWarmUp(), random: Random(7));
     expect(t.totalRounds, 3);
     expect(t.config.difficulty, Difficulty.easy);
-    for (final game in WarmUpCup.games) {
+    for (final game in WarmUpCup.group.games) {
       expect(t.spin(), game);
       t.recordRound(RoundResult.empty(game, t.teamCount));
     }
     expect(t.isFinished, isTrue);
   });
 
-  test('every Warm-Up Cup challenge exists in the bundled data', () async {
+  test('every free challenge (group and solo taster) exists in the bundled data', () async {
     final repo = parseFootballJson(File('assets/db/football.json').readAsStringSync());
-    for (final id in WarmUpCup.connections) {
-      expect((await repo.clubConnectionById(id))?.answerIds.length, greaterThanOrEqualTo(5), reason: id);
+    for (final cup in [WarmUpCup.group, WarmUpCup.solo]) {
+      for (final id in cup.connections) {
+        expect((await repo.clubConnectionById(id))?.answerIds.length, greaterThanOrEqualTo(5), reason: id);
+      }
+      for (final id in cup.careers) {
+        expect(await repo.careerPathById(id), isNotNull, reason: id);
+      }
     }
-    for (final id in WarmUpCup.careers) {
-      expect(await repo.careerPathById(id), isNotNull, reason: id);
+    expect((await repo.biddingCategoryById(WarmUpCup.group.bidding!))?.answerIds.length, greaterThanOrEqualTo(10));
+    // The solo taster's Pack the Box: every square has answers.
+    final all = [...await repo.allClubConnections(), ...await repo.categoryClubPairs()];
+    final grid = WarmUpCup.solo.grid!;
+    for (final r in grid.rows) {
+      for (final c in grid.cols) {
+        final square = all.where((x) => {x.clubA.id, x.clubB.id}.containsAll({r, c}));
+        expect(square.isNotEmpty && square.first.answerIds.length >= 5, isTrue, reason: '$r x $c');
+      }
     }
-    expect((await repo.biddingCategoryById(WarmUpCup.bidding))?.answerIds.length, greaterThanOrEqualTo(10));
+  });
+
+  test('a one-team free tournament is the solo taster', () {
+    final t = Tournament(TournamentConfig(teams: [TeamSetup(name: 'You', colorIndex: 0)], warmUp: true));
+    expect(t.totalRounds, 3);
+    for (final game in WarmUpCup.solo.games) {
+      expect(t.spin(), game);
+      t.recordRound(RoundResult.empty(game, t.teamCount));
+    }
   });
 
   test('Warm-Up Cup questions count as seen, so the full game avoids them', () async {
     final repo = parseFootballJson(File('assets/db/football.json').readAsStringSync());
     final source = ChallengeSource(repo);
-    await source.fixedConnection(WarmUpCup.connections.first);
-    expect(source.history.seen('conn'), contains(WarmUpCup.connections.first));
+    await source.fixedConnection(WarmUpCup.group.connections.first);
+    expect(source.history.seen('conn'), contains(WarmUpCup.group.connections.first));
   });
 
   test('Heads Up holders: random, but everyone goes once before anyone twice', () {
