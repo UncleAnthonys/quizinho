@@ -600,6 +600,40 @@ class _SoloResultsState extends State<_SoloResults> {
     }
   }
 
+  /// The free taster's end: no score (it's the same questions every time,
+  /// so a number means nothing) - just the push to play it with mates, on
+  /// one screen, scaled down to fit a small phone rather than scrolling.
+  Widget _tasterEnd(BuildContext context) => Scaffold(
+        body: PitchBackground(
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: Column(children: [
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) => FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(
+                        width: box.maxWidth,
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          Text('THAT’S THE TASTER', style: AppText.label(16, color: Palette.yellow)),
+                          const SizedBox(height: 14),
+                          const SoloTasterEnd(),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text('DONE', style: AppText.label(16, color: Palette.text)),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final run = widget.run;
@@ -610,6 +644,7 @@ class _SoloResultsState extends State<_SoloResults> {
     final key = cup ? 'cup' : single!.key.name;
     final isNew = _newBests.contains(key);
     final oldBest = _oldBests[key] ?? 0;
+    if (run.config.warmUp) return _tasterEnd(context);
     return Scaffold(
       body: PitchBackground(
         child: SafeArea(
@@ -650,25 +685,7 @@ class _SoloResultsState extends State<_SoloResults> {
                   ]),
                 ),
             ],
-            // The taster's real job: get them playing it with their mates.
-            if (run.config.warmUp) ...[
-              const SizedBox(height: 24),
-              const SoloTasterEnd(),
-            ],
             const SizedBox(height: 24),
-            if (run.config.warmUp)
-              Center(
-                child: TextButton.icon(
-                  onPressed: () {
-                    final nav = Navigator.of(context);
-                    nav.pop();
-                    SoloRun(config: run.config, games: run.games, cup: run.cup).start(nav.context);
-                  },
-                  icon: const Icon(Icons.replay_rounded, color: Palette.text),
-                  label: Text('PLAY THE TASTER AGAIN', style: AppText.label(15, color: Palette.text)),
-                ),
-              )
-            else
             BigButton(
               label: 'Play again',
               icon: Icons.replay_rounded,

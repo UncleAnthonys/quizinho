@@ -357,6 +357,13 @@ void main() {
     await tester.pumpWidget(app(
         run.resultsFor({GameModeId.clubConnections: 74, GameModeId.careerPath: 60, GameModeId.ticTacToe: 81}), 'end'));
     await snap('4_end');
+    // An iPhone SE: still one screen, no scrolling.
+    tester.view.physicalSize = const Size(1125, 2001);
+    await tester.pumpWidget(app(
+        SoloRun(config: run.config, games: run.games, cup: true)
+            .resultsFor({GameModeId.clubConnections: 74, GameModeId.careerPath: 60, GameModeId.ticTacToe: 81}),
+        'end_se'));
+    await snap('5_end_se');
   }, skip: !_shots);
 
   // The paywall on a small, a normal and a big phone: always fits, no scrolling.
