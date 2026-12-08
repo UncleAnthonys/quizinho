@@ -181,6 +181,10 @@ class _JoinScreenState extends State<JoinScreen> {
 @visibleForTesting
 Widget guestGamePreview(GuestRoom room, RoomMember me) => _GuestGame(room: room, me: me);
 
+/// Screenshots: show the "Download the app" box as a phone browser would.
+@visibleForTesting
+set guestAppNudgeForTests(bool on) => _AppNudge.debugShow = on;
+
 /// The game as a joined phone sees it.
 class _GuestGame extends StatefulWidget {
   const _GuestGame({required this.room, required this.me});
@@ -401,6 +405,8 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
           _NextGameIn(from: _holdFrom!),
         ] else if (teaser.isNotEmpty)
           Text('YOUR TEAM’S HAD ITS GUESS', style: AppText.label(13)),
+        // Full time is when they're most into it: the app's pitch here too.
+        if (full && _AppNudge.shows) const _AppNudge(),
         if (full) Text('Thanks for playing!', style: AppText.label(14)),
         if (full) _homeButton(),
       ]),
@@ -1088,7 +1094,10 @@ class _AppNudge extends StatelessWidget {
   const _AppNudge();
 
   static bool get _iPhone => defaultTargetPlatform == TargetPlatform.iOS;
-  static bool get shows => kIsWeb && (_iPhone || defaultTargetPlatform == TargetPlatform.android);
+  /// Screenshots: show it outside a phone browser too.
+  @visibleForTesting
+  static bool debugShow = false;
+  static bool get shows => debugShow || kIsWeb && (_iPhone || defaultTargetPlatform == TargetPlatform.android);
 
   @override
   Widget build(BuildContext context) => Padding(
