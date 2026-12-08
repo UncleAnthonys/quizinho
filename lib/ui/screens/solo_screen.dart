@@ -628,7 +628,11 @@ class _SoloResultsState extends State<_SoloResults> {
     super.initState();
     final s = AppScope.read(context);
     final d = widget.run.config.difficulty.name;
-    if (widget.run.config.warmUp) return; // the free taster keeps no bests
+    if (widget.run.config.warmUp) {
+      // The free solo game keeps no bests - and once played, it's locked.
+      s.settings.markFreeSoloPlayed();
+      return;
+    }
     for (final e in _scores.entries) {
       _oldBests[e.key.name] = s.settings.soloBest(e.key.name, d);
       if (s.settings.recordSolo(e.key.name, d, e.value)) _newBests.add(e.key.name);
