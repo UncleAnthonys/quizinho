@@ -702,20 +702,26 @@ class SoloTasterEnd extends StatelessWidget {
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('THINK YOU KNOW BALL?', textAlign: TextAlign.center, style: AppText.headline(30, color: Palette.gold)),
-          const Text('Prove it against your mates.',
+          const Text('Now prove it against your mates.',
               textAlign: TextAlign.center, style: TextStyle(color: Palette.text, fontSize: 17, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
-          for (final (icon, line) in const [
-            (Icons.touch_app_rounded, 'A buzzer on every phone'),
-            (Icons.swap_horiz_rounded, 'Get it wrong, they steal it'),
-            (Icons.emoji_events_rounded, 'One winner. All the bragging rights.'),
+          for (final (icon, head, line) in const [
+            (Icons.touch_app_rounded, 'EVERYONE GETS A BUZZER', 'Your mates join on their phones. No app needed.'),
+            (Icons.swap_horiz_rounded, 'STEAL THE SHOW', 'Beat them to the buzzer. Steal their points.'),
+            (Icons.casino_rounded, 'ANYTHING CAN HAPPEN', 'Wildcards, head-to-head battles and penalty shootouts.'),
+            (Icons.emoji_events_rounded, 'BRAGGING RIGHTS ON THE LINE', 'One tournament. One winner. No excuses.'),
           ])
             Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(children: [
-                Icon(icon, color: Palette.yellow, size: 22),
-                const SizedBox(width: 10),
-                Expanded(child: Text(line, style: const TextStyle(color: Palette.text, fontSize: 15))),
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Padding(padding: const EdgeInsets.only(top: 2), child: Icon(icon, color: Palette.yellow, size: 24)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(head, style: AppText.headline(18, color: Palette.text)),
+                    Text(line, style: const TextStyle(color: Palette.muted, fontSize: 14, height: 1.3)),
+                  ]),
+                ),
               ]),
             ),
           const SizedBox(height: 10),
