@@ -12,6 +12,7 @@ final ValueNotifier<double> keyboardInset = _watch();
 
 ValueNotifier<double> _watch() {
   final out = ValueNotifier<double>(0);
+  _noAutocorrect();
   try {
     final nav = globalContext['navigator'];
     final vk = nav is JSObject ? nav['virtualKeyboard'] : null;
@@ -76,6 +77,10 @@ void _focusPrimer() {
   final input = _primer ??= (web.document.createElement('input') as web.HTMLInputElement)
     ..type = 'text'
     ..setAttribute('aria-hidden', 'true')
+    ..setAttribute('autocomplete', 'off')
+    ..setAttribute('autocorrect', 'off')
+    ..setAttribute('autocapitalize', 'off')
+    ..spellcheck = false
     ..style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;'
         'font-size:16px;border:0;padding:0;pointer-events:none;';
   if (input.parentNode == null) web.document.body?.append(input);
@@ -92,4 +97,32 @@ void _focusPrimer() {
 bool get keyboardPrimed {
   final at = _primedAt;
   return at != null && DateTime.now().difference(at) < const Duration(seconds: 4);
+}
+
+/// Player names aren't words: an Android keyboard (Gboard) "corrects"
+/// "kasper" to "jasper" on the space bar. It follows the text field's
+/// spellcheck/autocorrect settings, which Flutter's own field doesn't fully
+/// set, so every field gets them as it takes the focus (before the keyboard
+/// reads them).
+void _noAutocorrect() {
+  try {
+    web.document.addEventListener(
+      'focusin',
+      ((web.Event e) {
+        final target = e.target;
+        if (target == null) return;
+        final el = target as web.Element;
+        final tag = el.tagName.toUpperCase();
+        if (tag != 'INPUT' && tag != 'TEXTAREA') return;
+        el
+          ..setAttribute('autocomplete', 'off')
+          ..setAttribute('autocorrect', 'off')
+          ..setAttribute('autocapitalize', 'off')
+          ..setAttribute('spellcheck', 'false');
+      }).toJS,
+      true.toJS,
+    );
+  } catch (e) {
+    debugPrint('Autocorrect not turned off: $e');
+  }
 }
