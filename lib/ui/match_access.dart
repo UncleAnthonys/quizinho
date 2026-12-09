@@ -19,7 +19,7 @@ abstract final class MatchAccess {
       MatchFlow.toWheel(context, Tournament(config));
     } else if (!s.settings.warmUpPlayed) {
       MatchFlow.toWheel(context, Tournament(config.asWarmUp()));
-    } else if (await PaywallScreen.show(context, afterWarmUp: rematch) && context.mounted) {
+    } else if (await PaywallScreen.show(context) && context.mounted) {
       MatchFlow.toWheel(context, Tournament(config));
     }
   }
