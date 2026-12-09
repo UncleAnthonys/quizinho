@@ -1616,6 +1616,23 @@ void main() {
       ..view = teaser('open');
     await shot(tester, 'guest_pundit_line', guestGamePreview(said, me),
         then: () async => said.line.value = {'t': 'Nobody fancies this one, do they?', 'ms': 60000});
+    final saidCc = GuestRoom(MemoryRoomLink(), 'ABCD', 'me')
+      ..teams = [TeamSetup(name: 'Home', colorIndex: 0, players: ['Alex']), TeamSetup(name: 'Away', colorIndex: 1)]
+      ..view = {
+        'kind': 'buzz',
+        'q': '2-1',
+        'phase': 'open',
+        'title': 'CLUB CONNECTIONS',
+        'n': '2/3',
+        'round': '2/6',
+        'teams': _teams,
+        'canBuzz': [0, 1],
+        'question': {'clubs': ['Arsenal', 'Barcelona'], 'clock': 'BUZZ IN'},
+        'left': 22,
+        'total': 30,
+      };
+    await shot(tester, 'guest_pundit_line_cc', guestGamePreview(saidCc, me),
+        then: () async => saidCc.line.value = {'t': 'Home are flying! Three on the bounce.', 'ms': 60000});
     await shot(tester, 'guest_teaser_answering', phone(teaser('answering')));
     answerTyping.value = true;
     await shot(tester, 'guest_teaser_typing', phone(teaser('answering')));

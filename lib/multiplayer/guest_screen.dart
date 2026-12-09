@@ -840,7 +840,7 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
                       padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
                       child: Column(children: [
                         if (qv['halfTime'] == true) Text('HALF-TIME', style: AppText.label(16, color: Palette.gold)),
-                        Text('THE TEASER', style: AppText.headline(44, color: Palette.gold)),
+                        SizedBox(width: double.infinity, child: _titled(Text('THE TEASER', textAlign: TextAlign.center, style: AppText.headline(44, color: Palette.gold)))),
                       ]),
                     ),
                   ),
