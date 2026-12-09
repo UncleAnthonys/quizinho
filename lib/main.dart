@@ -28,7 +28,13 @@ Future<void> main() async {
     final settings = await AppSettings.load();
     final repo = await openFootballRepository();
     final sound = SoundService(settings);
-    await sound.init();
+    // Sounds load alongside, never in the way: in a browser, decoding them can
+    // stall (an older phone, data saver), and the page must still open.
+    if (kIsWeb) {
+      unawaited(sound.init());
+    } else {
+      await sound.init().timeout(const Duration(seconds: 4), onTimeout: () {});
+    }
     final voice = VoiceService(settings);
     // iPhone: build the player-name voice model in the background while
     // people set up teams; it's kept on the phone afterwards.
