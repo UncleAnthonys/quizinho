@@ -131,7 +131,7 @@ class PlayerIndex {
       }
       if (q.length < 4) continue;
       // One slip in a name, two in one long word ("tarkosky" is Tarkowski).
-      final nearSpelling = [...e.keys, ...e.surnames].any((k) => similarity(q, k) >= (k.length >= 8 && !k.contains(' ') ? 0.75 : 0.8));
+      final nearSpelling = e.keys.any((k) => _near(q, k)) || e.surnames.any((k) => _near(q, k));
       final soundsRight = qs.length >= 3 && (e.sounds.contains(qs) || e.surnameSounds.contains(qs));
       // The start of a surname, 5 letters or more ("ibrah", "zidan"), or of a
       // full name once the surname's begun ("zinedine zid"). Enough to show
@@ -142,6 +142,17 @@ class PlayerIndex {
     }
     final out = exact.isNotEmpty ? exact : close;
     return out..sort((a, b) => b.fame.compareTo(a.fame));
+  }
+
+  /// One slip in a name, two in one long word. Names whose lengths are too
+  /// far apart to ever be that close are skipped before the (slow) spelling
+  /// comparison: on a cheap phone's browser, comparing every player on every
+  /// key press made typing lag.
+  static bool _near(String q, String k) {
+    final need = k.length >= 8 && !k.contains(' ') ? 0.75 : 0.8;
+    final longest = q.length > k.length ? q.length : k.length;
+    if (1 - (q.length - k.length).abs() / longest < need) return false;
+    return similarity(q, k) >= need;
   }
 
   /// True when the text is only someone's first name ("thierry").

@@ -225,6 +225,7 @@ class _PlayerPickerState extends State<PlayerPicker> with SingleTickerProviderSt
     answerNudge.removeListener(_onNudge);
     _nudgeTimer?.cancel();
     _partialTimer?.cancel();
+    _typedTimer?.cancel();
     _wiggle.dispose();
     // The box closed (time up, pass, or a wrong pick) after speech that
     // matched nobody: save it with the right answers — usually there's no
@@ -447,16 +448,24 @@ class _PlayerPickerState extends State<PlayerPicker> with SingleTickerProviderSt
       _voiceNote = null;
     }
     // 501-style: nothing shows for a fragment, but once a full surname, full
-    // name or nickname is typed, every player it could mean drops down.
-    final matches = widget.index.matchTyped(q);
-    setState(() {
-      _results = [for (final p in matches.take(5)) PlayerMatch(p, 0)];
-      _typedNote = null;
+    // name or nickname is typed, every player it could mean drops down -
+    // once typing pauses, so the search never holds up the keyboard.
+    _typedTimer?.cancel();
+    _typedTimer = Timer(const Duration(milliseconds: 180), () {
+      if (!mounted) return;
+      final matches = widget.index.matchTyped(q);
+      setState(() {
+        _results = [for (final p in matches.take(5)) PlayerMatch(p, 0)];
+        _typedNote = null;
+      });
     });
   }
 
+  Timer? _typedTimer;
+
   /// Enter / Go: judge the full answer.
   void _submitTyped() {
+    _typedTimer?.cancel();
     final text = _controller.text.trim();
     if (text.isEmpty) return;
     final matches = widget.index.matchTyped(text);
