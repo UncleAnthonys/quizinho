@@ -69,9 +69,9 @@ final _shots = Platform.environment['SHOTS'] == '1';
 const _stores = [
   (dir: '', size: Size(1080, 1920), dpr: 3.0, screen: Size(390, 844)),
   (dir: 'iphone/', size: Size(1206, 2622), dpr: 1206 / 440, screen: Size(390, 844)),
-  // iPad: the app as it really looks there - the phone layout scaled up to fill
-  // an upright iPad (560 wide, see PhoneFrame in main.dart).
-  (dir: 'ipad/', size: Size(2048, 2732), dpr: 2.0, screen: Size(560, 747)),
+  // iPad (13-inch, on its side - the only way the app runs there): an
+  // 11-inch iPad's screen, laid out by PhoneFrame as the app really does.
+  (dir: 'ipad/', size: Size(2752, 2064), dpr: 2.0, screen: Size(1180, 820)),
 ];
 
 Future<void> _loadFonts() async {
@@ -1297,7 +1297,10 @@ void main() {
                             size: phone,
                             child: MediaQuery(
                               data: MediaQuery.of(context).copyWith(size: phone, padding: EdgeInsets.zero, viewPadding: EdgeInsets.zero),
-                              child: wrap ? Scaffold(body: PitchBackground(child: SafeArea(child: screen))) : screen,
+                              child: Builder(builder: (_) {
+                                final inner = wrap ? Scaffold(body: PitchBackground(child: SafeArea(child: screen))) : screen;
+                                return store.dir == 'ipad/' ? PhoneFrame(child: inner) : inner;
+                              }),
                             ),
                           ),
                         ),
