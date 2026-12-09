@@ -252,6 +252,15 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
   }
 
   @override
+  void didUpdateWidget(_GuestGame old) {
+    super.didUpdateWidget(old);
+    if (old.room != widget.room) {
+      old.room.line.removeListener(_said);
+      widget.room.line.addListener(_said);
+    }
+  }
+
+  @override
   void dispose() {
     widget.room.line.removeListener(_said);
     _lineTimer?.cancel();
