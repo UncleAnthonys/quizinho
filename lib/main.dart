@@ -98,7 +98,8 @@ class _QuizinhoAppState extends State<QuizinhoApp> {
           // A phone that scanned the QR code (…?join=ABCD) goes straight to joining.
           home: demoMode
               ? const DemoStart()
-              : (_joinCode == null ? const HomeScreen() : JoinScreen(code: _joinCode)),
+              // The website is only for joining a friend's game: no hosting there.
+              : (_joinCode == null ? (kIsWeb ? const JoinScreen() : const HomeScreen()) : JoinScreen(code: _joinCode)),
         ),
       );
 }

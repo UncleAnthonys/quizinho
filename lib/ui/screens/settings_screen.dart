@@ -7,7 +7,6 @@ import '../../core/theme.dart';
 import '../widgets/common.dart';
 import '../how_to_play.dart';
 import 'paywall_screen.dart';
-import 'voice_test_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -41,24 +40,11 @@ class SettingsScreen extends StatelessWidget {
               value: s.settings.commentaryOn,
               onChanged: (v) => s.settings.commentaryOn = v,
             ),
-            ListTile(
-              leading: const Icon(Icons.volume_up_rounded, color: Palette.yellow),
-              title: const Text('Test sounds'),
-              subtitle: const Text('Plays the whistle'),
-              onTap: s.sound.test,
-            ),
             SwitchListTile(
               title: const Text('Voice answers'),
               subtitle: const Text('Say the player’s name after buzzing. You can always type instead.'),
               value: s.settings.voiceOn,
               onChanged: (v) => s.settings.voiceOn = v,
-            ),
-            ListTile(
-              leading: const Icon(Icons.record_voice_over, color: Palette.yellow),
-              title: const Text('Voice test'),
-              subtitle: const Text('Say tricky names and see what the phone hears'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const VoiceTestScreen())),
             ),
             SwitchListTile(
               title: const Text('Haptics'),
@@ -68,17 +54,17 @@ class SettingsScreen extends StatelessWidget {
             if (Purchases.enabled) if (s.purchases case final p?)
               ListenableBuilder(
                 listenable: p,
-                builder: (context, _) => Column(children: [
+                // Once bought, nothing to show here.
+                builder: (context, _) => p.unlocked ? const SizedBox.shrink() : Column(children: [
                   const Divider(color: Palette.line, height: 32),
                   ListTile(
-                    leading: Icon(p.unlocked ? Icons.verified_rounded : Icons.lock_open_rounded, color: Palette.yellow),
-                    title: Text(p.unlocked ? 'Full game unlocked' : 'Unlock the full game'),
-                    subtitle: Text(p.unlocked ? 'Thanks for supporting Quizinho!' : '${p.price} one-off. No subscription, no ads.'),
-                    trailing: p.unlocked ? null : const Icon(Icons.chevron_right),
-                    onTap: p.unlocked ? null : () => PaywallScreen.show(context),
+                    leading: const Icon(Icons.lock_open_rounded, color: Palette.yellow),
+                    title: const Text('Unlock the full game'),
+                    subtitle: Text('${p.price} one-off. No subscription, no ads.'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => PaywallScreen.show(context),
                   ),
-                  if (!p.unlocked)
-                    ListTile(
+                  ListTile(
                       leading: const Icon(Icons.restore_rounded, color: Palette.muted),
                       title: const Text('Restore purchase'),
                       subtitle: p.error != null ? Text(p.error!) : (p.busy ? const Text('Checking…') : null),
