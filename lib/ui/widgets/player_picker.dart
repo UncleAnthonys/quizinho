@@ -451,9 +451,12 @@ class _PlayerPickerState extends State<PlayerPicker> with SingleTickerProviderSt
     // name or nickname is typed, every player it could mean drops down -
     // once typing pauses, so the search never holds up the keyboard.
     _typedTimer?.cancel();
-    _typedTimer = Timer(const Duration(milliseconds: 180), () {
-      if (!mounted) return;
-      final matches = widget.index.matchTyped(q);
+    final search = ++_search;
+    _typedTimer = Timer(const Duration(milliseconds: 150), () async {
+      // A slice at a time, so a key pressed meanwhile is never held up; a
+      // newer key press makes this search stale and it stops.
+      final matches = await widget.index.matchTypedInSlices(q, () => !mounted || search != _search);
+      if (matches == null || !mounted || search != _search) return;
       setState(() {
         _results = [for (final p in matches.take(5)) PlayerMatch(p, 0)];
         _typedNote = null;
@@ -462,10 +465,12 @@ class _PlayerPickerState extends State<PlayerPicker> with SingleTickerProviderSt
   }
 
   Timer? _typedTimer;
+  int _search = 0;
 
   /// Enter / Go: judge the full answer.
   void _submitTyped() {
     _typedTimer?.cancel();
+    _search++;
     final text = _controller.text.trim();
     if (text.isEmpty) return;
     final matches = widget.index.matchTyped(text);

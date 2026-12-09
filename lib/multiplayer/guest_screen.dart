@@ -206,9 +206,41 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
   String? _clockFrom;
   String? _buzzedOn;
 
+  /// The pundit's line from the main phone, shown where the game's title is
+  /// (as on the main phone) for as long as the main phone shows it.
+  final ValueNotifier<String?> _line = ValueNotifier(null);
+  Timer? _lineTimer;
+
+  void _said() {
+    final m = widget.room.line.value;
+    final t = m?['t'];
+    if (t is! String || t.isEmpty) return;
+    _lineTimer?.cancel();
+    _line.value = t;
+    _lineTimer = Timer(Duration(milliseconds: (m?['ms'] as num?)?.toInt() ?? 2600), () => _line.value = null);
+  }
+
+  /// A game's title row, with the pundit's line over it when there is one.
+  Widget _titled(Widget row) => ValueListenableBuilder<String?>(
+        valueListenable: _line,
+        builder: (context, text, _) => CommentaryBanner(text: text, child: row),
+      );
+
+  /// Under the scores, as on the main phone: the game's title (where the
+  /// pundit's lines show).
+  Widget _titleRow(Map<String, Object?> v) {
+    final title = '${v['title'] ?? ''}';
+    if (title.isEmpty) return const SizedBox.shrink();
+    return _titled(Padding(
+      padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
+      child: Align(alignment: Alignment.centerLeft, child: Text(title, style: AppText.label(15, color: Palette.yellow))),
+    ));
+  }
+
   @override
   void initState() {
     super.initState();
+    widget.room.line.addListener(_said);
     // Straight after picking a name (a tap), so Chrome may start fetching its
     // on-device speech pack now rather than at the first buzz.
     if (kIsWeb) unawaited(HintedSpeech.ready());
@@ -220,7 +252,19 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
   }
 
   @override
+  void didUpdateWidget(_GuestGame old) {
+    super.didUpdateWidget(old);
+    if (old.room != widget.room) {
+      old.room.line.removeListener(_said);
+      widget.room.line.addListener(_said);
+    }
+  }
+
+  @override
   void dispose() {
+    widget.room.line.removeListener(_said);
+    _lineTimer?.cancel();
+    _line.dispose();
     _ticker.dispose();
     _left.dispose();
     super.dispose();
@@ -284,10 +328,7 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
             child: const SizedBox.shrink(),
           ),
           Expanded(
-            child: Stack(children: [
-              Positioned.fill(child: body()),
-              Positioned(top: 4, left: 0, right: 0, child: _PhoneLine(line: widget.room.line)),
-            ]),
+            child: body(),
           ),
         ]),
       ),
@@ -387,7 +428,13 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
       child: Column(children: [
-        if (full) FullTimeHeader(data: v) else RoundTableHeader(data: v),
+        if (full)
+          FullTimeHeader(data: v)
+        else
+          ValueListenableBuilder<String?>(
+            valueListenable: _line,
+            builder: (context, line, _) => RoundTableHeader(data: v, commentary: line),
+          ),
         Expanded(child: ListView(children: matchTableRows(v))),
         if (asked['teaser'] is String)
           Padding(
@@ -802,7 +849,7 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
                       padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
                       child: Column(children: [
                         if (qv['halfTime'] == true) Text('HALF-TIME', style: AppText.label(16, color: Palette.gold)),
-                        Text('THE TEASER', style: AppText.headline(44, color: Palette.gold)),
+                        SizedBox(width: double.infinity, child: _titled(Text('THE TEASER', textAlign: TextAlign.center, style: AppText.headline(44, color: Palette.gold)))),
                       ]),
                     ),
                   ),
@@ -832,14 +879,14 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
         hidden: iAnswer && answerTyping.value,
         child: _scores(v['teams'], round: '${v['round'] ?? ''}', highlight: (answering['team'] as num?)?.toInt()),
       ),
-      Padding(
+      _titled(Padding(
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
         child: Row(children: [
           Text('${v['title'] ?? ''}', style: AppText.label(15, color: Palette.yellow)),
           const SizedBox(width: 8),
           if ('${v['n'] ?? ''}'.isNotEmpty) Text('Q ${v['n']}', style: AppText.label(15)),
         ]),
-      ),
+      )),
       // Above the answer box, compact while answering — like the host, so
       // it stays in view over the keyboard.
       question,
@@ -895,8 +942,10 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
     final whoColour =
         whoTeam != null && whoTeam < teamsV.length ? (asMap(teamsV[whoTeam])['color'] as num?)?.toInt() ?? 0 : colour;
     final board = asMap(v['board']);
-    final scores = _scores(v['teams'],
-        round: '${v['round'] ?? ''}', highlight: whoTeam, extra: [for (final e in asList(v['extra'])) '$e']);
+    final scores = Column(mainAxisSize: MainAxisSize.min, children: [
+      _scores(v['teams'], round: '${v['round'] ?? ''}', highlight: whoTeam, extra: [for (final e in asList(v['extra'])) '$e']),
+      _titleRow(v),
+    ]);
 
     Widget clock() => ValueListenableBuilder<double>(
           valueListenable: _left,
@@ -934,13 +983,16 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
     switch (v['game']) {
       case 'pens':
         final tap = asList(asMap(board['kick'])['options']).isNotEmpty;
-        return ShootoutLayout(
+        return ValueListenableBuilder<String?>(
+          valueListenable: _line,
+          builder: (context, line, _) => ShootoutLayout(
+          commentary: line,
           data: board,
           typing: answerTyping.value && stage == 'answer',
           clock: v['left'] != null ? clock() : null,
           answerBox: board['phase'] == 'kicking' ? (tap ? (mine ? null : answerBox()) : clockAndBox()) : null,
           onChoose: mine && stage == 'choose' ? (i) => widget.room.answer(q, 'choice:$i') : null,
-        );
+        ));
       case 'xi':
         final seconds = (board['seconds'] as num?)?.toDouble() ?? 1;
         return ValueListenableBuilder<double>(
@@ -1177,46 +1229,3 @@ class _NextGameInState extends State<_NextGameIn> {
         );
 }
 
-/// The pundit's line from the main phone, over the top of the screen for as
-/// long as the main phone shows it.
-class _PhoneLine extends StatefulWidget {
-  const _PhoneLine({required this.line});
-  final ValueNotifier<Map<String, Object?>?> line;
-
-  @override
-  State<_PhoneLine> createState() => _PhoneLineState();
-}
-
-class _PhoneLineState extends State<_PhoneLine> {
-  String? _text;
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.line.addListener(_said);
-  }
-
-  void _said() {
-    final m = widget.line.value;
-    final t = m?['t'];
-    if (t is! String || t.isEmpty) return;
-    _timer?.cancel();
-    setState(() => _text = t);
-    _timer = Timer(Duration(milliseconds: (m?['ms'] as num?)?.toInt() ?? 2600), () {
-      if (mounted) setState(() => _text = null);
-    });
-  }
-
-  @override
-  void dispose() {
-    widget.line.removeListener(_said);
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-        child: CommentaryBanner(text: _text, child: const SizedBox(height: 40, width: double.infinity)),
-      );
-}

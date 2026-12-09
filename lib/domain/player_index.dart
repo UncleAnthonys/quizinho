@@ -125,23 +125,51 @@ class PlayerIndex {
     final exact = <Player>[];
     final close = <Player>[];
     for (final e in _entries) {
-      if (e.keys.contains(q) || e.surnames.contains(q)) {
-        exact.add(e.player);
-        continue;
-      }
-      if (q.length < 4) continue;
-      // One slip in a name, two in one long word ("tarkosky" is Tarkowski).
-      final nearSpelling = e.keys.any((k) => _near(q, k)) || e.surnames.any((k) => _near(q, k));
-      final soundsRight = qs.length >= 3 && (e.sounds.contains(qs) || e.surnameSounds.contains(qs));
-      // The start of a surname, 5 letters or more ("ibrah", "zidan"), or of a
-      // full name once the surname's begun ("zinedine zid"). Enough to show
-      // you know him, too much to fish with. First names alone never count.
-      final started = q.length >= 5 &&
-          (e.surnames.any((k) => k.startsWith(q)) || (q.contains(' ') && e.keys.any((k) => k.startsWith(q))));
-      if (nearSpelling || soundsRight || started) close.add(e.player);
+      _sort(e, q, qs, exact, close);
     }
+    return _result(exact, close);
+  }
+
+  /// The same as [matchTyped], a slice at a time, giving the phone a breath
+  /// between slices so typing never waits on it (a cheap phone's browser).
+  /// [stale] is checked between slices: true = a newer search started, stop.
+  Future<List<Player>?> matchTypedInSlices(String text, bool Function() stale) async {
+    final q = normaliseName(text);
+    if (q.length < 2) return const [];
+    final qs = soundKey(q);
+    final exact = <Player>[];
+    final close = <Player>[];
+    for (var i = 0; i < _entries.length; i++) {
+      if (i % 2000 == 0 && i > 0) {
+        await Future<void>.delayed(Duration.zero);
+        if (stale()) return null;
+      }
+      _sort(_entries[i], q, qs, exact, close);
+    }
+    return _result(exact, close);
+  }
+
+  static List<Player> _result(List<Player> exact, List<Player> close) {
     final out = exact.isNotEmpty ? exact : close;
     return out..sort((a, b) => b.fame.compareTo(a.fame));
+  }
+
+  /// One player against what's typed: an exact name, or close to it.
+  void _sort(_Entry e, String q, String qs, List<Player> exact, List<Player> close) {
+    if (e.keys.contains(q) || e.surnames.contains(q)) {
+      exact.add(e.player);
+      return;
+    }
+    if (q.length < 4) return;
+    // One slip in a name, two in one long word ("tarkosky" is Tarkowski).
+    final nearSpelling = e.keys.any((k) => _near(q, k)) || e.surnames.any((k) => _near(q, k));
+    final soundsRight = qs.length >= 3 && (e.sounds.contains(qs) || e.surnameSounds.contains(qs));
+    // The start of a surname, 5 letters or more ("ibrah", "zidan"), or of a
+    // full name once the surname's begun ("zinedine zid"). Enough to show
+    // you know him, too much to fish with. First names alone never count.
+    final started = q.length >= 5 &&
+        (e.surnames.any((k) => k.startsWith(q)) || (q.contains(' ') && e.keys.any((k) => k.startsWith(q))));
+    if (nearSpelling || soundsRight || started) close.add(e.player);
   }
 
   /// One slip in a name, two in one long word. Names whose lengths are too
