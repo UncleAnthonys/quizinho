@@ -495,7 +495,7 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
     s.haptic(HapticStrength.heavy);
     // Your own buzzer: this phone's team sound and a buzz in the hand, so
     // you know it went in (only this phone - no echo round the room).
-    final teams = widget.room.teams;
+    final teams = widget.room.teams ?? const <TeamSetup>[];
     s.sound.play(Sfx.buzzFor(widget.me.team < teams.length ? teams[widget.me.team].colorIndex : 0));
     vibrate(60);
     goFullScreen();
