@@ -126,3 +126,28 @@ void _noAutocorrect() {
     debugPrint('Autocorrect not turned off: $e');
   }
 }
+
+bool get _android => web.window.navigator.userAgent.contains('Android');
+
+/// A joined Android phone takes the whole screen - no address bar, no
+/// navigation bar - from a tap (browsers only allow it then). iPhone Safari
+/// can't, so it's Android only. If they leave full screen, the next tap
+/// (picking their name, a buzz) brings it back.
+void goFullScreen() {
+  try {
+    if (!_android || web.document.fullscreenElement != null) return;
+    final page = web.document.documentElement;
+    if (page == null) return;
+    // Refused (an old browser, a setting): stay as it is.
+    unawaited(page.requestFullscreen().toDart.then((_) {}, onError: (Object _) {}));
+  } catch (e) {
+    debugPrint('Full screen not available: $e');
+  }
+}
+
+/// A short buzz of the phone (Android browsers; iPhone Safari has none).
+void vibrate(int ms) {
+  try {
+    if (_android) web.window.navigator.vibrate(ms.toJS);
+  } catch (_) {}
+}

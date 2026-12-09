@@ -73,8 +73,15 @@ mixin GameScreenSupport<W extends StatefulWidget> on State<W>, TickerProviderSta
   /// fewer left gets its own line). [matchStart]: no rounds played yet (the
   /// match's first right answer gets its own line). [correctLine]: this
   /// screen's own line for a right answer. [line]: this screen's own line, whatever happened.
+  /// [buzzColour]: the colour of the team that buzzed - its own buzzer sound.
   void handleEvent(int serial, GameEvent? event,
-      {String? miss, PunditMoment? moment, double? clock, bool matchStart = false, String? correctLine, String? line}) {
+      {String? miss,
+      PunditMoment? moment,
+      double? clock,
+      bool matchStart = false,
+      String? correctLine,
+      String? line,
+      int? buzzColour}) {
     final clockBefore = _clockSeen;
     _clockSeen = clock;
     if (event == null || serial == _seenSerial) return;
@@ -84,7 +91,7 @@ mixin GameScreenSupport<W extends StatefulWidget> on State<W>, TickerProviderSta
     // view - and a time-out is plain from the clock: no message.)
     switch (event) {
       case GameEvent.buzz:
-        s.sound.play(Sfx.buzzIn);
+        s.sound.play(buzzColour == null ? Sfx.buzzIn : Sfx.buzzFor(buzzColour));
         s.haptic(HapticStrength.heavy);
       case GameEvent.correct || GameEvent.steal || GameEvent.deepCut:
         s.sound.play(Sfx.correct);
