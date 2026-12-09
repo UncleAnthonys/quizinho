@@ -1610,6 +1610,12 @@ void main() {
           'total': phase == 'answering' ? 15 : 90,
         };
     await shot(tester, 'guest_teaser', phone(teaser('open')));
+    // The pundit's line from the main phone: over the game's title, as there.
+    final said = GuestRoom(MemoryRoomLink(), 'ABCD', 'me')
+      ..teams = [TeamSetup(name: 'Home', colorIndex: 0, players: ['Alex']), TeamSetup(name: 'Away', colorIndex: 1)]
+      ..view = teaser('open');
+    await shot(tester, 'guest_pundit_line', guestGamePreview(said, me),
+        then: () async => said.line.value = {'t': 'Nobody fancies this one, do they?', 'ms': 60000});
     await shot(tester, 'guest_teaser_answering', phone(teaser('answering')));
     answerTyping.value = true;
     await shot(tester, 'guest_teaser_typing', phone(teaser('answering')));
