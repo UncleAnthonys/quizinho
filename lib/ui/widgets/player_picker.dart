@@ -449,10 +449,11 @@ class _PlayerPickerState extends State<PlayerPicker> with SingleTickerProviderSt
     }
     // 501-style: nothing shows for a fragment, but once a full surname, full
     // name or nickname is typed, every player it could mean drops down -
-    // once typing pauses, so the search never holds up the keyboard.
+    // worked out as you type, a slice at a time, so it never holds up the keyboard.
     _typedTimer?.cancel();
     final search = ++_search;
-    _typedTimer = Timer(const Duration(milliseconds: 150), () async {
+    // A moment's grace so a burst of keys is one search, not one each.
+    _typedTimer = Timer(const Duration(milliseconds: 40), () async {
       // A slice at a time, so a key pressed meanwhile is never held up; a
       // newer key press makes this search stale and it stops.
       final matches = await widget.index.matchTypedInSlices(q, () => !mounted || search != _search);

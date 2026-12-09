@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../data/models.dart';
 import 'text_normaliser.dart';
 
@@ -122,10 +124,11 @@ class PlayerIndex {
     final q = normaliseName(text);
     if (q.length < 2) return const [];
     final qs = soundKey(q);
+    final qb = _bagOf(q);
     final exact = <Player>[];
     final close = <Player>[];
     for (final e in _entries) {
-      _sort(e, q, qs, exact, close);
+      _sort(e, q, qs, qb, exact, close);
     }
     return _result(exact, close);
   }
@@ -137,14 +140,15 @@ class PlayerIndex {
     final q = normaliseName(text);
     if (q.length < 2) return const [];
     final qs = soundKey(q);
+    final qb = _bagOf(q);
     final exact = <Player>[];
     final close = <Player>[];
     for (var i = 0; i < _entries.length; i++) {
-      if (i % 2000 == 0 && i > 0) {
+      if (i % 4000 == 0 && i > 0) {
         await Future<void>.delayed(Duration.zero);
         if (stale()) return null;
       }
-      _sort(_entries[i], q, qs, exact, close);
+      _sort(_entries[i], q, qs, qb, exact, close);
     }
     return _result(exact, close);
   }
@@ -155,14 +159,14 @@ class PlayerIndex {
   }
 
   /// One player against what's typed: an exact name, or close to it.
-  void _sort(_Entry e, String q, String qs, List<Player> exact, List<Player> close) {
+  void _sort(_Entry e, String q, String qs, Uint8List qb, List<Player> exact, List<Player> close) {
     if (e.keys.contains(q) || e.surnames.contains(q)) {
       exact.add(e.player);
       return;
     }
     if (q.length < 4) return;
     // One slip in a name, two in one long word ("tarkosky" is Tarkowski).
-    final nearSpelling = e.keys.any((k) => _near(q, k)) || e.surnames.any((k) => _near(q, k));
+    final nearSpelling = e.keys.any((k) => _near(q, qb, k)) || e.surnames.any((k) => _near(q, qb, k));
     final soundsRight = qs.length >= 3 && (e.sounds.contains(qs) || e.surnameSounds.contains(qs));
     // The start of a surname, 5 letters or more ("ibrah", "zidan"), or of a
     // full name once the surname's begun ("zinedine zid"). Enough to show
@@ -176,11 +180,38 @@ class PlayerIndex {
   /// far apart to ever be that close are skipped before the (slow) spelling
   /// comparison: on a cheap phone's browser, comparing every player on every
   /// key press made typing lag.
-  static bool _near(String q, String k) {
+  ///
+  /// Then a letter count: the spelling gap is at least how many letters one
+  /// has that the other hasn't, so names far off on that are skipped too.
+  /// Neither changes which names count, only how fast they're found.
+  static bool _near(String q, Uint8List qb, String k) {
     final need = k.length >= 8 && !k.contains(' ') ? 0.75 : 0.8;
     final longest = q.length > k.length ? q.length : k.length;
     if (1 - (q.length - k.length).abs() / longest < need) return false;
+    final allowed = ((1 - need) * longest + 1e-6).floor();
+    final kb = _bags[k] ??= _bagOf(k);
+    var extra = 0, missing = 0;
+    for (var i = 0; i < 27; i++) {
+      final d = qb[i] - kb[i];
+      if (d > 0) {
+        extra += d;
+      } else {
+        missing -= d;
+      }
+    }
+    if ((extra > missing ? extra : missing) > allowed) return false;
     return similarity(q, k) >= need;
+  }
+
+  /// Letter counts (a-z, then everything else) for [_near].
+  static final Map<String, Uint8List> _bags = {};
+  static Uint8List _bagOf(String s) {
+    final b = Uint8List(27);
+    for (final c in s.codeUnits) {
+      final i = c - 97;
+      b[i >= 0 && i < 26 ? i : 26]++;
+    }
+    return b;
   }
 
   /// True when the text is only someone's first name ("thierry").
