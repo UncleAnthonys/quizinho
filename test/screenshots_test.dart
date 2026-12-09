@@ -1615,7 +1615,10 @@ void main() {
       ..teams = [TeamSetup(name: 'Home', colorIndex: 0, players: ['Alex']), TeamSetup(name: 'Away', colorIndex: 1)]
       ..view = teaser('open');
     await shot(tester, 'guest_pundit_line', guestGamePreview(said, me),
-        then: () async => said.line.value = {'t': 'Nobody fancies this one, do they?', 'ms': 60000});
+        then: () async {
+          said.line.value = {'t': 'Nobody fancies this one, do they?', 'ms': 60000};
+          await tester.pump(); // the fade-in starts on this frame
+        });
     final saidCc = GuestRoom(MemoryRoomLink(), 'ABCD', 'me')
       ..teams = [TeamSetup(name: 'Home', colorIndex: 0, players: ['Alex']), TeamSetup(name: 'Away', colorIndex: 1)]
       ..view = {
@@ -1632,7 +1635,10 @@ void main() {
         'total': 30,
       };
     await shot(tester, 'guest_pundit_line_cc', guestGamePreview(saidCc, me),
-        then: () async => saidCc.line.value = {'t': 'Home are flying! Three on the bounce.', 'ms': 60000});
+        then: () async {
+          saidCc.line.value = {'t': 'Home are flying! Three on the bounce.', 'ms': 60000};
+          await tester.pump(); // the fade-in starts on this frame
+        });
     await shot(tester, 'guest_teaser_answering', phone(teaser('answering')));
     answerTyping.value = true;
     await shot(tester, 'guest_teaser_typing', phone(teaser('answering')));
