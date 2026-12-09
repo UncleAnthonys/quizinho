@@ -97,9 +97,6 @@ class SoundService {
     }
   }
 
-  /// Settings → Test sounds: the whistle.
-  void test() => play(Sfx.whistle);
-
   /// Told about every sound played (the demo video adds them back in later).
   static void Function(String asset, double volume)? onPlay;
 
