@@ -72,7 +72,8 @@ class _CareerPathScreenState extends State<CareerPathScreen>
           miss: c.lastMiss,
           moment: punditMoment(c, faceOff: _faces.current != null),
           clock: c.secondsLeft,
-          matchStart: t.rounds.isEmpty);
+          matchStart: t.rounds.isEmpty,
+          buzzColour: c.answeringTeam == null ? null : t.config.teams[c.answeringTeam!].colorIndex);
       if (mounted) setState(() {});
     });
     final room = roomFor(t);

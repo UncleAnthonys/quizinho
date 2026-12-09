@@ -68,7 +68,8 @@ class _ClubConnectionsScreenState extends State<ClubConnectionsScreen>
           miss: c.lastMiss,
           moment: punditMoment(c, faceOff: _faces.current != null),
           clock: c.secondsLeft,
-          matchStart: t.rounds.isEmpty);
+          matchStart: t.rounds.isEmpty,
+          buzzColour: c.answeringTeam == null ? null : t.config.teams[c.answeringTeam!].colorIndex);
       if (c.questionIndex != _lastQuestion) {
         _lastQuestion = c.questionIndex;
         _showAll = false;

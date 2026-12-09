@@ -151,6 +151,7 @@ class _HatTrickScreenState extends State<HatTrickScreen>
           miss: c.lastMiss,
           clock: c.secondsLeft,
           matchStart: t.rounds.isEmpty,
+          buzzColour: c.answeringTeam == null ? null : t.config.teams[c.answeringTeam!].colorIndex,
           line: switch (e) {
             GameEvent.deepCut => _pick(_hatTrickLines),
             GameEvent.correct when pick?.hits == 2 => _pick(_twoLines),

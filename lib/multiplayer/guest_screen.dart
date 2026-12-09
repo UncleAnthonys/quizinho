@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart' show Ticker;
 import '../core/app_links.dart';
 import '../core/app_services.dart';
 import '../core/hinted_speech.dart';
+import '../core/sound_service.dart';
 import '../core/web_keyboard.dart';
 import '../core/theme.dart';
 import '../data/models.dart';
@@ -168,6 +169,7 @@ class _JoinScreenState extends State<JoinScreen> {
                       ? null
                       : (_) {
                           if (kIsWeb) unawaited(HintedSpeech.primeMic());
+                          goFullScreen();
                           room.claim(i, n);
                         },
                 ),
@@ -489,7 +491,14 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
   }
 
   void _buzzIn(String q) {
-    AppScope.of(context).haptic(HapticStrength.heavy);
+    final s = AppScope.of(context);
+    s.haptic(HapticStrength.heavy);
+    // Your own buzzer: this phone's team sound and a buzz in the hand, so
+    // you know it went in (only this phone - no echo round the room).
+    final teams = widget.room.teams ?? const <TeamSetup>[];
+    s.sound.play(Sfx.buzzFor(widget.me.team < teams.length ? teams[widget.me.team].colorIndex : 0));
+    vibrate(60);
+    goFullScreen();
     // A player who types: the keyboard comes up with the buzz, so
     // it's already there when the answer box appears.
     if (_types) primeKeyboard();

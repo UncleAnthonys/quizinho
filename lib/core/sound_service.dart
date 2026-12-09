@@ -22,10 +22,21 @@ enum Sfx {
   reveal('reveal'),
   fanfare('fanfare'),
   kick('kick'),
-  ooh('ooh');
+  ooh('ooh'),
+  // Each team colour's own buzzer, so the room hears who got in first.
+  buzzTeam0('buzz_team0'),
+  buzzTeam1('buzz_team1'),
+  buzzTeam2('buzz_team2'),
+  buzzTeam3('buzz_team3'),
+  buzzTeam4('buzz_team4'),
+  buzzTeam5('buzz_team5');
 
   const Sfx(this.file);
   final String file;
+
+  /// The buzzer for a team colour (Palette.teams order).
+  static Sfx buzzFor(int colorIndex) =>
+      const [buzzTeam0, buzzTeam1, buzzTeam2, buzzTeam3, buzzTeam4, buzzTeam5][colorIndex % 6];
   String get asset => 'sounds/$file.wav';
 }
 
