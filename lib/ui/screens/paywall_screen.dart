@@ -10,19 +10,18 @@ import '../../core/theme.dart';
 import '../widgets/common.dart';
 
 /// The one-off unlock. Pops with true once the full game is unlocked, false
-/// if dismissed. [afterWarmUp] = shown on "Rematch" after the free cup.
+/// if dismissed.
 class PaywallScreen extends StatefulWidget {
   /// Screenshots only: draw the website's version.
   @visibleForTesting
   static bool webLook = false;
 
-  const PaywallScreen({super.key, this.afterWarmUp = false});
-  final bool afterWarmUp;
+  const PaywallScreen({super.key});
 
   /// Shows the paywall; true if the full game is unlocked afterwards.
-  static Future<bool> show(BuildContext context, {bool afterWarmUp = false}) async {
+  static Future<bool> show(BuildContext context) async {
     final unlocked = await Navigator.of(context)
-        .push<bool>(MaterialPageRoute(builder: (_) => PaywallScreen(afterWarmUp: afterWarmUp), fullscreenDialog: true));
+        .push<bool>(MaterialPageRoute(builder: (_) => const PaywallScreen(), fullscreenDialog: true));
     return unlocked ?? false;
   }
 
@@ -97,14 +96,6 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text('UNLOCK THE FULL GAME', style: AppText.headline(44, color: Palette.yellow)),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          widget.afterWarmUp || AppScope.of(context).settings.warmUpPlayed
-                              ? 'The mini tournament was just the beginning.'
-                              : 'Try the free mini tournament first - or unlock everything now.',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: Palette.text, fontSize: 17, height: 1.4),
                         ),
                         const Spacer(),
                         const _Perk(Icons.all_inclusive_rounded, 'Unlimited tournaments', 'Same mates, new questions every time'),
