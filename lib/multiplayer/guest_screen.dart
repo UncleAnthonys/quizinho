@@ -711,7 +711,7 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
               padding: const EdgeInsets.fromLTRB(28, 16, 28, 28),
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 160, maxHeight: 240),
+                  constraints: const BoxConstraints(minHeight: 160, maxHeight: 400),
                   child: SizedBox(width: double.infinity, height: double.infinity, child: buzzer),
                 ),
               ),
