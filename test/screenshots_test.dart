@@ -1639,6 +1639,42 @@ void main() {
           saidCc.line.value = {'t': 'Home are flying! Three on the bounce.', 'ms': 60000};
           await tester.pump(); // the fade-in starts on this frame
         });
+    // A turn game: its title once (not the room's title row on top of it).
+    await shot(
+        tester,
+        'guest_turn_xi',
+        phone({
+          'kind': 'turn',
+          'game': 'xi',
+          'q': 'xi-1',
+          'stage': 'answer',
+          'title': 'STARTING XI BOMB · 20s',
+          'round': '2/6',
+          'teams': _teams,
+          'who': {'device': 'other', 'name': 'Sam', 'team': 1},
+          'left': 12,
+          'total': 20,
+          'board': {
+            'phase': 'ticking',
+            'target': 'Leicester City',
+            'match': 'Chelsea v Leicester City · 0-1 · 2021',
+            'title': "FA Cup Final 2021 - Tielemans' screamer",
+            'lineup': [
+              for (final pos in ['GK', 'CB', 'CB', 'CB', 'RWB', 'CM', 'CM', 'LWB', 'AM', 'ST', 'ST']) {'p': pos, 'n': 'Player', 'i': 'x'}
+            ],
+            'named': <String, Object?>{},
+            'colours': [0, 1],
+            'team': 1,
+            'teamName': 'Away',
+            'who': 'Sam',
+            'seconds': 20,
+            'lost': 'Away',
+            'out': false,
+            'complete': false,
+            'bonus': <Object?>[],
+            'bonusPts': 0,
+          },
+        }));
     await shot(tester, 'guest_teaser_answering', phone(teaser('answering')));
     answerTyping.value = true;
     await shot(tester, 'guest_teaser_typing', phone(teaser('answering')));

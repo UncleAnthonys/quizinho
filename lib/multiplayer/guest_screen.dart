@@ -957,10 +957,13 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
     final whoColour =
         whoTeam != null && whoTeam < teamsV.length ? (asMap(teamsV[whoTeam])['color'] as num?)?.toInt() ?? 0 : colour;
     final board = asMap(v['board']);
-    final scores = Column(mainAxisSize: MainAxisSize.min, children: [
-      _scores(v['teams'], round: '${v['round'] ?? ''}', highlight: whoTeam, extra: [for (final e in asList(v['extra'])) '$e']),
-      _titleRow(v),
-    ]);
+    // Most games draw their own title (with the pundit's line over it, as on
+    // the main phone); Top 10 has none, so it gets the title row here.
+    final scores =
+        _scores(v['teams'], round: '${v['round'] ?? ''}', highlight: whoTeam, extra: [for (final e in asList(v['extra'])) '$e']);
+    final titledScores = Column(mainAxisSize: MainAxisSize.min, children: [scores, _titleRow(v)]);
+    Widget said(Widget Function(String? line) build) =>
+        ValueListenableBuilder<String?>(valueListenable: _line, builder: (context, line, _) => build(line));
 
     Widget clock() => ValueListenableBuilder<double>(
           valueListenable: _left,
@@ -1012,7 +1015,8 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
         final seconds = (board['seconds'] as num?)?.toDouble() ?? 1;
         return ValueListenableBuilder<double>(
           valueListenable: _left,
-          builder: (context, left, _) => XiLayout(
+          builder: (context, left, _) => said((line) => XiLayout(
+            commentary: line,
             data: board,
             typing: answerTyping.value && board['phase'] == 'ticking',
             scores: scores,
@@ -1020,7 +1024,7 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
             startLabel: 'STARTING…',
             passing: false,
             answerBox: answerBox(),
-          ),
+          )),
         );
       case 'ttt':
         final choosing = stage == 'choose';
@@ -1065,21 +1069,22 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
             // Typing: the scores make way, so the suggestions show above the keyboard.
             Collapse(hidden: folded, child: scores),
             Expanded(
-              child: TttLayout(
+              child: said((line) => TttLayout(
+                commentary: line,
                 // At the end, each square shows how many answers it had.
                 data: board['missed'] != null ? {...board, 'counts': board['totals']} : board,
                 typing: folded,
                 bottom: bottom,
                 onTap: mine && choosing ? (i) => widget.room.answer(q, 'choice:$i') : null,
                 onReveal: board['missed'] == null ? null : (i) => _squareAnswers(board, i),
-              ),
+              )),
             ),
           ]),
         );
       case 'top10':
         return Column(children: [
           // Typing: the scores make way, so the suggestions show above the keyboard.
-          Collapse(hidden: answerTyping.value && stage == 'answer', child: scores),
+          Collapse(hidden: answerTyping.value && stage == 'answer', child: titledScores),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
@@ -1100,20 +1105,21 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
         return Column(children: [
           // Typing: the scores make way, so the suggestions show above the keyboard.
           Collapse(hidden: answerTyping.value && stage == 'answer', child: scores),
-          Expanded(child: PtLayout(data: board, typing: answerTyping.value, answerBox: clockAndBox())),
+          Expanded(child: said((line) => PtLayout(commentary: line, data: board, typing: answerTyping.value, answerBox: clockAndBox()))),
         ]);
       case 'co':
         return Column(children: [
           // Typing: the scores make way, so the suggestions show above the keyboard.
           Collapse(hidden: answerTyping.value && stage == 'answer', child: scores),
-          Expanded(child: CoLayout(data: board, typing: answerTyping.value, answerBox: clockAndBox())),
+          Expanded(child: said((line) => CoLayout(commentary: line, data: board, typing: answerTyping.value, answerBox: clockAndBox()))),
         ]);
       case 'bid':
         final phase = '${board['phase']}';
         return Column(children: [
           if (phase == 'bidding' || phase == 'finished') Collapse(hidden: answerTyping.value && stage == 'answer', child: scores),
           Expanded(
-            child: BidLayout(
+            child: said((line) => BidLayout(
+              commentary: line,
               data: board,
               controls: mine && stage == 'bid'
                   ? BidControls(
@@ -1126,7 +1132,7 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
                       ? const SizedBox.shrink()
                       : OnTheirPhone(name: whoName, what: 'is deciding'),
               answerBox: clockAndBox(),
-            ),
+            )),
           ),
         ]);
     }
