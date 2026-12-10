@@ -692,7 +692,8 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
             onBuzz: () => _buzzIn(q),
           );
       // The teaser: a smaller buzzer under the question, like the main
-      // phone's team buttons. Other games: it fills the rest of the screen.
+      // phone's team buttons. Other games: a big buzzer in the space below,
+      // with room around it (not wall to wall).
       action = teaser
           ? Padding(
               padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
@@ -707,8 +708,13 @@ class _GuestGameState extends State<_GuestGame> with SingleTickerProviderStateMi
               ]),
             )
           : Padding(
-              padding: const EdgeInsets.all(12),
-              child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 180), child: buzzer),
+              padding: const EdgeInsets.fromLTRB(28, 16, 28, 28),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 160, maxHeight: 400),
+                  child: SizedBox(width: double.infinity, height: double.infinity, child: buzzer),
+                ),
+              ),
             );
     } else if (phase == 'ready') {
       action = _status(faceOff.isEmpty ? 'GET READY…' : 'FACE-OFF: ${faceOff.values.join(' v ')}\nGet ready…');
