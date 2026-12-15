@@ -436,6 +436,19 @@ void main() {
       );
     }
 
+    // The free kick: the goal stays a goal's shape on a wide screen.
+    Widget freeKick(int games) => FreeKickMirror(key: UniqueKey(), scores: _scores(), data: {
+          'kind': 'freekick',
+          'n': 1,
+          'wall': [
+            for (final m in GameModeId.values)
+              if (m.playable && m != GameModeId.wildcard) m.name,
+          ].take(games).toList(),
+          'phase': 'ready',
+          'curl': 1,
+          'round': '1/3',
+          'teams': _teams,
+        });
     final answering = ClubConnectionsController(teamCount: 2, questions: [arsenalBarca()]);
     for (final (name, screen, then) in <(String, Widget, void Function()?)>[
       ('home', const HomeScreen(), null),
@@ -443,6 +456,8 @@ void main() {
       ('buzz', buzz(2, ClubConnectionsController(teamCount: 2, questions: [arsenalBarca()])), null),
       ('buzz_4_teams', buzz(4, ClubConnectionsController(teamCount: 4, questions: [arsenalBarca()])), null),
       ('answering', buzz(2, answering..buzz(0)), null),
+      ('freekick_3', freeKick(3), null),
+      ('freekick_all', freeKick(99), null),
     ]) {
       await tester.pumpWidget(AppScope(
         services: services,

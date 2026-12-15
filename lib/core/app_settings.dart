@@ -86,6 +86,10 @@ class AppSettings extends ChangeNotifier {
   bool get warmUpPlayed => _prefs.getBool('warmUpPlayed') ?? false;
   void markWarmUpPlayed() => _setBool('warmUpPlayed', true);
 
+  /// We've asked for an App Store / Play rating (once, after a paid game).
+  bool get reviewAsked => _prefs.getBool('reviewAsked') ?? false;
+  void markReviewAsked() => _setBool('reviewAsked', true);
+
   /// The free solo game has been played to the end (it's the same questions
   /// every time, so once is enough - after that Solo is locked).
   bool get freeSoloPlayed => _prefs.getBool('freeSoloPlayed') ?? false;

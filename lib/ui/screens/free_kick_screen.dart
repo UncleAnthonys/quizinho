@@ -455,7 +455,9 @@ class _FreeKickPainter extends CustomPainter {
     // Fall away from where the shot came from.
     final dir = tgt == null ? 1.0 : (px(tgt) >= spot.dx ? 1.0 : -1.0);
 
-    _goal(canvas, w, h);
+    // The goal is a goal's shape, a bit wider than the wall - not the whole
+    // width of a sideways tablet.
+    _goal(canvas, w, h, min(w * 0.84, max(h * 0.75, slot * (n + 1))));
 
     // Everyone hops as the ball is struck — properly high for the low shot.
     double hop() {
@@ -498,8 +500,8 @@ class _FreeKickPainter extends CustomPainter {
     _takerFigure(canvas, t, w, h, going);
   }
 
-  void _goal(Canvas canvas, double w, double h) {
-    final l = w * 0.08, r = w * 0.92, top = h * 0.05, bottom = h * 0.36;
+  void _goal(Canvas canvas, double w, double h, double goalW) {
+    final l = (w - goalW) / 2, r = (w + goalW) / 2, top = h * 0.05, bottom = h * 0.36;
     final net = Paint()
       ..color = Colors.white.withValues(alpha: 0.16)
       ..strokeWidth = 1;
