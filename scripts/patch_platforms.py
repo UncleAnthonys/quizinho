@@ -97,7 +97,37 @@ def patch_android() -> None:
     s = s.replace('            android:screenOrientation="portrait"\n', '')
     manifest.write_text(s, encoding="utf-8")
     print("patched", manifest.relative_to(ROOT))
+    patch_android_activity()
     patch_android_signing()
+
+
+# Edge to edge on every Android version, not just 15+ (where it's forced):
+# drawn behind the status and navigation bars, as on iPhone, with the game's
+# own safe areas keeping everything clear of them. enableEdgeToEdge() is what
+# Play's "Edge-to-edge may not display for all users" check asks for; it needs
+# a ComponentActivity, hence FlutterFragmentActivity.
+MAIN_ACTIVITY = '''package com.littlefortstudios.quizinho
+
+import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
+import io.flutter.embedding.android.FlutterFragmentActivity
+
+class MainActivity : FlutterFragmentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+    }
+}
+'''
+
+
+def patch_android_activity() -> None:
+    found = list((ROOT / "android" / "app" / "src" / "main").rglob("MainActivity.kt"))
+    if len(found) != 1:
+        print(f"expected one MainActivity.kt, found {len(found)}; skipping")
+        return
+    found[0].write_text(MAIN_ACTIVITY, encoding="utf-8")
+    print("patched", found[0].relative_to(ROOT))
 
 
 # Release builds signed with the Play upload key when Codemagic provides it
