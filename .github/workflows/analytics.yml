@@ -1,0 +1,58 @@
+# The stats dashboard (quizinho.app/stats): every hour, reads the anonymous
+# usage events the apps send (ev/, unreadable to the public), adds them up
+# with scripts/analytics_report.py and writes the result to stats/<key>,
+# which only someone with the key can read.
+#   Needs two repository secrets: FIREBASE_DB_SECRET and STATS_KEY (the
+#   dashboard's key - any long random string; never printed here, as this
+#   repository's logs are public).
+#   mode "smoke": checks the database rules (app events accepted, bad ones
+#   and public reads refused) without touching the stats.
+name: Stats dashboard
+
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: update or smoke
+        default: update
+
+concurrency: analytics
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rules check
+        if: inputs.mode == 'smoke'
+        run: |
+          U=https://quizinho-8022c-default-rtdb.europe-west1.firebasedatabase.app
+          ok=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$U/ev.json" -d '{"i":"smoketest0000000","e":"smoke","s":"smoke","t":{".sv":"timestamp"}}')
+          bad=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$U/ev.json" -d '{"i":"smoketest0000000","e":"smoke","s":"smoke","t":{".sv":"timestamp"},"x":1}')
+          read=$(curl -s -o /dev/null -w '%{http_code}' "$U/ev.json")
+          list=$(curl -s -o /dev/null -w '%{http_code}' "$U/stats.json")
+          echo "good event: $ok (want 200) | bad event: $bad (want 401) | public read of events: $read (want 401) | list stats: $list (want 401)"
+          [ "$ok" = 200 ] && [ "$bad" = 401 ] && [ "$read" = 401 ] && [ "$list" = 401 ]
+      - name: Update the dashboard
+        if: inputs.mode != 'smoke'
+        env:
+          SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+          KEY: ${{ secrets.STATS_KEY }}
+        run: |
+          if [ -z "$SECRET" ] || [ -z "$KEY" ]; then echo "::warning::Add the FIREBASE_DB_SECRET and STATS_KEY repository secrets"; exit 0; fi
+          python3 - <<'PY'
+          import json, os, subprocess, urllib.parse, urllib.request
+          U = "https://quizinho-8022c-default-rtdb.europe-west1.firebasedatabase.app"
+          AUTH = urllib.parse.quote(os.environ["SECRET"])
+          KEY = urllib.parse.quote(os.environ["KEY"], safe="")
+          with urllib.request.urlopen(f"{U}/ev.json?auth={AUTH}") as r:
+              open("/tmp/events.json", "wb").write(r.read())
+          stats = subprocess.run(["python3", "scripts/analytics_report.py", "/tmp/events.json"],
+                                 check=True, capture_output=True, text=True).stdout
+          req = urllib.request.Request(f"{U}/stats/{KEY}.json?auth={AUTH}", data=stats.encode(), method="PUT")
+          urllib.request.urlopen(req).read()
+          s = json.loads(stats)
+          print(f"::notice title=Stats updated::{s['events']} events, {s['summary']['app_installs']} app installs, {s['summary']['purchases']} purchases")
+          PY
