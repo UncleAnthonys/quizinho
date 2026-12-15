@@ -44,6 +44,11 @@ def mode_name(m):
     return MODES.get(m, m or "?")
 
 
+def stage_name(at):
+    at = at or "?"
+    return "after " + mode_name(at[6:]) if at.startswith("after ") else MODES.get(at, at)
+
+
 def kind(p):
     if p.get("solo"):
         return "free solo" if p.get("free") else "solo"
@@ -65,7 +70,7 @@ def visit_end_label(ev):
     if e == "match_end":
         return f"Finished a {kind(p)}"
     if e == "match_abandon":
-        return f"Abandoned a match ({p.get('at') or '?'})"
+        return f"Abandoned a match ({stage_name(p.get('at'))})"
     if e == "paywall":
         return f"Looking at the paywall – {PAYWALL_FROM.get(p.get('from'), p.get('from'))}"
     if e == "paywall_close":
@@ -193,12 +198,7 @@ def build(raw, now_ms):
     abandons = collections.Counter()
     for v in events:
         if v["e"] == "match_abandon":
-            at = (v.get("p") or {}).get("at") or "?"
-            if at.startswith("after "):
-                at = "after " + mode_name(at[6:])
-            else:
-                at = MODES.get(at, at)
-            abandons[at] += 1
+            abandons[stage_name((v.get("p") or {}).get("at"))] += 1
 
     # Games.
     g = collections.defaultdict(lambda: collections.Counter())
