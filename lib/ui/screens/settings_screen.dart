@@ -19,7 +19,7 @@ class SettingsScreen extends StatelessWidget {
       body: PitchBackground(
         child: ListenableBuilder(
           listenable: s.settings,
-          builder: (context, _) => ListView(padding: const EdgeInsets.all(16), children: [
+          builder: (context, _) => ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom), children: [
             ListTile(
               leading: const Icon(Icons.menu_book_rounded, color: Palette.yellow),
               title: const Text('How to play'),

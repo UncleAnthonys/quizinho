@@ -690,6 +690,24 @@ void main() {
             ]),
           )),
     );
+    // Pack the Box (solo), finished without filling it: squares, not lines.
+    await shot(
+      tester,
+      'box_finished',
+      column(
+          _scores(extra: const ['6 ▢']),
+          TttLayout(
+            data: {
+              ...ttt('finished'),
+              'owner': [0, 0, -1, 0, 0, -1, 0, -1, 0],
+              'claimed': ['Thierry Henry', 'Ashley Cole', '', 'Cesc Fàbregas', 'Ángel Di María', '', 'Paul Pogba', '', 'Gerard Piqué'],
+              'colours': [0],
+              'solo': true,
+              'squares': [6],
+            },
+            bottom: const SizedBox(),
+          )),
+    );
   }, skip: !_shots);
 
   // A wrong answer: the question card shakes red with the name crossed out.

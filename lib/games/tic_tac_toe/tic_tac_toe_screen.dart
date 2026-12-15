@@ -503,6 +503,12 @@ class TttLayout extends StatefulWidget {
   State<TttLayout> createState() => _TttLayoutState();
 }
 
+/// How many squares the solo player has packed.
+int _soloSquares(Map<String, Object?> data) {
+  final squares = data['squares'];
+  return squares is List && squares.isNotEmpty ? (squares.first as num).toInt() : 0;
+}
+
 class _TttLayoutState extends State<TttLayout> {
   // One scroll view for good: re-creating it (it used to be keyed on typing)
   // rebuilt the answer box as the keyboard opened, so it lost focus and the
@@ -549,7 +555,12 @@ class _TttLayoutState extends State<TttLayout> {
     final banner = phase == 'finished'
         ? Center(
             child: Text(
-              data['winner'] != null ? '${'${data['winner']}'.toUpperCase()} GET THREE IN A ROW!' : 'NO LINE - SQUARES DECIDE IT',
+              data['solo'] == true
+                  // Pack the Box (solo) is about filling the box, not lines.
+                  ? (_soloSquares(data) == 9 ? 'BOX PACKED - ALL 9 SQUARES!' : '${_soloSquares(data)} OF 9 SQUARES PACKED')
+                  : data['winner'] != null
+                      ? '${'${data['winner']}'.toUpperCase()} GET THREE IN A ROW!'
+                      : 'NO LINE - SQUARES DECIDE IT',
               textAlign: TextAlign.center,
               style: AppText.headline(26, color: Palette.yellow),
             ),
