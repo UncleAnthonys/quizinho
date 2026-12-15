@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:in_app_review/in_app_review.dart';
 
 import '../../core/app_services.dart';
 import '../../core/sound_service.dart';
@@ -42,6 +44,22 @@ class _WinnerScreenState extends State<WinnerScreen> with SingleTickerProviderSt
       s.sound.play(Sfx.cheer);
       s.haptic(HapticStrength.heavy);
       setState(() => _line = s.settings.commentaryOn ? s.commentary.winner(draw: widget.tournament.champions.length > 1) : '');
+      _askForReview(s);
+    });
+  }
+
+  /// Once, after the first full tournament someone has paid for (never the
+  /// free one, which ends at the paywall): a happy moment to ask for a rating.
+  /// Apple and Google decide whether the prompt actually shows.
+  void _askForReview(AppServices s) {
+    if (kIsWeb || widget.tournament.config.warmUp || !s.fullGame || s.settings.reviewAsked) return;
+    s.settings.markReviewAsked();
+    Timer(const Duration(seconds: 4), () async {
+      if (!mounted) return;
+      final review = InAppReview.instance;
+      try {
+        if (await review.isAvailable()) await review.requestReview();
+      } catch (_) {}
     });
   }
 
