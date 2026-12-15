@@ -695,7 +695,7 @@ void main() {
       tester,
       'box_finished',
       column(
-          _scores(extra: const ['6 ▢']),
+          _scores(extra: const ['6 ▢', '']),
           TttLayout(
             data: {
               ...ttt('finished'),
