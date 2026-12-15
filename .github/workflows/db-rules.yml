@@ -1,6 +1,7 @@
 # The rooms database's security rules, and The Comeback's Keeper Up stats.
 #   show:   print the live rules
-#   apply:  add the keeperUp node (write-once, validated, unreadable to the public)
+#   apply:  add the keeperUp and ev nodes (write-once, validated, unreadable to the
+#           public) and stats/<key> (readable with the key)
 #   report: how often Keeper Up is got, by question type and question
 name: Database rules & Keeper Up stats
 
@@ -49,6 +50,23 @@ jobs:
                       "$other": {".validate": False},
                   },
               }
+              # Usage events (lib/core/analytics.dart): apps add, nobody reads.
+              rules["rules"]["ev"] = {
+                  ".read": False,
+                  "$id": {
+                      ".write": "!data.exists()",
+                      ".validate": "newData.hasChildren(['i', 'e', 's', 't'])",
+                      "i": {".validate": "newData.isString() && newData.val().length <= 24"},
+                      "e": {".validate": "newData.isString() && newData.val().length <= 32"},
+                      "s": {".validate": "newData.isString() && newData.val().length <= 12"},
+                      "t": {".validate": "newData.isNumber() && newData.val() <= now"},
+                      "p": {".validate": "newData.hasChildren()", "$k": {".validate": "(newData.isString() && newData.val().length <= 40) || newData.isNumber() || newData.isBoolean()"}},
+                      "$other": {".validate": False},
+                  },
+              }
+              # The dashboard's numbers (written by the stats job): readable
+              # only by whoever knows the key, never listable.
+              rules["rules"]["stats"] = {".read": False, "$key": {".read": True}}
               call(".settings/rules", "PUT", json.dumps(rules, indent=2))
               print(call(".settings/rules"))
           elif mode == "report":
