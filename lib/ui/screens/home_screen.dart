@@ -79,7 +79,7 @@ class HomeScreen extends StatelessWidget {
                 icon: locked && !warmUp ? Icons.lock_rounded : Icons.groups_rounded,
                 height: 72,
                 onPressed: () async {
-                  if (locked && !warmUp && !await PaywallScreen.show(context)) return;
+                  if (locked && !warmUp && !await PaywallScreen.show(context, from: 'home_tournament')) return;
                   if (!context.mounted) return;
                   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SetupScreen()));
                 },
@@ -107,7 +107,7 @@ class HomeScreen extends StatelessWidget {
                   label: Text(locked && !soloUsed ? 'TRY SOLO' : 'PLAY SOLO', style: AppText.headline(18)),
                   onPressed: () async {
                     if (locked && !soloUsed) return SoloScreen.playFree(context);
-                    if (locked && !await PaywallScreen.show(context)) return;
+                    if (locked && !await PaywallScreen.show(context, from: 'home_solo')) return;
                     if (!context.mounted) return;
                     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SoloScreen()));
                   },

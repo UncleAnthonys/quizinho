@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
+import '../../core/analytics.dart';
 import '../../core/app_links.dart';
 import '../../core/app_services.dart';
 import '../../core/purchases.dart';
@@ -19,9 +20,12 @@ class PaywallScreen extends StatefulWidget {
   const PaywallScreen({super.key});
 
   /// Shows the paywall; true if the full game is unlocked afterwards.
-  static Future<bool> show(BuildContext context) async {
+  /// [from]: what opened it, for the stats (e.g. 'tournament', 'solo').
+  static Future<bool> show(BuildContext context, {required String from}) async {
+    Analytics.log('paywall', {'from': from});
     final unlocked = await Navigator.of(context)
         .push<bool>(MaterialPageRoute(builder: (_) => const PaywallScreen(), fullscreenDialog: true));
+    Analytics.log('paywall_close', {'from': from, 'bought': unlocked ?? false});
     return unlocked ?? false;
   }
 
@@ -150,9 +154,15 @@ class _PaywallScreenState extends State<PaywallScreen> {
         const Text('Get the Quizinho app to unlock the full game for £2.99 - with better voice recognition, and it remembers every question you’ve had.',
             textAlign: TextAlign.center, style: TextStyle(color: Palette.text, fontSize: 15, height: 1.3)),
         const SizedBox(height: 10),
-        BigButton(label: 'App Store', icon: Icons.apple, onPressed: () => openLink(appStoreListing)),
+        BigButton(label: 'App Store', icon: Icons.apple, onPressed: () {
+          Analytics.log('store_link', {'store': 'apple', 'from': 'paywall'});
+          openLink(appStoreListing);
+        }),
         const SizedBox(height: 8),
-        BigButton(label: 'Google Play', icon: Icons.shop_rounded, onPressed: () => openLink(playStoreListing)),
+        BigButton(label: 'Google Play', icon: Icons.shop_rounded, onPressed: () {
+          Analytics.log('store_link', {'store': 'google', 'from': 'paywall'});
+          openLink(playStoreListing);
+        }),
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
           child: Text('NOT NOW', style: AppText.label(14)),

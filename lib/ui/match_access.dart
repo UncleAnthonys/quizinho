@@ -19,12 +19,12 @@ abstract final class MatchAccess {
       MatchFlow.toWheel(context, Tournament(config));
     } else if (!s.settings.warmUpPlayed) {
       MatchFlow.toWheel(context, Tournament(config.asWarmUp()));
-    } else if (await PaywallScreen.show(context) && context.mounted) {
+    } else if (await PaywallScreen.show(context, from: rematch ? 'rematch' : 'tournament') && context.mounted) {
       MatchFlow.toWheel(context, Tournament(config));
     }
   }
 
   /// For screens outside a match (Solo Survival): true if they may open it.
   static Future<bool> allowed(BuildContext context) async =>
-      AppScope.read(context).fullGame || await PaywallScreen.show(context);
+      AppScope.read(context).fullGame || await PaywallScreen.show(context, from: 'solo');
 }

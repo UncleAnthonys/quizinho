@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/analytics.dart';
 import '../core/app_services.dart';
 import '../core/theme.dart';
 import '../data/teasers.dart';
@@ -116,9 +117,26 @@ abstract final class MatchFlow {
     }
   }
 
+  /// Where the match is, for the stats when it's abandoned.
+  static String _stage = '';
+
+  static Map<String, Object?> _match(Tournament t) =>
+      {'free': t.config.warmUp, 'round': t.roundNumber, 'of': t.totalRounds};
+
   static void toWheel(BuildContext context, Tournament t) {
     final services = AppScope.read(context);
-    if (t.rounds.isEmpty) _pickTeaser(services, t);
+    if (t.rounds.isEmpty) {
+      _pickTeaser(services, t);
+      Analytics.log('match_start', {
+        'free': t.config.warmUp,
+        'teams': t.teamCount,
+        'rounds': t.totalRounds,
+        'level': t.config.difficulty.name,
+        'phones': services.room != null,
+        'voice': services.settings.voiceOn,
+      });
+    }
+    _stage = 'free kick';
     _save(services, t);
     // (The free kick shows itself on joined phones.)
     Navigator.of(context).pushReplacement(_route(_Guard(child: FreeKickScreen(tournament: t))));
@@ -135,10 +153,14 @@ abstract final class MatchFlow {
     final nav = Navigator.of(context);
     final services = AppScope.read(context);
     final room = services.room;
+    Analytics.log('game_start', {..._match(t), 'mode': mode.name});
+    _stage = mode.name;
     final round = RoundContext(
       tournament: t,
       multiplier: multiplier,
       onComplete: (result) {
+        Analytics.log('game_end', {..._match(t), 'mode': mode.name});
+        _stage = 'after ${mode.name}';
         t.recordRound(result, multiplier: multiplier);
         _save(services, t);
         room?.showTable(MatchTable.round(t));
@@ -153,6 +175,7 @@ abstract final class MatchFlow {
   /// Half-time: the teaser, full screen.
   static void toHalfTime(BuildContext context, Tournament t) {
     t.teaser?.halfTimeDone = true;
+    _stage = 'half time';
     _save(AppScope.read(context), t);
     Navigator.of(context).pushReplacement(_route(_Guard(child: TeaserHalfTimeScreen(tournament: t))));
   }
@@ -160,12 +183,15 @@ abstract final class MatchFlow {
   /// Full time, level at the top: penalties, or leave it as a draw.
   static void toPenalties(BuildContext context, Tournament t) {
     final nav = Navigator.of(context);
+    _stage = 'penalties';
     nav.pushReplacement(_route(_Guard(
       child: Builder(builder: (context) => ShootoutScreen(tournament: t, onDone: () => toWinner(context, t))),
     )));
   }
 
   static void toWinner(BuildContext context, Tournament t) {
+    Analytics.log('match_end', {'free': t.config.warmUp, 'rounds': t.rounds.length, 'teams': t.teamCount});
+    _stage = '';
     AppScope.read(context).settings.clearMatch();
     AppScope.read(context).room?.showTable(MatchTable.fullTime(t));
     Navigator.of(context).pushReplacement(_route(WinnerScreen(tournament: t)));
@@ -220,6 +246,7 @@ class _Guard extends StatelessWidget {
             ),
           );
           if (quit == true) {
+            Analytics.log('match_abandon', {'at': MatchFlow._stage});
             if (context.mounted) AppScope.read(context).settings.clearMatch();
             nav.popUntil((r) => r.isFirst);
           }

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
 
+import '../core/analytics.dart';
 import '../core/app_links.dart';
 import '../core/app_services.dart';
 import '../core/hinted_speech.dart';
@@ -61,6 +62,7 @@ class _JoinScreenState extends State<JoinScreen> {
     final link = s.roomLink;
     if (link == null || normaliseRoomCode(code).length != 4) return;
     final room = GuestRoom(link, code, s.settings.deviceId, history: s.settings.history)..start();
+    Analytics.log('guest_join', {'via': widget.code != null ? 'link' : 'code'});
     setState(() => _room = room);
   }
 
@@ -1181,7 +1183,12 @@ class _AppNudge extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
             // Not a link until the app's out (appStoreUrl set at launch).
-            onTap: appStoreUrl == null ? null : () => openLink(_iPhone ? appStoreUrl! : playStoreListing),
+            onTap: appStoreUrl == null
+                ? null
+                : () {
+                    Analytics.log('store_link', {'store': _iPhone ? 'apple' : 'google', 'from': 'joined phone'});
+                    openLink(_iPhone ? appStoreUrl! : playStoreListing);
+                  },
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(

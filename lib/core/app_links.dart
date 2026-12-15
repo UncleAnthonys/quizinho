@@ -6,7 +6,7 @@ export 'open_link_stub.dart' if (dart.library.js_interop) 'open_link_web.dart';
 ///
 /// AT LAUNCH: set this to appStoreListing. It makes the "Download the app"
 /// line on phones that joined in a browser a link (guest_screen.dart, _AppNudge).
-const String? appStoreUrl = null;
+const String? appStoreUrl = appStoreListing;
 
 /// The store pages the website's paywall sends people to (only seen after
 /// the free mini tournament, once the app's out).
