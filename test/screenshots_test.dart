@@ -436,19 +436,13 @@ void main() {
       );
     }
 
-    // The free kick: the goal stays a goal's shape on a wide screen.
-    Widget freeKick(int games) => FreeKickMirror(key: UniqueKey(), scores: _scores(), data: {
-          'kind': 'freekick',
-          'n': 1,
-          'wall': [
-            for (final m in GameModeId.values)
-              if (m.playable && m != GameModeId.wildcard) m.name,
-          ].take(games).toList(),
-          'phase': 'ready',
-          'curl': 1,
-          'round': '1/3',
-          'teams': _teams,
-        });
+    // The free kick (main screen): the goal stays a goal's shape on a wide screen.
+    Widget freeKick(int games) => FreeKickScreen(
+        key: UniqueKey(),
+        tournament: Tournament(TournamentConfig(
+          teams: [TeamSetup(name: 'Home', colorIndex: 0, players: const []), TeamSetup(name: 'Away', colorIndex: 1, players: const [])],
+          modes: games < 5 ? {GameModeId.clubConnections, GameModeId.careerPath, GameModeId.biddingWar} : null,
+        )));
     final answering = ClubConnectionsController(teamCount: 2, questions: [arsenalBarca()]);
     for (final (name, screen, then) in <(String, Widget, void Function()?)>[
       ('home', const HomeScreen(), null),
