@@ -49,6 +49,15 @@ jobs:
           KEY = urllib.parse.quote(os.environ["KEY"], safe="")
           with urllib.request.urlopen(f"{U}/ev.json?auth={AUTH}") as r:
               open("/tmp/events.json", "wb").write(r.read())
+          # Keep events at most 2 years (as the privacy policy says).
+          import time
+          cutoff = (time.time() - 730 * 86400) * 1000
+          events = json.load(open("/tmp/events.json")) or {}
+          old = {k: None for k, v in events.items() if not isinstance(v, dict) or v.get("t", 0) < cutoff}
+          if old:
+              req = urllib.request.Request(f"{U}/ev.json?auth={AUTH}", data=json.dumps(old).encode(), method="PATCH")
+              urllib.request.urlopen(req).read()
+              print(f"deleted {len(old)} events over 2 years old")
           stats = subprocess.run(["python3", "scripts/analytics_report.py", "/tmp/events.json"],
                                  check=True, capture_output=True, text=True).stdout
           req = urllib.request.Request(f"{U}/stats/{KEY}.json?auth={AUTH}", data=stats.encode(), method="PUT")
