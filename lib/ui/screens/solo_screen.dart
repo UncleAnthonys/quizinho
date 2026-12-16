@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/analytics.dart';
 import '../../core/app_services.dart';
 import '../../core/app_settings.dart';
 import '../../core/sound_service.dart';
@@ -392,8 +393,10 @@ class SoloRun {
     for (final g in games) ...List.filled(g == GameModeId.pointless ? pointlessCategories : 1, g),
   ];
 
-  Future<void> start(BuildContext context) =>
-      Navigator.of(context).push(_route(_next(0)));
+  Future<void> start(BuildContext context) {
+    Analytics.log('solo_start', {'free': config.warmUp, 'cup': cup, 'level': config.difficulty.name, 'games': games.length});
+    return Navigator.of(context).push(_route(_next(0)));
+  }
 
   Route<void> _route(Widget page) => MaterialPageRoute<void>(builder: (_) => page);
 
@@ -413,7 +416,10 @@ class SoloRun {
           : cup
               ? 'GAME ${games.indexOf(mode) + 1} OF ${games.length}'
               : 'SOLO',
-      onGo: (context) => Navigator.of(context).pushReplacement(_route(_game(i))),
+      onGo: (context) {
+        Analytics.log('game_start', {'solo': true, 'free': config.warmUp, 'mode': mode.name});
+        Navigator.of(context).pushReplacement(_route(_game(i)));
+      },
     );
   }
 
@@ -431,6 +437,7 @@ class SoloRun {
             // The score strip shows your running total — once per game (after
             // Pointless's last category), so the round count matches the run.
             final lastOfGame = i + 1 >= _plan.length || _plan[i + 1] != mode;
+            if (lastOfGame) Analytics.log('game_end', {'solo': true, 'free': config.warmUp, 'mode': mode.name});
             if (lastOfGame) _t.recordRound(RoundResult(mode: mode, points: {0: scores[mode]!}), multiplier: 1);
             final nav = Navigator.of(context);
             if (i + 1 < _plan.length) {
@@ -628,6 +635,7 @@ class _SoloResultsState extends State<_SoloResults> {
     super.initState();
     final s = AppScope.read(context);
     final d = widget.run.config.difficulty.name;
+    Analytics.log('solo_end', {'free': widget.run.config.warmUp, 'cup': widget.run.cup, 'score': _total});
     if (widget.run.config.warmUp) {
       // The free solo game keeps no bests - and once played, it's locked.
       s.settings.markFreeSoloPlayed();

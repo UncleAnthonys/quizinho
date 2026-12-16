@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
+import 'analytics.dart';
 import 'app_settings.dart';
 
 /// The one-off £2.99 full-game unlock: a non-consumable in-app purchase.
@@ -76,6 +77,7 @@ class Purchases extends ChangeNotifier {
     busy = true;
     error = null;
     notifyListeners();
+    Analytics.log('buy_tap');
     try {
       await store.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: p));
     } catch (e) {
@@ -94,6 +96,7 @@ class Purchases extends ChangeNotifier {
     busy = true;
     error = null;
     notifyListeners();
+    Analytics.log('restore_tap');
     try {
       await store.restorePurchases();
     } catch (e) {
@@ -118,6 +121,7 @@ class Purchases extends ChangeNotifier {
         switch (p.status) {
           case PurchaseStatus.purchased:
           case PurchaseStatus.restored:
+            if (!_settings.unlocked) Analytics.log(p.status == PurchaseStatus.purchased ? 'bought' : 'restored');
             _settings.unlocked = true;
             busy = false;
             error = null;
@@ -126,8 +130,10 @@ class Purchases extends ChangeNotifier {
             busy = true; // e.g. Ask to Buy — finishes later
           case PurchaseStatus.canceled:
             busy = false;
+            Analytics.log('buy_cancel');
           case PurchaseStatus.error:
             busy = false;
+            Analytics.log('buy_error');
             error = p.error?.message ?? 'Purchase failed - you haven’t been charged.';
         }
       }

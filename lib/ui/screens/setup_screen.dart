@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/analytics.dart';
 import '../../core/app_services.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
@@ -114,6 +115,7 @@ class _SetupScreenState extends State<SetupScreen> {
       try {
         room = await HostRoom.open(link, _teamsNow(), history: s.settings.history);
         s.room = room;
+        Analytics.log('room_open');
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context)

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:in_app_review/in_app_review.dart';
 
+import '../../core/analytics.dart';
 import '../../core/app_services.dart';
 import '../../core/sound_service.dart';
 import '../../core/theme.dart';
@@ -58,7 +59,10 @@ class _WinnerScreenState extends State<WinnerScreen> with SingleTickerProviderSt
       if (!mounted) return;
       final review = InAppReview.instance;
       try {
-        if (await review.isAvailable()) await review.requestReview();
+        if (await review.isAvailable()) {
+          Analytics.log('rate_prompt');
+          await review.requestReview();
+        }
       } catch (_) {}
     });
   }

@@ -1,6 +1,7 @@
 # The rooms database's security rules, and The Comeback's Keeper Up stats.
 #   show:   print the live rules
-#   apply:  add the keeperUp node (write-once, validated, unreadable to the public)
+#   apply:  add the keeperUp and ev nodes (write-once, validated, unreadable to the
+#           public) and stats/<key> (readable with the key)
 #   report: how often Keeper Up is got, by question type and question
 name: Database rules & Keeper Up stats
 
@@ -22,7 +23,7 @@ jobs:
         run: |
           if [ -z "$SECRET" ]; then echo "::error::Add the FIREBASE_DB_SECRET repository secret first"; exit 1; fi
           python3 - <<'PY'
-          import collections, json, os, urllib.parse, urllib.request
+          import collections, json, os, urllib.error, urllib.parse, urllib.request
           U = "https://quizinho-8022c-default-rtdb.europe-west1.firebasedatabase.app"
           AUTH = urllib.parse.quote(os.environ["SECRET"])
           mode = os.environ["MODE"]
@@ -49,8 +50,39 @@ jobs:
                       "$other": {".validate": False},
                   },
               }
+              # Usage events (lib/core/analytics.dart): apps add, nobody reads.
+              rules["rules"]["ev"] = {
+                  ".read": False,
+                  "$id": {
+                      ".write": "!data.exists()",
+                      ".validate": "newData.hasChildren(['i', 'e', 's', 't'])",
+                      "i": {".validate": "newData.isString() && newData.val().length <= 24"},
+                      "e": {".validate": "newData.isString() && newData.val().length <= 32"},
+                      "s": {".validate": "newData.isString() && newData.val().length <= 12"},
+                      "t": {".validate": "newData.isNumber() && newData.val() <= now"},
+                      "p": {".validate": "newData.hasChildren()", "$k": {".validate": "(newData.isString() && newData.val().length <= 40) || newData.isNumber() || newData.isBoolean()"}},
+                      "$other": {".validate": False},
+                  },
+              }
+              # The dashboard's numbers (written by the stats job): readable
+              # only by whoever knows the key, never listable.
+              rules["rules"]["stats"] = {".read": False, "$key": {".read": True}}
               call(".settings/rules", "PUT", json.dumps(rules, indent=2))
               print(call(".settings/rules"))
+          elif mode == "smoke":
+              # Usage events: an app's event is accepted, a bad one and public
+              # reads are refused (the stats dashboard job also has this check).
+              def code(url, method="GET", body=None):
+                  req = urllib.request.Request(url, method=method, data=None if body is None else body.encode())
+                  try:
+                      with urllib.request.urlopen(req) as r: return r.status
+                  except urllib.error.HTTPError as e: return e.code
+              good = code(f"{U}/ev.json", "POST", '{"i":"smoketest0000000","e":"smoke","s":"smoke","t":{".sv":"timestamp"}}')
+              bad = code(f"{U}/ev.json", "POST", '{"i":"smoketest0000000","e":"smoke","s":"smoke","t":{".sv":"timestamp"},"x":1}')
+              read = code(f"{U}/ev.json")
+              lst = code(f"{U}/stats.json")
+              print(f"good event {good} (want 200), bad event {bad} (want 401), public read {read} (want 401), list stats {lst} (want 401)")
+              assert (good, bad, read, lst) == (200, 401, 401, 401)
           elif mode == "report":
               data = json.loads(call("keeperUp")) or {}
               rows = list(data.values())

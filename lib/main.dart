@@ -4,6 +4,7 @@ import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
+import 'core/analytics.dart';
 import 'core/app_services.dart';
 import 'core/app_settings.dart';
 import 'core/purchases.dart';
@@ -42,6 +43,7 @@ Future<void> main() async {
     // Listen for purchases from the start (incl. ones finished while closed).
     final purchases = Purchases(settings);
     unawaited(purchases.init());
+    unawaited(Analytics.init());
     runApp(QuizinhoApp(
         services: AppServices(repo: repo, settings: settings, sound: sound, voice: voice, purchases: purchases)));
   } catch (e, st) {

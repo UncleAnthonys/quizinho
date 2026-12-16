@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Quizinho stats</title>
+<style>
+  @font-face { font-family: Barlow; src: url(/fonts/BarlowCondensed_900Black.ttf) format("truetype"); font-weight: 900; font-display: swap; }
+  @font-face { font-family: Barlow; src: url(/fonts/BarlowCondensed_700Bold.ttf) format("truetype"); font-weight: 700; font-display: swap; }
+  @font-face { font-family: Inter; src: url(/fonts/Inter_400Regular.ttf) format("truetype"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Inter; src: url(/fonts/Inter_600SemiBold.ttf) format("truetype"); font-weight: 600; font-display: swap; }
+  :root {
+    --pitch: #0f2a1d; --pitch2: #0b2016; --panel: #163a29; --panel2: #1c4532; --line: #2b5a43;
+    --text: #f1f5ef; --muted: #b7c8bc; --yellow: #ffcc29; --blue: #4f8cff; --red: #ff5a6e; --mint: #3dffb0;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--pitch2); color: var(--text); font: 15px/1.45 Inter, system-ui, sans-serif;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); }
+  main { max-width: 1100px; margin: 0 auto; display: grid; gap: 16px; }
+  main > * { min-width: 0; }
+  h1, h2, .num { font-family: Barlow, Impact, "Arial Narrow", sans-serif; font-weight: 900; letter-spacing: .01em; text-transform: uppercase; margin: 0; }
+  h1 { font-size: 34px; color: var(--yellow); }
+  h2 { font-size: 21px; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; min-width: 0; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+  .kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .kpi .num { font-size: 38px; line-height: 1; color: var(--yellow); }
+  .kpi .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin-top: 6px; }
+  .rows { display: grid; gap: 8px; margin-top: 10px; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; }
+  .row .name { font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+  .row .val { font-family: Barlow, sans-serif; font-weight: 700; font-size: 17px; text-align: right; white-space: nowrap; }
+  .row .val small { color: var(--muted); font-family: Inter, sans-serif; font-weight: 400; font-size: 12px; margin-left: 4px; }
+  .bar { grid-column: 1 / -1; height: 8px; background: rgba(255,255,255,.06); border-radius: 8px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--yellow); border-radius: 8px; }
+  .bar.blue i { background: var(--blue); } .bar.red i { background: var(--red); }
+  .drop { grid-column: 1 / -1; font-size: 12px; color: var(--red); margin-top: -4px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+  .tabs button { font: 600 13px Inter, sans-serif; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; cursor: pointer; }
+  .tabs button.on { color: var(--pitch2); background: var(--yellow); border-color: var(--yellow); }
+  .chart { overflow-x: auto; }
+  svg text { fill: var(--muted); font: 11px Inter, sans-serif; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: right; font: 600 11px Inter, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  td { text-align: right; padding: 7px 4px; border-bottom: 1px solid rgba(255,255,255,.05); font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .big { font-family: Barlow, sans-serif; font-weight: 900; font-size: 44px; color: var(--yellow); line-height: 1; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  form { display: grid; gap: 10px; max-width: 420px; }
+  input { font: 16px Inter, sans-serif; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--pitch); color: var(--text); }
+  .btn { font: 900 18px Barlow, sans-serif; text-transform: uppercase; padding: 12px; border-radius: 12px; border: 0; background: var(--yellow); color: var(--pitch2); cursor: pointer; }
+  .link { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: 13px Inter, sans-serif; padding: 0; }
+  .err { color: var(--red); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Quizinho stats</h1>
+      <div class="sub" id="updated">Private. Anonymous usage from the apps and joined phones.</div>
+    </div>
+    <button class="link" id="forget" hidden>Change key</button>
+  </header>
+
+  <section class="card" id="login" hidden>
+    <h2>Enter your key</h2>
+    <form id="keyForm">
+      <input id="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Stats key">
+      <button class="btn">Open</button>
+      <div class="err" id="loginErr"></div>
+    </form>
+  </section>
+
+  <div id="dash" hidden>
+    <div class="kpis" id="kpis"></div>
+
+    <section class="card" style="margin-top:16px">
+      <h2>Last 30 days</h2>
+      <div class="tabs" id="tabs"></div>
+      <div class="chart" id="daily"></div>
+    </section>
+
+    <div class="grid" style="margin-top:16px">
+      <section class="card">
+        <h2>From install to buying</h2>
+        <div class="sub">Of app installs. Red shows who dropped out at each step.</div>
+        <div class="rows" id="funnel"></div>
+      </section>
+      <section class="card">
+        <h2>Where visits end</h2>
+        <div class="sub">The last thing people did before leaving the app (30+ minutes away).</div>
+        <div class="rows" id="ends"></div>
+      </section>
+    </div>
+
+    <div class="grid" style="margin-top:16px">
+      <section class="card">
+        <h2>Paywall</h2>
+        <div class="sub">What opened it, and how many then bought.</div>
+        <div class="scroll"><table id="paywall"></table></div>
+        <div class="rows" id="buy"></div>
+      </section>
+      <section class="card">
+        <h2>Coming back</h2>
+        <div class="two" id="retention"></div>
+        <h2 style="margin-top:18px">Free solo game</h2>
+        <div class="rows" id="solo"></div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:16px">
+      <h2>Games</h2>
+      <div class="sub">Started, finished and how often they're quit part-way.</div>
+      <div class="scroll"><table id="games"></table></div>
+    </section>
+
+    <div class="grid" style="margin-top:16px">
+      <section class="card">
+        <h2>How tournaments are set up</h2>
+        <div class="rows" id="setups"></div>
+      </section>
+      <section class="card">
+        <h2>Abandoned matches</h2>
+        <div class="sub">Where people tapped "Abandon".</div>
+        <div class="rows" id="abandons"></div>
+      </section>
+      <section class="card">
+        <h2>Joined phones &amp; devices</h2>
+        <div class="rows" id="joined"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+const DB = 'https://quizinho-8022c-default-rtdb.europe-west1.firebasedatabase.app';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (n) => Number(n || 0).toLocaleString('en-GB');
+
+function getKey() { try { return localStorage.getItem('qzStatsKey') || ''; } catch (e) { return ''; } }
+function setKey(k) { try { k ? localStorage.setItem('qzStatsKey', k) : localStorage.removeItem('qzStatsKey'); } catch (e) {} }
+
+async function load(key) {
+  const r = await fetch(`${DB}/stats/${encodeURIComponent(key)}.json`);
+  if (!r.ok) throw new Error('Wrong key.');
+  const s = await r.json();
+  if (!s) throw new Error('Wrong key, or no stats yet.');
+  return s;
+}
+
+function row(name, val, frac, cls = '', note = '') {
+  const w = Math.max(0, Math.min(100, frac * 100));
+  return `<div class="row"><div class="name">${esc(name)}</div><div class="val">${val}</div>`
+    + `<div class="bar ${cls}"><i style="width:${w}%"></i></div>${note}</div>`;
+}
+
+function ago(ms) {
+  const m = Math.round((Date.now() - ms) / 60000);
+  return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`;
+}
+
+function render(s) {
+  const since = new Date(s.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  $('updated').textContent = `Updated ${ago(s.generated)} · counting since ${since} · ${fmt(s.events)} events`;
+  const k = s.summary;
+  const kpis = [
+    [fmt(k.app_installs), 'App installs'], [fmt(k.installs_7d), 'Installs, last 7 days'],
+    [fmt(k.active_today), 'Active today'], [fmt(k.active_7d), 'Active, last 7 days'],
+    [fmt(k.purchases), 'Purchases'], [`${k.conversion_pct}%`, 'Installs who bought'],
+    [`£${k.revenue_gbp.toFixed(2)}`, 'Sales (before store cut)'], [fmt(k.web_people), 'Joined in a browser'],
+  ];
+  $('kpis').innerHTML = kpis.map(([n, l]) => `<div class="kpi"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join('');
+
+  // Daily chart
+  const series = [['installs', 'Installs'], ['active', 'Active'], ['purchases', 'Purchases'], ['tournaments', 'Tournaments'], ['solo', 'Solo'], ['joins', 'Joined phones']];
+  let pick = 'installs';
+  const draw = () => {
+    $('tabs').innerHTML = series.map(([key, l]) => `<button data-k="${key}" class="${key === pick ? 'on' : ''}">${l}</button>`).join('');
+    const d = s.daily, W = 760, H = 190, pad = 24, bw = (W - pad) / d.length;
+    const max = Math.max(1, ...d.map((x) => x[pick] || 0));
+    const bars = d.map((x, i) => {
+      const v = x[pick] || 0, h = (H - 34) * v / max, X = pad + i * bw + 2, Y = H - 18 - h;
+      const label = new Date(x.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      return `<rect x="${X}" y="${Y}" width="${bw - 4}" height="${Math.max(h, v ? 2 : 0)}" rx="3" fill="var(--yellow)"><title>${label}: ${v}</title></rect>`
+        + (v ? `<text x="${X + (bw - 4) / 2}" y="${Y - 4}" text-anchor="middle">${v}</text>` : '')
+        + (i % 5 === 0 || i === d.length - 1 ? `<text x="${X + (bw - 4) / 2}" y="${H - 4}" text-anchor="middle">${label}</text>` : '');
+    }).join('');
+    $('daily').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:520px" role="img" aria-label="Daily ${pick}">`
+      + `<line x1="${pad}" x2="${W}" y1="${H - 18}" y2="${H - 18}" stroke="var(--line)"/>${bars}</svg>`;
+    $('tabs').querySelectorAll('button').forEach((b) => b.onclick = () => { pick = b.dataset.k; draw(); });
+  };
+  draw();
+
+  // Funnel
+  const f = s.funnel, top = f[0]?.n || 0;
+  $('funnel').innerHTML = f.map((x, i) => {
+    const lost = i ? f[i - 1].n - x.n : 0;
+    const note = i && lost > 0 ? `<div class="drop">−${fmt(lost)} dropped out (${f[i - 1].n ? Math.round(100 * lost / f[i - 1].n) : 0}% of the step before)</div>` : '';
+    return row(x.step, `${fmt(x.n)}<small>${x.pct}%</small>`, top ? x.n / top : 0, '', note);
+  }).join('') || '<div class="sub">Nothing yet.</div>';
+
+  const endMax = Math.max(1, ...s.visit_ends.map((x) => x.n));
+  $('ends').innerHTML = s.visit_ends.map((x) => row(x.label, `${fmt(x.n)}<small>${x.pct}%</small>`, x.n / endMax, 'red')).join('')
+    + `<div class="note">${fmt(s.visits)} visits in total.</div>`;
+
+  $('paywall').innerHTML = '<tr><th>Opened from</th><th>People</th><th>Bought</th><th>Rate</th></tr>'
+    + (s.paywall.map((x) => `<tr><td>${esc(x.from)}</td><td>${fmt(x.people)}</td><td>${fmt(x.bought)}</td><td>${x.rate}%</td></tr>`).join('')
+      || '<tr><td colspan="4">No paywall views yet.</td></tr>');
+  const b = s.purchases, bmax = Math.max(1, b.paywall);
+  $('buy').innerHTML = '<div style="height:6px"></div>' + [
+    ['Paywall views', b.paywall], ['Tapped buy', b.buy_tap], ['Cancelled at Apple/Google', b.buy_cancel],
+    ['Purchase errors', b.buy_error], ['Bought', b.bought], ['Restore taps', b.restore_tap], ['Restored', b.restored],
+  ].map(([l, v]) => row(l, fmt(v), v / bmax, l.startsWith('Cancel') || l.startsWith('Purchase err') ? 'red' : 'blue')).join('');
+
+  const r = s.retention;
+  $('retention').innerHTML = [['Back after a day+', r.day1], ['Back after a week+', r.day7]].map(([l, x]) =>
+    `<div><div class="big">${x.pct}%</div><div class="sub">${l}<br>${fmt(x.n)} of ${fmt(x.of)} installs</div></div>`).join('');
+  const sf = s.solo_funnel, stop = sf[0]?.n || 0;
+  $('solo').innerHTML = sf.map((x) => row(x.step, `${fmt(x.n)}<small>${x.pct}%</small>`, stop ? x.n / stop : 0, 'blue')).join('');
+
+  $('games').innerHTML = '<tr><th>Game</th><th>Started</th><th>Finished</th><th>Finished %</th><th>In groups</th><th>Solo</th></tr>'
+    + (s.games.map((x) => `<tr><td>${esc(x.mode)}</td><td>${fmt(x.started)}</td><td>${fmt(x.finished)}</td><td>${x.completion}%</td><td>${fmt(x.group)}</td><td>${fmt(x.solo)}</td></tr>`).join('')
+      || '<tr><td colspan="6">No games yet.</td></tr>');
+
+  const st = s.setups, tsum = Math.max(1, st.tournaments);
+  $('setups').innerHTML = [
+    row('Tournaments started', fmt(st.tournaments), 1),
+    row('…of them full (paid) tournaments', fmt(st.full_tournaments), st.full_tournaments / tsum),
+    row('Tournaments finished', fmt(st.finished), st.finished / tsum),
+    row('Using their own phones', `${st.own_phones_pct}%`, st.own_phones_pct / 100, 'blue'),
+    row('Voice answers switched on', `${st.voice_on_pct}%`, st.voice_on_pct / 100, 'blue'),
+    ...st.teams.map(([n, c]) => row(`${n} teams`, fmt(c), c / tsum, 'blue')),
+    ...st.levels.map(([n, c]) => row(`Level: ${n}`, fmt(c), c / tsum, 'blue')),
+  ].join('');
+
+  const amax = Math.max(1, ...s.abandons.map((x) => x[1]));
+  $('abandons').innerHTML = s.abandons.map(([at, n]) => row(at, fmt(n), n / amax, 'red')).join('') || '<div class="sub">None yet.</div>';
+
+  const j = s.joined, pmax = Math.max(1, ...s.platforms.map((x) => x[1]));
+  const plat = { iOS: 'iPhone / iPad', android: 'Android', web: 'Browser (joined phones)' };
+  $('joined').innerHTML = [
+    row('Own-phones rooms opened', fmt(j.rooms_opened), 1, 'blue'),
+    row('Phones joined', fmt(j.phones_joined), 1, 'blue'),
+    row('…by scanning the QR / link', fmt(j.via_link), j.phones_joined ? j.via_link / j.phones_joined : 0, 'blue'),
+    row('"Download the app" taps on joined phones', fmt(j.get_app_taps), j.phones_joined ? j.get_app_taps / j.phones_joined : 0),
+    row('Store taps on the website paywall', fmt(j.web_paywall_store_taps), 0),
+    row('Rating prompts shown', fmt(j.rate_prompts), 0),
+    ...s.platforms.map(([p, n]) => row(plat[p] || p, fmt(n), n / pmax)),
+  ].join('');
+}
+
+async function open(key) {
+  $('loginErr').textContent = '';
+  try {
+    const s = await load(key);
+    setKey(key);
+    $('login').hidden = true; $('dash').hidden = false; $('forget').hidden = false;
+    render(s);
+  } catch (e) {
+    setKey('');
+    $('dash').hidden = true; $('forget').hidden = true; $('login').hidden = false;
+    $('loginErr').textContent = e.message || 'Could not load the stats.';
+  }
+}
+
+$('keyForm').addEventListener('submit', (e) => { e.preventDefault(); const k = $('key').value.trim(); if (k) open(k); });
+$('forget').onclick = () => { setKey(''); location.reload(); };
+const saved = getKey();
+if (saved) open(saved); else $('login').hidden = false;
+</script>
+</body>
+</html>

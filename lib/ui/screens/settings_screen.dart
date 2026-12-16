@@ -62,7 +62,7 @@ class SettingsScreen extends StatelessWidget {
                     title: const Text('Unlock the full game'),
                     subtitle: Text('${p.price} one-off. No subscription, no ads.'),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () => PaywallScreen.show(context),
+                    onTap: () => PaywallScreen.show(context, from: 'settings'),
                   ),
                   ListTile(
                       leading: const Icon(Icons.restore_rounded, color: Palette.muted),
