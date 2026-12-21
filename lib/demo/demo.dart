@@ -411,10 +411,11 @@ class DemoPilot {
         final answers = _services!.repo.players.all.where((p) => c.category.answerIds.contains(p.id)).toList()
           ..sort((a, b) => b.fame.compareTo(a.fame));
         _log('naming', {'bid': c.currentBid, 'answers': [for (final p in answers.take(c.currentBid)) p.name]});
-        for (final p in answers.take(c.currentBid + 2)) {
+        for (final p in answers.take(c.currentBid + 3)) {
           if (c.phase != BidPhase.answering) break;
           await _type(p.name);
           await _wait(350);
+          _log('named', {'name': p.name, 'count': c.correctCount, 'phase': c.phase.name});
         }
         return true;
       case BidPhase.finished:
@@ -730,7 +731,10 @@ class DemoPilot {
   /// suggestions as soon as it shows up (or presses GO).
   Future<void> _type(String name) async {
     final picker = _live<PlayerPicker>();
-    if (picker == null) return;
+    if (picker == null) {
+      _log('typed', {'name': name, 'noPicker': true});
+      return;
+    }
     final field = _all<EditableText>(under: picker).firstOrNull;
     if (field is! StatefulElement || field.state is! EditableTextState) return;
     final state = field.state as EditableTextState;

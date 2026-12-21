@@ -210,7 +210,7 @@ def main() -> int:
     with open(os.path.join(args.out, "meta.json"), "w") as f:
         json.dump(meta, f, indent=2, ensure_ascii=False)
     print(json.dumps(meta, ensure_ascii=False))
-    moves = [ev for _, ev in events if ev.get("e") == "ttt"]
+    moves = [ev for _, ev in events if ev.get("e") in ("ttt", "bid")]
     return 1 if errors or not (questions or moves) else 0
 
 
