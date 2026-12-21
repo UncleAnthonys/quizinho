@@ -632,6 +632,11 @@ class DemoPilot {
     }
     await _wait(300);
     final hit = _suggestion(picker, name);
+    final rows = [
+      for (final ink in _all<InkWell>(under: picker))
+        [for (final t in _all<Text>(under: ink)) (t.widget as Text).data].join('/') + (_hittable(ink) ? '' : ' (not hittable)')
+    ];
+    _log('typed', {'name': name, 'hit': hit != null, 'rows': rows, 'text': state.textEditingValue.text});
     if (hit != null) {
       await _tap(hit);
       return;
