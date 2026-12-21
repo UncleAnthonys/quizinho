@@ -14,9 +14,12 @@ import '../core/theme.dart';
 import '../data/models.dart';
 import '../domain/game_mode.dart';
 import '../domain/tournament.dart';
+import '../games/bidding_war/bidding_war_controller.dart';
+import '../games/bidding_war/bidding_war_screen.dart';
 import '../games/buzz_game_view.dart';
 import '../games/buzz_race_controller.dart';
 import '../games/career_path/career_path_controller.dart';
+import '../games/hat_trick/hat_trick_controller.dart';
 import '../games/tic_tac_toe/tic_tac_toe_screen.dart';
 import '../ui/match_flow.dart';
 import '../ui/screens/round_summary_screen.dart';
@@ -31,6 +34,12 @@ import '../ui/widgets/player_picker.dart';
 /// graphics card can draw every frame (the recorder speeds the video back up).
 /// Sounds are logged with their time rather than recorded. Recorded daily by .github/workflows/demo-video.yml.
 final bool demoMode = kIsWeb && Uri.base.queryParameters.containsKey('demo');
+
+/// `promo=1`: footage for an edited promo - the app fills the 9:16 frame, no
+/// hook, subtitles or voiceover, every question answered right (and Hat-Trick
+/// and Bidding War played out: a 2-club answer then a late hat-trick; a bid,
+/// a raise, a challenge and the answers reeled off).
+final bool promoMode = demoMode && Uri.base.queryParameters['promo'] == '1';
 
 /// Starts the scripted match once the first frame is up.
 class DemoStart extends StatefulWidget {
@@ -112,7 +121,7 @@ class DemoPilot {
       ],
       difficulty: Difficulty.easy,
       // One career per video (it takes a while to unfold); two club pairs.
-      questionsPerRound: game == GameModeId.careerPath ? 1 : 2,
+      questionsPerRound: game == GameModeId.careerPath || promoMode ? 1 : 2,
       careerRevealSeconds: 4,
       answerSeconds: 12,
     );
@@ -132,7 +141,7 @@ class DemoPilot {
     MatchFlow.toGame(context, t, game, 1);
     // Any game's screen: a buzzer game or the Noughts & Crosses board.
     final giveUp = _now().add(const Duration(seconds: 30));
-    while (_live<BuzzGameView>() == null && _live<TttLayout>() == null) {
+    while (_live<BuzzGameView>() == null && _live<TttLayout>() == null && _live<BidLayout>() == null) {
       if (_now().isAfter(giveUp)) {
         _log('error', {'error': 'The ${game.name} screen never appeared'});
         _log('end', {'timeout': true});
@@ -180,6 +189,9 @@ class DemoPilot {
 
     final view = _live<BuzzGameView>();
     if (view != null && await _playBuzz(view.widget as BuzzGameView)) return;
+
+    final bid = biddingWarForDemo;
+    if (bid != null && _live<BidLayout>() != null && await _playBid(bid)) return;
 
     final ttt = _live<TicTacToeScreen>();
     if (ttt != null && !_tttPlayed) {
@@ -234,7 +246,11 @@ class DemoPilot {
       _answered = false;
       // Usually the first team gets it wrong and the other steals it — the
       // best bit of the game. Two questions: one of each.
-      _wrongFirst = c.questionIndex == 0 ? _rnd.nextInt(10) < 7 : !_wrongFirstLast;
+      _wrongFirst = promoMode || c is HatTrickController
+          ? false
+          : c.questionIndex == 0
+              ? _rnd.nextInt(10) < 7
+              : !_wrongFirstLast;
       _wrongFirstLast = _wrongFirst;
       _firstTeam = _rnd.nextInt(t.teamCount);
       // Buzz late enough that viewers have a fair go: Career Path waits for
@@ -257,6 +273,7 @@ class DemoPilot {
     if (c.phase != _lastPhase) _onPhase(c, t);
     _lastPhase = c.phase;
 
+    if (c is HatTrickController) return _playHatTrick(c, t);
     switch (c.phase) {
       case BuzzPhase.open:
         final now = _now();
@@ -302,6 +319,108 @@ class DemoPilot {
 
   bool _wrongFirstLast = false;
   int _stealAfterClubs = 3;
+
+  // ---- Hat-Trick: one team locks in a 2-club answer early; the other holds
+  // out and lands the hat-trick in the last ten seconds. ----
+
+  Future<bool> _playHatTrick(HatTrickController c, Tournament t) async {
+    switch (c.phase) {
+      case BuzzPhase.open:
+        final first = c.picks.isEmpty;
+        final ready = first ? _now().difference(_qStart).inMilliseconds >= 9000 : c.secondsLeft <= 9;
+        if (!ready) return true;
+        final team = first
+            ? _firstTeam
+            : [for (var i = 0; i < t.teamCount; i++) if (!c.picks.containsKey(i)) i].firstOrNull;
+        if (team == null) return true;
+        final buzzer = _all<TeamBuzzer>()
+            .where((e) => (e.widget as TeamBuzzer).name == t.teamName(team) && (e.widget as TeamBuzzer).enabled)
+            .where(_hittable)
+            .firstOrNull;
+        if (buzzer != null) await _tap(buzzer);
+        return true;
+      case BuzzPhase.answering:
+        if (_answered) return true;
+        _answered = true;
+        await _wait(700);
+        final want = c.picks.isEmpty ? 2 : 3;
+        final player = _mostFamous((p) => c.current.clubsOf(p.id).where((x) => x).length == want && !c.isTaken(p.id)) ??
+            _mostFamous((p) => c.isCorrect(p));
+        _log('hattrick', {'want': want, 'player': player?.name});
+        if (player == null) return true;
+        await _type(player.name);
+        return true;
+      case BuzzPhase.resolved:
+      case BuzzPhase.finished:
+        return false;
+    }
+  }
+
+  // ---- Bidding War: a bid, a raise, "prove it!", then the answers reeled
+  // off one after another. ----
+
+  int _bids = 0;
+  DateTime? _bidTurnAt;
+  bool _bidNaming = false;
+
+  Future<bool> _playBid(BiddingWarController c) async {
+    switch (c.phase) {
+      case BidPhase.bidding:
+        _bidTurnAt ??= _now();
+        // Time to read the category (and think how many you'd say).
+        if (_now().difference(_bidTurnAt!).inMilliseconds < (_bids == 0 ? 5000 : 2500)) return true;
+        final controls = _all<BidControls>().firstOrNull;
+        if (controls == null) return true;
+        if (_bids >= 2) {
+          final prove = _all<BigButton>(under: controls)
+              .where((b) => (b.widget as BigButton).label.startsWith('Challenge'))
+              .firstOrNull;
+          if (prove != null) await _tap(prove);
+          _bidTurnAt = null;
+          return true;
+        }
+        final target = _bids == 0 ? min(4, max(1, c.maxBid - 3)) : min(c.currentBid + 2, max(c.minRaise, c.maxBid - 1));
+        for (var i = 0; i < 12; i++) {
+          final go = _all<BigButton>(under: controls).where((b) {
+            final l = (b.widget as BigButton).label;
+            return l.startsWith('We can name') || l.startsWith('Raise to');
+          }).firstOrNull;
+          if (go == null) return true;
+          final n = int.tryParse((go.widget as BigButton).label.split(' ').last) ?? target;
+          if (n == target) {
+            await _wait(400);
+            await _tap(go);
+            _bids++;
+            _bidTurnAt = null;
+            _log('bid', {'n': n, 'max': c.maxBid});
+            return true;
+          }
+          final step = _all<Icon>(under: controls)
+              .where((e) => (e.widget as Icon).icon == (n < target ? Icons.add : Icons.remove))
+              .firstOrNull;
+          if (step == null) return true;
+          await _tap(step);
+          await _wait(380);
+        }
+        return true;
+      case BidPhase.countdown:
+        return true;
+      case BidPhase.answering:
+        if (_bidNaming) return true;
+        _bidNaming = true;
+        final answers = _services!.repo.players.all.where((p) => c.category.answerIds.contains(p.id)).toList()
+          ..sort((a, b) => b.fame.compareTo(a.fame));
+        _log('naming', {'bid': c.currentBid, 'answers': [for (final p in answers.take(c.currentBid)) p.name]});
+        for (final p in answers.take(c.currentBid + 2)) {
+          if (c.phase != BidPhase.answering) break;
+          await _type(p.name);
+          await _wait(350);
+        }
+        return true;
+      case BidPhase.finished:
+        return false;
+    }
+  }
 
   /// Club [n] has been on screen for a couple of seconds (or a later one is up).
   static bool _clubShown(CareerPathController c, int n) =>
@@ -506,6 +625,7 @@ class DemoPilot {
   /// Says [text] (logged; the recorder voices it) and shows it as the
   /// subtitle once the line before has finished. Completes as it starts.
   Future<void> _say(String text) {
+    if (promoMode) return Future<void>.value();
     final next = _speech.then((_) async {
       while (_ms < _speechEnds) {
         await _wait(40);
@@ -630,19 +750,21 @@ class DemoPilot {
         }
       }
     }
-    await _wait(300);
-    final hit = _suggestion(picker, name);
-    final rows = [
-      for (final ink in _all<InkWell>(under: picker))
-        [for (final t in _all<Text>(under: ink)) (t.widget as Text).data].join('/') + (_hittable(ink) ? '' : ' (not hittable)')
-    ];
-    _log('typed', {'name': name, 'hit': hit != null, 'rows': rows, 'text': state.textEditingValue.text});
-    if (hit != null) {
-      await _tap(hit);
-      return;
+    // The suggestions are worked out a slice at a time after the last key
+    // (slow on the recording machine): wait for the name to drop down.
+    final until = _now().add(const Duration(milliseconds: 2500));
+    while (_now().isBefore(until)) {
+      await _wait(150);
+      final hit = _suggestion(picker, name);
+      if (hit != null) {
+        await _wait(200);
+        await _tap(hit);
+        return;
+      }
     }
-    final go = _all<FilledButton>(under: picker).where(_hittable).firstOrNull;
-    if (go != null) await _tap(go);
+    // Still not there: press Enter, which judges the full name straight away.
+    _log('typed', {'name': name, 'enter': true});
+    state.performAction(TextInputAction.go);
   }
 
   static Element? _suggestion(Element picker, String name) {
@@ -673,6 +795,43 @@ class DemoFrame extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     // Laid out on a 540×960 canvas (1080×1920 at 2x), scaled to fit the window.
     final s = min(size.width / 540, size.height / 960);
+    if (promoMode) {
+      // The app alone, filling the frame (a phone's 9:16 at 432×768).
+      const w = 432.0, h = 768.0;
+      return ColoredBox(
+        color: const Color(0xFF031A10),
+        child: Center(
+          child: SizedBox(
+            width: 540 * s,
+            height: 960 * s,
+            child: Stack(children: [
+              Positioned.fill(
+                child: FittedBox(
+                  child: SizedBox(
+                    width: w,
+                    height: h,
+                    child: MediaQuery(
+                      data: MediaQuery.of(context).copyWith(size: const Size(w, h), padding: EdgeInsets.zero),
+                      child: child,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ValueListenableBuilder(
+                    valueListenable: pilot.touches,
+                    builder: (context, list, _) => Stack(children: [
+                      for (final (p, id) in list) _Touch(key: ValueKey(id), at: p),
+                    ]),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      );
+    }
     const appW = 400.0, appH = 720.0, top = 160.0;
     final left = (540 - appW) / 2;
     return ColoredBox(

@@ -23,6 +23,9 @@ class BiddingWarScreen extends StatefulWidget {
   State<BiddingWarScreen> createState() => _BiddingWarScreenState();
 }
 
+/// The round being played, for the demo pilot (lib/demo/demo.dart) only.
+BiddingWarController? biddingWarForDemo;
+
 class _BiddingWarScreenState extends State<BiddingWarScreen>
     with TickerProviderStateMixin<BiddingWarScreen>, GameScreenSupport<BiddingWarScreen> {
   static const _mode = GameModeId.biddingWar;
@@ -52,6 +55,7 @@ class _BiddingWarScreenState extends State<BiddingWarScreen>
     }
     _t.markUsed(_mode, b.id);
     final c = BiddingWarController(category: b, teamCount: _t.teamCount, startTeam: _t.standings.last);
+    biddingWarForDemo = c;
     c.addListener(() => _onChange(c));
     if (roomFor(_t) case final room?) _phones = TurnBridge(room, _t)..start();
     setState(() => _c = c);
