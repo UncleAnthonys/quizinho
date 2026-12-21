@@ -18,6 +18,9 @@ on:
       promo:
         description: "1 = promo footage: the app full-frame, no captions or voiceover, every answer right"
         required: false
+      bid:
+        description: "Bidding War category id to play (e.g. nat:Q18656:BRA; blank = random)"
+        required: false
 
 permissions:
   contents: write
@@ -52,13 +55,14 @@ jobs:
           SEED: ${{ inputs.seed }}
           GAME: ${{ inputs.game }}
           PROMO: ${{ inputs.promo }}
+          BID: ${{ inputs.bid }}
         run: |
           SEED="${SEED:-$(date -u +%Y%m%d)}"
           echo "SEED=$SEED" >> "$GITHUB_ENV"
           Xvfb :99 -screen 0 1080x1920x24 -nolisten tcp &
           python3 -m http.server 8080 -d build/web >/dev/null 2>&1 &
           sleep 2
-          URL="http://localhost:8080/?demo=1&seed=$SEED${GAME:+&game=$GAME}${PROMO:+&promo=$PROMO}"
+          URL="http://localhost:8080/?demo=1&seed=$SEED${GAME:+&game=$GAME}${PROMO:+&promo=$PROMO}${BID:+&bid=$BID}"
           DISPLAY=:99 bash scripts/ci_run.sh "Record" python3 scripts/record_demo.py --url "$URL" --out out \
             --voice voices/en_GB-northern_english_male-medium.onnx
 

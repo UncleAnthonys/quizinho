@@ -113,6 +113,7 @@ class DemoPilot {
     SoundService.onPlay = (asset, volume) => _log('sfx', {'a': asset, 'v': volume, 't': _ms});
     _services = AppScope.read(context);
     final game = GameModeId.fromName(q['game'] ?? '') ?? _games[_seed % _games.length];
+    biddingWarDemoCategory = q['bid'];
     final names = _teamNames[_rnd.nextInt(_teamNames.length)];
     final config = TournamentConfig(
       teams: [
