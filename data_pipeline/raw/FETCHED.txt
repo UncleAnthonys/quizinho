@@ -1,3 +1,4 @@
 fetched 2026-12-01 22:59 UTC; players=31787 spells=202701 teams=11961 min_sitelinks=15 min_sitelinks_women=5 women=6004 took=3470s
 extras 2026-12-07 16:25 UTC: players 31787->42785, infobox spells 263792, teams +4153, took=1720s
 extras 2026-12-14 21:50 UTC: players 42785->42786, infobox spells 263851, teams +11, took=1563s
+extras 2026-12-21 13:27 UTC: players 42786->42788, infobox spells 263914, teams +4, took=4114s
