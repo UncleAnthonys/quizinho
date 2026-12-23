@@ -46,7 +46,12 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q xvfb ffmpeg fonts-noto-color-emoji
           pip install -q playwright piper-tts
-          python3 -m piper.download_voices en_GB-northern_english_male-medium --data-dir voices
+          # The voice host times out now and then: retry, and record without
+          # the voiceover rather than fail (promo footage never uses it).
+          for i in 1 2 3; do
+            python3 -m piper.download_voices en_GB-northern_english_male-medium --data-dir voices && break
+            sleep 20
+          done || true
           python3 -m playwright install --with-deps chromium
 
       - name: Record
@@ -64,8 +69,10 @@ jobs:
           sleep 2
           PICK_Q=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$PICK")
           URL="http://localhost:8080/?demo=1&seed=$SEED${GAME:+&game=$GAME}${PROMO:+&promo=$PROMO}${PICK:+&pick=$PICK_Q}"
+          VOICE=voices/en_GB-northern_english_male-medium.onnx
+          [ -f "$VOICE" ] || { echo "::warning::No voice model - recording without the voiceover"; VOICE=""; }
           DISPLAY=:99 bash scripts/ci_run.sh "Record" python3 scripts/record_demo.py --url "$URL" --out out \
-            --voice voices/en_GB-northern_english_male-medium.onnx
+            --voice "$VOICE"
 
       - name: Summary
         if: always()
