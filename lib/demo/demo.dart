@@ -115,6 +115,7 @@ class DemoPilot {
     _services = AppScope.read(context);
     final game = GameModeId.fromName(q['game'] ?? '') ?? _games[_seed % _games.length];
     demoPick = q['pick'] ?? q['bid'];
+    _answerPick = q['answer'];
     final names = _teamNames[_rnd.nextInt(_teamNames.length)];
     final config = TournamentConfig(
       teams: [
@@ -461,7 +462,12 @@ class DemoPilot {
     }
   }
 
-  Player? _rightAnswer(BuzzRaceController<Object?> c) => _mostFamous(c.isRightAnswer);
+  /// The answer the demo URL asked for (`answer=<player id>`), else null.
+  String? _answerPick;
+
+  /// The asked-for answer when it's right here, else the best-known right one.
+  Player? _rightAnswer(BuzzRaceController<Object?> c) =>
+      _mostFamous((p) => p.id == _answerPick && c.isRightAnswer(p)) ?? _mostFamous(c.isRightAnswer);
   Player? _wrongAnswer(BuzzRaceController<Object?> c) => _famousMiss(c.isRightAnswer);
 
   /// The best-known player [ok] accepts (viewers should know the answer).

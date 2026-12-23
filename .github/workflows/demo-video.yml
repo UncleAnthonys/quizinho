@@ -18,6 +18,10 @@ on:
       promo:
         description: "1 = promo footage: the app full-frame, no captions or voiceover, every answer right"
         required: false
+      answer:
+        description: "Player id the pilot should answer with, when it's a right answer (e.g. neal-maupay; blank = best known)"
+        required: false
+        default: ""
       pick:
         description: "Question to play: a career's player id, a connection or hat-trick id (Qa|Qb), or a Bidding War category id (blank = random)"
         required: false
@@ -61,6 +65,7 @@ jobs:
           GAME: ${{ inputs.game }}
           PROMO: ${{ inputs.promo }}
           PICK: ${{ inputs.pick }}
+          ANSWER: ${{ inputs.answer }}
         run: |
           SEED="${SEED:-$(date -u +%Y%m%d)}"
           echo "SEED=$SEED" >> "$GITHUB_ENV"
@@ -68,7 +73,7 @@ jobs:
           python3 -m http.server 8080 -d build/web >/dev/null 2>&1 &
           sleep 2
           PICK_Q=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$PICK")
-          URL="http://localhost:8080/?demo=1&seed=$SEED${GAME:+&game=$GAME}${PROMO:+&promo=$PROMO}${PICK:+&pick=$PICK_Q}"
+          URL="http://localhost:8080/?demo=1&seed=$SEED${GAME:+&game=$GAME}${PROMO:+&promo=$PROMO}${PICK:+&pick=$PICK_Q}${ANSWER:+&answer=$ANSWER}"
           VOICE=voices/en_GB-northern_english_male-medium.onnx
           [ -f "$VOICE" ] || { echo "::warning::No voice model - recording without the voiceover"; VOICE=""; }
           DISPLAY=:99 bash scripts/ci_run.sh "Record" python3 scripts/record_demo.py --url "$URL" --out out \
