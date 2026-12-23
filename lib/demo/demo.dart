@@ -26,6 +26,7 @@ import '../ui/screens/round_summary_screen.dart';
 import '../ui/widgets/buzzer_pad.dart';
 import '../ui/widgets/common.dart';
 import '../ui/widgets/player_picker.dart';
+import 'demo_pick.dart';
 
 /// Demo video mode (web only): `?demo=1` plays one round by itself, with real
 /// taps and typing, framed 9:16 with captions for TikTok / Reels / Shorts.
