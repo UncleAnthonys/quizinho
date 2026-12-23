@@ -54,6 +54,7 @@ abstract class FootballRepository {
   Future<ClubConnection?> clubConnectionById(String id);
   Future<CareerPath?> careerPathById(String playerId);
   Future<BiddingCategory?> biddingCategoryById(String id);
+  Future<HatTrickSet?> hatTrickById(String id);
 }
 
 /// Applies difficulty and eras with a graceful fallback so a game doesn't
@@ -114,6 +115,8 @@ class ChallengeSource {
     if (b != null) history.add('bidding', b.id);
     return b;
   }
+
+  Future<HatTrickSet?> fixedHatTrick(String id) => repo.hatTrickById(id);
 
   Future<ClubConnection?> clubConnection(Difficulty d, Set<String> used,
           {int eras = Era.allMask, int genders = 1, bool record = true}) =>

@@ -217,6 +217,14 @@ class SqliteFootballRepository implements FootballRepository {
     final rows = await _db.rawQuery(
         'SELECT id, club_a, club_b, club_c, difficulty, eras FROM hat_tricks $where ${await _one('hat_tricks', where, args, 'id', seed)}',
         args);
+    return _hatTrick(rows);
+  }
+
+  @override
+  Future<HatTrickSet?> hatTrickById(String id) async => _hatTrick(
+      await _db.rawQuery('SELECT id, club_a, club_b, club_c, difficulty, eras FROM hat_tricks WHERE id = ?', [id]));
+
+  Future<HatTrickSet?> _hatTrick(List<Map<String, Object?>> rows) async {
     if (rows.isEmpty) return null;
     final r = rows.first;
     final ids = [r['club_a'] as String, r['club_b'] as String, r['club_c'] as String];

@@ -111,6 +111,14 @@ class InMemoryFootballRepository implements FootballRepository {
   Future<HatTrickSet?> pickHatTrick(
       {Set<int>? levels, Set<String> exclude = const {}, int eras = Era.allMask, int? seed}) async {
     final h = _pick(hatTricks, (h) => h.id, (h) => h.difficulty, (h) => h.eras, levels, exclude, eras, (h) => false, 1, seed);
+    return _withRosters(h);
+  }
+
+  @override
+  Future<HatTrickSet?> hatTrickById(String id) async => _withRosters(hatTricks.where((h) => h.id == id).firstOrNull);
+
+  /// The web data leaves out who played where; fill it in from the rosters.
+  HatTrickSet? _withRosters(HatTrickSet? h) {
     if (h == null || h.played.isNotEmpty) return h;
     final played = <String, int>{};
     for (final (i, c) in h.clubs.indexed) {

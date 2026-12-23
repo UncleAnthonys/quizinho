@@ -6,6 +6,7 @@ import '../../domain/game_mode.dart';
 import '../../domain/tournament.dart';
 import '../../domain/warm_up_cup.dart';
 import '../../multiplayer/buzz_bridge.dart';
+import '../../demo/demo_pick.dart';
 import '../buzz_game_view.dart';
 import '../game_screen_support.dart';
 import 'club_connections_controller.dart';
@@ -38,7 +39,9 @@ class _ClubConnectionsScreenState extends State<ClubConnectionsScreen>
     final source = services.challenges;
     final qs = <ClubConnection>[];
     for (var i = 0; i < t.config.questionsPerRound; i++) {
-      final q = t.config.warmUp
+      final q = demoPick != null
+          ? (i == 0 ? await source.fixedConnection(demoPick!) : null)
+          : t.config.warmUp
           ? (i < WarmUpCup.of(t.teamCount).connections.length
               ? await source.fixedConnection(WarmUpCup.of(t.teamCount).connections[i])
               : null)

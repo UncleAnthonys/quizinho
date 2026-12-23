@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_services.dart';
 import '../../core/sound_service.dart';
 import '../../core/theme.dart';
+import '../../demo/demo_pick.dart';
 import '../../domain/game_mode.dart';
 import '../../domain/tournament.dart';
 import '../../domain/warm_up_cup.dart';
@@ -26,9 +27,6 @@ class BiddingWarScreen extends StatefulWidget {
 /// The round being played, for the demo pilot (lib/demo/demo.dart) only.
 BiddingWarController? biddingWarForDemo;
 
-/// A category the demo pilot asked for (`bid=<id>`), else null.
-String? biddingWarDemoCategory;
-
 class _BiddingWarScreenState extends State<BiddingWarScreen>
     with TickerProviderStateMixin<BiddingWarScreen>, GameScreenSupport<BiddingWarScreen> {
   static const _mode = GameModeId.biddingWar;
@@ -47,7 +45,7 @@ class _BiddingWarScreenState extends State<BiddingWarScreen>
   }
 
   Future<void> _load() async {
-    final fixed = biddingWarDemoCategory ?? (_t.config.warmUp ? WarmUpCup.of(_t.teamCount).bidding : null);
+    final fixed = demoPick ?? (_t.config.warmUp ? WarmUpCup.of(_t.teamCount).bidding : null);
     final b = fixed != null
         ? await services.challenges.fixedBidding(fixed)
         : await services.challenges.bidding(_t.config.difficulty, _t.usedIds(_mode), eras: _t.config.eraMask, genders: _t.config.genderMask);

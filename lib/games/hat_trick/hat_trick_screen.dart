@@ -11,6 +11,7 @@ import '../../domain/tournament.dart';
 import '../../multiplayer/buzz_bridge.dart';
 import '../../ui/widgets/common.dart';
 import '../../ui/widgets/player_picker.dart';
+import '../../demo/demo_pick.dart';
 import '../buzz_game_view.dart';
 import '../buzz_race_controller.dart';
 import '../game_screen_support.dart';
@@ -117,7 +118,7 @@ class _HatTrickScreenState extends State<HatTrickScreen>
     final source = services.challenges;
     final qs = <HatTrickSet>[];
     for (var i = 0; i < t.config.questionsPerRound; i++) {
-      final q = await _deal(source, t);
+      final q = demoPick != null ? (i == 0 ? await source.fixedHatTrick(demoPick!) : null) : await _deal(source, t);
       if (q == null) break;
       t.markUsed(_mode, q.id);
       source.history.add('hattrick', q.id);

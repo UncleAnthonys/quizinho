@@ -8,6 +8,7 @@ import '../../domain/game_mode.dart';
 import '../../domain/tournament.dart';
 import '../../domain/warm_up_cup.dart';
 import '../../multiplayer/buzz_bridge.dart';
+import '../../demo/demo_pick.dart';
 import '../../ui/widgets/player_picker.dart' show answerTyping;
 import '../buzz_game_view.dart';
 import '../buzz_race_controller.dart';
@@ -41,7 +42,9 @@ class _CareerPathScreenState extends State<CareerPathScreen>
     final source = services.challenges;
     final qs = <CareerPath>[];
     for (var i = 0; i < t.config.questionsPerRound; i++) {
-      final q = t.config.warmUp
+      final q = demoPick != null
+          ? (i == 0 ? await source.fixedCareer(demoPick!) : null)
+          : t.config.warmUp
           ? (i < WarmUpCup.of(t.teamCount).careers.length ? await source.fixedCareer(WarmUpCup.of(t.teamCount).careers[i]) : null)
           // Not a player who's already come up this match (named, or an answer).
           : await source.leastRepeating<CareerPath>(
