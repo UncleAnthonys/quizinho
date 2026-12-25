@@ -1,4 +1,4 @@
-# The stats dashboard (quizinho.app/stats): every hour, reads the anonymous
+# The stats dashboard (quizinho.app/stats): every 30 minutes, reads the anonymous
 # usage events the apps send (ev/, unreadable to the public), adds them up
 # with scripts/analytics_report.py and writes the result to stats/<key>,
 # which only someone with the key can read.
@@ -11,7 +11,7 @@ name: Stats dashboard
 
 on:
   schedule:
-    - cron: "41 * * * *"
+    - cron: "11,41 * * * *"
   workflow_dispatch:
     inputs:
       mode:

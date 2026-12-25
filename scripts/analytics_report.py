@@ -1,6 +1,6 @@
 """Turns the raw usage events (ev/ in the rooms database, from
 lib/core/analytics.dart) into the numbers the dashboard shows
-(site/stats/index.html). Run hourly by .github/workflows/analytics.yml.
+(site/stats/index.html). Run every 30 minutes by .github/workflows/analytics.yml.
 
     python3 scripts/analytics_report.py events.json > stats.json
 """
