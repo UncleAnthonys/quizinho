@@ -92,7 +92,7 @@
     <div class="grid" style="margin-top:16px">
       <section class="card">
         <h2>From install to buying</h2>
-        <div class="sub">Of app installs. Red shows who dropped out at each step.</div>
+        <div class="sub">Out of everyone who installed the app. The red line under a step is how many people didn't get that far.</div>
         <div class="rows" id="funnel"></div>
       </section>
       <section class="card">
@@ -186,26 +186,29 @@ function render(s) {
   let pick = 'installs';
   const draw = () => {
     $('tabs').innerHTML = series.map(([key, l]) => `<button data-k="${key}" class="${key === pick ? 'on' : ''}">${l}</button>`).join('');
-    const d = s.daily, W = 760, H = 190, pad = 24, bw = (W - pad) / d.length;
+    // Drawn at the box's own width, so all 30 days fit on a phone.
+    const d = s.daily, W = Math.max(300, $('daily').clientWidth || 760), H = 190, pad = 4, bw = (W - pad) / d.length;
+    const every = W < 600 ? 7 : 5;
     const max = Math.max(1, ...d.map((x) => x[pick] || 0));
     const bars = d.map((x, i) => {
       const v = x[pick] || 0, h = (H - 34) * v / max, X = pad + i * bw + 2, Y = H - 18 - h;
       const label = new Date(x.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
       return `<rect x="${X}" y="${Y}" width="${bw - 4}" height="${Math.max(h, v ? 2 : 0)}" rx="3" fill="var(--yellow)"><title>${label}: ${v}</title></rect>`
-        + (v ? `<text x="${X + (bw - 4) / 2}" y="${Y - 4}" text-anchor="middle">${v}</text>` : '')
-        + (i % 5 === 0 || i === d.length - 1 ? `<text x="${X + (bw - 4) / 2}" y="${H - 4}" text-anchor="middle">${label}</text>` : '');
+        + (v ? `<text font-size="11" x="${X + (bw - 4) / 2}" y="${Y - 4}" text-anchor="middle">${v}</text>` : '')
+        + ((d.length - 1 - i) % every === 0 ? `<text font-size="11" x="${X + (bw - 4) / 2}" y="${H - 4}" text-anchor="${i === d.length - 1 ? 'end' : i < 3 ? 'start' : 'middle'}">${label}</text>` : '');
     }).join('');
-    $('daily').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:520px" role="img" aria-label="Daily ${pick}">`
+    $('daily').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Daily ${pick}">`
       + `<line x1="${pad}" x2="${W}" y1="${H - 18}" y2="${H - 18}" stroke="var(--line)"/>${bars}</svg>`;
     $('tabs').querySelectorAll('button').forEach((b) => b.onclick = () => { pick = b.dataset.k; draw(); });
   };
   draw();
+  addEventListener('resize', draw);
 
   // Funnel
   const f = s.funnel, top = f[0]?.n || 0;
   $('funnel').innerHTML = f.map((x, i) => {
     const lost = i ? f[i - 1].n - x.n : 0;
-    const note = i && lost > 0 ? `<div class="drop">−${fmt(lost)} dropped out (${f[i - 1].n ? Math.round(100 * lost / f[i - 1].n) : 0}% of the step before)</div>` : '';
+    const note = i && lost > 0 ? `<div class="drop">${fmt(lost)} ${lost === 1 ? 'person' : 'people'} didn't get this far</div>` : '';
     return row(x.step, `${fmt(x.n)}<small>${x.pct}%</small>`, top ? x.n / top : 0, '', note);
   }).join('') || '<div class="sub">Nothing yet.</div>';
 
